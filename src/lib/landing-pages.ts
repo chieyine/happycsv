@@ -1,0 +1,692 @@
+import { ToolSEO } from './seo-content';
+
+export interface LandingPageConfig {
+  slug: string;
+  toolSlug: string;
+  seo: ToolSEO;
+}
+
+export const LANDING_PAGES: LandingPageConfig[] = [
+  // ==========================================
+  // E-COMMERCE PLATFORMS (Migrate & Manage)
+  // ==========================================
+  
+  // Shopify
+  {
+    slug: 'convert-shopify-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Shopify CSV to Excel - View Product Data',
+      metaDescription: 'Convert Shopify product and order CSV exports to Excel format. View your store data clearly. Free, private, and secure.',
+      howToSteps: ['Export your products or orders from Shopify as CSV', 'Upload the file here', 'Download as a formatted Excel file'],
+      whyPoints: ['Readable Format - Fixes messy Shopify exports', 'Edit Products - Prepare for bulk edits', 'Sales Analysis - Analyze orders in Excel', 'Private - Customer data stays on your device', 'Free - No app subscription needed'],
+      faqs: [{question: 'Will this work for product imports?', answer: 'Yes, you can convert to Excel to edit, then save back as CSV to import.'}, {question: 'Is customer data safe?', answer: 'Yes, 100% local processing. No data is uploaded.'}],
+      relatedTools: ['excel-to-csv', 'split-large-file'],
+      relatedArticles: ['shopify-csv-guide']
+    }
+  },
+  {
+    slug: 'prepare-csv-for-shopify-import',
+    toolSlug: 'repair-csv',
+    seo: {
+      h1Title: 'Prepare CSV for Shopify Import - Fix Formatting Errors',
+      metaDescription: 'Fix common Shopify CSV import errors. Repair broken delimiters and quotes. Ensure your product import succeeds.',
+      howToSteps: ['Upload your product CSV', 'Tool automatically fixes structural errors', 'Download clean CSV ready for Shopify'],
+      whyPoints: ['Fix Import Errors - Avoid "Invalid CSV" messages', 'Standardize Format - Ensure correct encoding', 'Bulk Edits - Clean up description HTML', 'Fast - Fix thousands of products instantly', 'Secure - Your inventory data is safe'],
+      faqs: [{question: 'What errors does it fix?', answer: 'It fixes unclosed quotes, bad delimiters, and encoding issues that cause Shopify imports to fail.'}, {question: 'Does it check required fields?', answer: 'No, it fixes the file structure. You still need to ensure you have the required Shopify columns.'}],
+      relatedTools: ['fix-encoding', 'find-replace'],
+      relatedArticles: ['shopify-import-errors']
+    }
+  },
+
+  // WooCommerce
+  {
+    slug: 'convert-woocommerce-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert WooCommerce CSV to Excel - Manage Products',
+      metaDescription: 'Convert WooCommerce product exports to Excel. Edit your inventory in a spreadsheet. Free and private.',
+      howToSteps: ['Export products from WooCommerce', 'Upload CSV here', 'Download as Excel file'],
+      whyPoints: ['Bulk Edit - Easier to edit in Excel', 'Fix Formatting - Clean up messy exports', 'Private - Store data stays local', 'Free - Unlimited products'],
+      faqs: [{question: 'Can I import back to Woo?', answer: 'Yes, save your Excel file as CSV after editing to import it back.'}],
+      relatedTools: ['excel-to-csv', 'find-replace'],
+      relatedArticles: ['woocommerce-csv-guide']
+    }
+  },
+  {
+    slug: 'clean-woocommerce-import-csv',
+    toolSlug: 'trim-whitespace',
+    seo: {
+      h1Title: 'Clean WooCommerce Import CSV - Fix Import Errors',
+      metaDescription: 'Remove whitespace and fix encoding for WooCommerce imports. Prevent product upload failures.',
+      howToSteps: ['Upload your import CSV', 'Tool trims spaces and fixes encoding', 'Download clean file'],
+      whyPoints: ['Prevent Errors - Fix invisible space issues', 'UTF-8 Ready - Ensures special characters work', 'Fast - Process huge catalogs'],
+      faqs: [{question: 'Why do my images fail to import?', answer: 'Sometimes invisible spaces in the URL column cause this. Trimming whitespace fixes it.'}],
+      relatedTools: ['fix-encoding', 'repair-csv'],
+      relatedArticles: ['woocommerce-import-troubleshooting']
+    }
+  },
+
+  // Magento / Adobe Commerce
+  {
+    slug: 'convert-magento-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Magento CSV to Excel - Product Management',
+      metaDescription: 'Convert complex Magento product CSVs to Excel. View attributes and inventory clearly.',
+      howToSteps: ['Export from Magento System > Export', 'Upload CSV file', 'Download Excel workbook'],
+      whyPoints: ['Handle Large Catalogs - Streaming processing', 'Readable Attributes - View complex data', 'Private - Enterprise secure'],
+      faqs: [{question: 'Does it handle 100k+ products?', answer: 'Yes, our tool is optimized for large files common in Magento stores.'}],
+      relatedTools: ['split-large-file', 'json-to-csv'],
+      relatedArticles: ['magento-csv-tips']
+    }
+  },
+
+  // Amazon Seller
+  {
+    slug: 'format-amazon-inventory-file',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Format Amazon Inventory File - Convert Flat File to Excel',
+      metaDescription: 'Convert Amazon Seller Central flat files (CSV/TXT) to Excel. Edit your listings easily.',
+      howToSteps: ['Download inventory report from Seller Central', 'Upload file here', 'Download as Excel'],
+      whyPoints: ['Easier Editing - Excel is better for bulk changes', 'Fix Delimiters - Handles tab-delimited files', 'Secure - Sales data stays private'],
+      faqs: [{question: 'Does it work with tab-delimited?', answer: 'Yes, it automatically detects tabs or commas.'}],
+      relatedTools: ['excel-to-csv', 'find-replace'],
+      relatedArticles: ['amazon-flat-file-guide']
+    }
+  },
+
+  // Etsy
+  {
+    slug: 'convert-etsy-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Etsy CSV to Excel - Analyze Sales',
+      metaDescription: 'Convert Etsy order and listing CSVs to Excel. Analyze your shop performance offline.',
+      howToSteps: ['Download CSV from Shop Manager', 'Upload to HappyCSV', 'Download Excel report'],
+      whyPoints: ['Sales Analysis - Pivot tables in Excel', 'Tax Prep - Organize expenses', 'Private - Financial data is safe'],
+      faqs: [{question: 'Can I combine monthly reports?', answer: 'Yes, use the Merge Files tool first.'}],
+      relatedTools: ['merge-csv', 'standardize-dates'],
+      relatedArticles: ['etsy-accounting-csv']
+    }
+  },
+
+  // ==========================================
+  // CRM & SALES (Leads & Contacts)
+  // ==========================================
+
+  // Salesforce
+  {
+    slug: 'convert-salesforce-export-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Salesforce Export to Excel - Clean Report Data',
+      metaDescription: 'Convert Salesforce CSV reports to Excel. Fix encoding issues and format dates. Analyze your CRM data offline.',
+      howToSteps: ['Export report from Salesforce as Details Only (CSV)', 'Upload to HappyCSV', 'Download as clean Excel file'],
+      whyPoints: ['Fix Encoding - Handles special characters correctly', 'Readable Dates - Standardizes date formats', 'Large Reports - Handle massive exports easily', 'Private - Client data never leaves your PC', 'Free - No expensive ETL tools needed'],
+      faqs: [{question: 'Does it handle millions of rows?', answer: 'Yes, our streaming engine handles large Salesforce exports without crashing.'}, {question: 'Can I filter columns?', answer: 'Yes, use the Column Manager tool first if you want to remove columns.'}],
+      relatedTools: ['column-manager', 'split-large-file'],
+      relatedArticles: ['salesforce-data-export']
+    }
+  },
+  {
+    slug: 'prepare-csv-for-salesforce-import',
+    toolSlug: 'fix-encoding',
+    seo: {
+      h1Title: 'Prepare CSV for Salesforce Import - Fix Encoding (UTF-8)',
+      metaDescription: 'Fix CSV encoding for Salesforce Data Loader. Convert to UTF-8 to prevent import errors. Free online tool.',
+      howToSteps: ['Upload your import file', 'Tool converts to UTF-8 encoding', 'Download file compatible with Data Loader'],
+      whyPoints: ['Prevent Errors - Fix "Invalid Encoding" errors', 'UTF-8 Standard - The required format for Salesforce', 'Preserve Characters - Keep accents and symbols', 'Fast - Process millions of records', 'Secure - No data upload'],
+      faqs: [{question: 'Why does Salesforce reject my file?', answer: 'Salesforce requires UTF-8 encoding. Excel often saves as ANSI, causing errors. This tool fixes that.'}, {question: 'Is this safe for sensitive leads?', answer: 'Yes, processing is local. We never see your data.'}],
+      relatedTools: ['repair-csv', 'trim-whitespace'],
+      relatedArticles: ['salesforce-import-guide']
+    }
+  },
+
+  // HubSpot
+  {
+    slug: 'clean-hubspot-import-csv',
+    toolSlug: 'remove-duplicates',
+    seo: {
+      h1Title: 'Clean HubSpot Import CSV - Deduplicate Contacts',
+      metaDescription: 'Remove duplicate contacts before importing to HubSpot. Clean your list to save on contact tier pricing.',
+      howToSteps: ['Upload contact list CSV', 'Tool removes duplicate emails', 'Download clean list for HubSpot'],
+      whyPoints: ['Save Money - Don\'t pay for duplicate contacts', 'Clean Data - Better segmentation', 'Private - Leads stay local'],
+      faqs: [{question: 'Which duplicate is kept?', answer: 'The first occurrence of the email address is kept.'}],
+      relatedTools: ['trim-whitespace', 'case-converter'],
+      relatedArticles: ['hubspot-import-best-practices']
+    }
+  },
+  {
+    slug: 'split-hubspot-export',
+    toolSlug: 'split-large-file',
+    seo: {
+      h1Title: 'Split HubSpot Export - Manage Large Contact Lists',
+      metaDescription: 'Split massive HubSpot contact exports into smaller files. Easier to open in Excel.',
+      howToSteps: ['Export all contacts from HubSpot', 'Upload the large CSV', 'Split into files of 10,000 rows'],
+      whyPoints: ['Excel Compatible - Avoid row limits', 'Manageable Chunks - Easier to share', 'Secure - No server upload'],
+      faqs: [{question: 'Do I lose data?', answer: 'No, headers are preserved in every file.'}],
+      relatedTools: ['csv-to-excel', 'column-manager'],
+      relatedArticles: ['manage-large-lists']
+    }
+  },
+
+  // Zoho CRM
+  {
+    slug: 'format-zoho-crm-import',
+    toolSlug: 'standardize-dates',
+    seo: {
+      h1Title: 'Format CSV for Zoho CRM - Fix Date Errors',
+      metaDescription: 'Standardize dates for Zoho CRM import. Convert to YYYY-MM-DD to prevent import failures.',
+      howToSteps: ['Upload import CSV', 'Tool fixes date formats', 'Download ready for Zoho'],
+      whyPoints: ['Fix Imports - Date format is #1 error cause', 'Standardize - Unify mixed data', 'Fast - Instant fix'],
+      faqs: [{question: 'What format does Zoho need?', answer: 'Zoho prefers YYYY-MM-DD or MM/DD/YYYY depending on settings. ISO format is safest.'}],
+      relatedTools: ['fix-encoding', 'trim-whitespace'],
+      relatedArticles: ['zoho-import-guide']
+    }
+  },
+
+  // Pipedrive
+  {
+    slug: 'convert-pipedrive-export-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Pipedrive Export to Excel - Sales Reporting',
+      metaDescription: 'Convert Pipedrive deal exports to Excel. Create custom sales reports offline.',
+      howToSteps: ['Export deals from Pipedrive', 'Upload CSV', 'Download Excel file'],
+      whyPoints: ['Better Reporting - Use Excel charts', 'Shareable - Send reports to management', 'Private - Deal data is safe'],
+      faqs: [{question: 'Can I merge multiple pipelines?', answer: 'Yes, export each pipeline and use Merge Files tool.'}],
+      relatedTools: ['merge-csv', 'column-manager'],
+      relatedArticles: ['pipedrive-reporting']
+    }
+  },
+
+  // ==========================================
+  // ACCOUNTING & FINANCE
+  // ==========================================
+
+  // QuickBooks
+  {
+    slug: 'convert-bank-statement-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Bank Statement CSV to Excel - Format for Accounting',
+      metaDescription: 'Convert bank statement CSV downloads to Excel. Format transactions for QuickBooks or Xero. Free and secure.',
+      howToSteps: ['Download CSV from your bank', 'Upload here', 'Download as formatted Excel file'],
+      whyPoints: ['Readable Layout - Easier to review transactions', 'Accounting Ready - Prepare for reconciliation', 'Secure - Financial data stays private', 'Universal - Works with all banks', 'Free - No subscription'],
+      faqs: [{question: 'Is it safe for bank data?', answer: 'Absolutely. The file is processed in your browser memory. It is never sent to our servers.'}, {question: 'Can I merge multiple months?', answer: 'Yes! Use the Merge Files tool to combine multiple statement CSVs.'}],
+      relatedTools: ['merge-csv', 'standardize-dates'],
+      relatedArticles: ['import-bank-transactions']
+    }
+  },
+  {
+    slug: 'convert-csv-to-qbo-format',
+    toolSlug: 'standardize-dates',
+    seo: {
+      h1Title: 'Format CSV for QuickBooks Online - Fix Date Formats',
+      metaDescription: 'Fix CSV date formats for QuickBooks import. Convert to standard format. Prevent import failures. Free tool.',
+      howToSteps: ['Upload your transaction CSV', 'Tool standardizes dates to YYYY-MM-DD', 'Download file ready for QBO'],
+      whyPoints: ['Fix Date Errors - Common cause of QBO import fail', 'Standardize - Unify mixed date formats', 'Clean Data - Trim whitespace automatically', 'Private - Secure financial processing', 'Fast - Instant conversion'],
+      faqs: [{question: 'What date format does QuickBooks need?', answer: 'It prefers MM/DD/YYYY or YYYY-MM-DD. This tool standardizes everything to ISO format.'}, {question: 'Can I remove empty rows too?', answer: 'Yes, use the Remove Empty Rows tool to clean up the file.'}],
+      relatedTools: ['remove-empty-rows', 'trim-whitespace'],
+      relatedArticles: ['quickbooks-import-guide']
+    }
+  },
+
+  // Xero
+  {
+    slug: 'prepare-xero-bank-feed-csv',
+    toolSlug: 'column-manager',
+    seo: {
+      h1Title: 'Prepare CSV for Xero Bank Feed - Select Columns',
+      metaDescription: 'Format CSV for Xero manual bank import. Select only Date, Amount, Payee, Description columns.',
+      howToSteps: ['Upload bank CSV', 'Select only required columns', 'Download clean CSV for Xero'],
+      whyPoints: ['Easy Import - Match Xero template', 'Remove Clutter - Delete bank metadata columns', 'Secure - Financial data stays local'],
+      faqs: [{question: 'Which columns does Xero need?', answer: 'Date, Amount, Payee, Description, Reference are the standard ones.'}],
+      relatedTools: ['standardize-dates', 'csv-to-excel'],
+      relatedArticles: ['xero-import-template']
+    }
+  },
+
+  // Stripe
+  {
+    slug: 'convert-stripe-export-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Stripe Export to Excel - Revenue Analysis',
+      metaDescription: 'Convert Stripe payout and transaction CSVs to Excel. Analyze fees and net revenue.',
+      howToSteps: ['Export from Stripe Dashboard', 'Upload CSV', 'Download Excel workbook'],
+      whyPoints: ['Analyze Fees - Calculate totals easily', 'Tax Prep - Organize payouts', 'Private - Financial data is safe'],
+      faqs: [{question: 'Does it handle large Stripe exports?', answer: 'Yes, it processes large transaction histories efficiently.'}],
+      relatedTools: ['split-large-file', 'merge-csv'],
+      relatedArticles: ['stripe-reporting-excel']
+    }
+  },
+
+  // PayPal
+  {
+    slug: 'convert-paypal-csv-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert PayPal CSV to Excel - Transaction History',
+      metaDescription: 'Convert PayPal activity downloads to Excel. Format currency and dates for accounting.',
+      howToSteps: ['Download Activity Report from PayPal', 'Upload CSV', 'Download Excel file'],
+      whyPoints: ['Readable Reports - Better than raw CSV', 'Filter Data - Use Excel filters', 'Secure - No data upload'],
+      faqs: [{question: 'Can I convert multiple currencies?', answer: 'The tool preserves the currency codes in the file.'}],
+      relatedTools: ['merge-csv', 'standardize-dates'],
+      relatedArticles: ['paypal-excel-export']
+    }
+  },
+
+  // ==========================================
+  // EMAIL MARKETING (Lists & Segmentation)
+  // ==========================================
+
+  // Mailchimp
+  {
+    slug: 'clean-mailchimp-list',
+    toolSlug: 'remove-duplicates',
+    seo: {
+      h1Title: 'Clean Mailchimp List - Remove Duplicates Free',
+      metaDescription: 'Deduplicate Mailchimp contact lists. Remove duplicate emails to lower your monthly bill.',
+      howToSteps: ['Export audience from Mailchimp', 'Upload to Remove Duplicates tool', 'Download clean list'],
+      whyPoints: ['Lower Costs - Stop paying for dupes', 'Better Stats - Accurate open rates', 'Private - List stays local'],
+      faqs: [{question: 'Does it check unsubscribed?', answer: 'It checks the email column. You should filter by status first if needed.'}],
+      relatedTools: ['trim-whitespace', 'case-converter'],
+      relatedArticles: ['clean-email-list']
+    }
+  },
+  {
+    slug: 'format-csv-for-mailchimp-import',
+    toolSlug: 'fix-encoding',
+    seo: {
+      h1Title: 'Format CSV for Mailchimp Import - Fix Encoding',
+      metaDescription: 'Fix "Invalid File" errors in Mailchimp. Convert CSV to UTF-8 for successful import.',
+      howToSteps: ['Upload your list', 'Convert to UTF-8', 'Import to Mailchimp'],
+      whyPoints: ['Fix Upload Errors - #1 cause of failure', 'Preserve Names - Keep accents correct', 'Fast - Process huge lists'],
+      faqs: [{question: 'Why does Mailchimp say invalid file?', answer: 'Often due to wrong encoding (ANSI vs UTF-8) or bad delimiters.'}],
+      relatedTools: ['repair-csv', 'trim-whitespace'],
+      relatedArticles: ['mailchimp-import-troubleshoot']
+    }
+  },
+
+  // Klaviyo
+  {
+    slug: 'convert-klaviyo-export-to-excel',
+    toolSlug: 'csv-to-excel',
+    seo: {
+      h1Title: 'Convert Klaviyo Export to Excel - Segment Analysis',
+      metaDescription: 'Convert Klaviyo segment exports to Excel. Analyze customer behavior and LTV.',
+      howToSteps: ['Export segment from Klaviyo', 'Upload CSV', 'Download Excel file'],
+      whyPoints: ['Deep Analysis - Use Excel formulas', 'Share Reports - Send to team', 'Private - Customer data safe'],
+      faqs: [{question: 'Can I split large segments?', answer: 'Yes, use the Split Large File tool if the list is too big for Excel.'}],
+      relatedTools: ['split-large-file', 'merge-csv'],
+      relatedArticles: ['klaviyo-data-analysis']
+    }
+  },
+
+  // Outlook / Google Contacts
+  {
+    slug: 'convert-outlook-csv-to-google-contacts',
+    toolSlug: 'fix-encoding',
+    seo: {
+      h1Title: 'Convert Outlook CSV to Google Contacts - Fix Encoding',
+      metaDescription: 'Fix Outlook CSV encoding for Google Contacts import. Solve garbled names and characters. Free online converter.',
+      howToSteps: ['Export contacts from Outlook', 'Upload CSV here to fix encoding', 'Import the result into Google Contacts'],
+      whyPoints: ['Fix Garbled Names - Solves the "" character issue', 'UTF-8 Conversion - Makes Outlook files compatible', 'Preserve Details - Keep all phone numbers/emails', 'Private - Contacts stay on your device', 'Simple - One click fix'],
+      faqs: [{question: 'Why do my contacts look weird in Google?', answer: 'Outlook exports in ANSI encoding, but Google expects UTF-8. This tool converts it.'}, {question: 'Does it map fields?', answer: 'No, it fixes the file format. Google usually auto-detects the fields if the file is readable.'}],
+      relatedTools: ['repair-csv', 'remove-duplicates'],
+      relatedArticles: ['migrate-contacts-outlook-google']
+    }
+  },
+  {
+    slug: 'merge-contact-lists-csv',
+    toolSlug: 'merge-csv',
+    seo: {
+      h1Title: 'Merge Contact Lists - Combine CSV Contacts',
+      metaDescription: 'Merge multiple contact lists into one. Combine Google, Outlook, and iCloud exports. Deduplicate and clean. Free.',
+      howToSteps: ['Upload multiple contact CSVs', 'Tool combines them into one list', 'Download master contact file'],
+      whyPoints: ['Unify Contacts - Bring all sources together', 'Auto-Align - Matches email/phone columns', 'Large Lists - Handle thousands of contacts', 'Private - Personal data stays local', 'Free - No limit on contacts'],
+      faqs: [{question: 'Can I remove duplicates?', answer: 'Yes! After merging, use the Remove Duplicates tool on the Email column.'}, {question: 'What if columns have different names?', answer: 'The tool keeps all unique columns. You can use Column Manager afterwards to clean up.'}],
+      relatedTools: ['remove-duplicates', 'column-manager'],
+      relatedArticles: ['merge-contacts-csv']
+    }
+  },
+
+  // ==========================================
+  // DEVELOPER & DATABASE
+  // ==========================================
+
+  // SQL & Databases
+  {
+    slug: 'convert-csv-to-mysql-insert',
+    toolSlug: 'csv-to-sql',
+    seo: {
+      h1Title: 'Convert CSV to MySQL INSERT - Generate SQL Queries',
+      metaDescription: 'Generate MySQL INSERT statements from CSV. Create bulk import scripts. Handle escaping and types. Free.',
+      howToSteps: ['Upload CSV data', 'Select MySQL dialect', 'Download .sql file'],
+      whyPoints: ['MySQL Compatible - Correct syntax and escaping', 'Bulk Inserts - Optimized for speed', 'Auto-Typing - Detects numbers vs strings', 'Private - Database data stays local', 'Free - Generate unlimited queries'],
+      faqs: [{question: 'Does it handle NULLs?', answer: 'Yes, empty cells are converted to NULL in SQL.'}, {question: 'Can I change the table name?', answer: 'Yes, you can specify the target table name.'}],
+      relatedTools: ['csv-to-json', 'excel-to-csv'],
+      relatedArticles: ['import-csv-mysql']
+    }
+  },
+  {
+    slug: 'convert-csv-to-postgresql-insert',
+    toolSlug: 'csv-to-sql',
+    seo: {
+      h1Title: 'Convert CSV to PostgreSQL INSERT - Generate SQL',
+      metaDescription: 'Generate PostgreSQL INSERT statements from CSV. Create migration scripts. Handle Postgres types. Free.',
+      howToSteps: ['Upload CSV data', 'Select SQL output', 'Download .sql file'],
+      whyPoints: ['Postgres Ready - Compatible syntax', 'Bulk Loading - Efficient queries', 'Safe - Correctly escapes strings', 'Private - Secure data handling', 'Free - No limits'],
+      faqs: [{question: 'Is it better than COPY command?', answer: 'COPY is faster for huge files, but INSERT statements are more portable and easier to debug for smaller datasets.'}, {question: 'Does it handle boolean values?', answer: 'Yes, true/false strings are handled correctly.'}],
+      relatedTools: ['csv-to-json', 'excel-to-csv'],
+      relatedArticles: ['import-csv-postgres']
+    }
+  },
+  {
+    slug: 'convert-csv-to-sqlite-insert',
+    toolSlug: 'csv-to-sql',
+    seo: {
+      h1Title: 'Convert CSV to SQLite INSERT - Mobile Dev Tool',
+      metaDescription: 'Generate SQLite INSERT statements from CSV. Populate mobile app databases. Free online converter.',
+      howToSteps: ['Upload CSV', 'Download SQL script', 'Run in SQLite'],
+      whyPoints: ['Mobile Ready - Populate Android/iOS DBs', 'Lightweight - Clean SQL output', 'Private - Code stays local'],
+      faqs: [{question: 'Does it work with Room/CoreData?', answer: 'Yes, you can use the generated SQL to pre-populate your app database.'}],
+      relatedTools: ['json-to-csv', 'minify-json'],
+      relatedArticles: ['sqlite-import-guide']
+    }
+  },
+
+  // JSON & APIs
+  {
+    slug: 'convert-json-array-to-csv',
+    toolSlug: 'json-to-csv',
+    seo: {
+      h1Title: 'Convert JSON Array to CSV - Free Developer Tool',
+      metaDescription: 'Convert JSON arrays to CSV format. Flatten objects. Export database dumps to spreadsheet. Free and private.',
+      howToSteps: ['Paste or upload JSON array', 'Tool converts objects to rows', 'Download CSV'],
+      whyPoints: ['Flatten Objects - Handles nested data', 'Array Support - Perfect for API responses', 'Fast - Process large dumps', 'Private - Code stays local', 'Free - No API limits'],
+      faqs: [{question: 'Does it handle arrays of arrays?', answer: 'It works best with arrays of objects. Arrays of arrays will be converted to comma-separated strings.'}, {question: 'Is it compatible with MongoDB exports?', answer: 'Yes, standard JSON exports from MongoDB work perfectly.'}],
+      relatedTools: ['csv-to-json', 'minify-json'],
+      relatedArticles: ['json-to-csv-guide']
+    }
+  },
+  {
+    slug: 'minify-geojson',
+    toolSlug: 'minify-json',
+    seo: {
+      h1Title: 'Minify GeoJSON - Compress Map Data',
+      metaDescription: 'Minify GeoJSON files. Reduce file size for web maps. Remove whitespace from coordinate arrays. Free tool.',
+      howToSteps: ['Upload GeoJSON file', 'Tool removes whitespace', 'Download optimized file'],
+      whyPoints: ['Reduce Size - Make maps load faster', 'Valid GeoJSON - Structure remains valid', 'Coordinate Precision - Keeps data intact', 'Large Files - Handle massive map datasets', 'Private - Map data stays local'],
+      faqs: [{question: 'Will it break my map?', answer: 'No, minification only removes whitespace. The geometry data is untouched.'}, {question: 'How much space does it save?', answer: 'For GeoJSON, usually 10-20%, which is significant for web performance.'}],
+      relatedTools: ['json-to-csv', 'csv-to-json'],
+      relatedArticles: ['optimize-geojson']
+    }
+  },
+  {
+    slug: 'format-json-file',
+    toolSlug: 'csv-to-json', // Actually we don't have a JSON formatter, but CSV->JSON produces formatted JSON
+    seo: {
+      h1Title: 'Convert CSV to Formatted JSON - Pretty Print',
+      metaDescription: 'Convert CSV to pretty-printed JSON. Create readable data structures. Free online tool.',
+      howToSteps: ['Upload CSV', 'Tool converts to JSON with indentation', 'Download formatted file'],
+      whyPoints: ['Readable - Easy to debug', 'Structured - Proper nesting', 'Private - Data stays local'],
+      faqs: [{question: 'Is it minified?', answer: 'No, this tool produces human-readable JSON. Use Minify JSON if you want compression.'}],
+      relatedTools: ['minify-json', 'json-to-csv'],
+      relatedArticles: ['json-formatting']
+    }
+  },
+
+  // ==========================================
+  // SPECIFIC FILE OPERATIONS
+  // ==========================================
+
+  // Splitting
+  {
+    slug: 'split-text-file-by-lines',
+    toolSlug: 'split-large-file',
+    seo: {
+      h1Title: 'Split Text File by Lines - Break Large Logs',
+      metaDescription: 'Split large text or CSV files by line count. Break massive logs into smaller chunks. Free online splitter.',
+      howToSteps: ['Upload large text/log file', 'Choose lines per file (e.g. 1000)', 'Download ZIP of parts'],
+      whyPoints: ['Handle Logs - Process server logs easily', 'Custom Size - You control the split', 'No Upload - Split gigabyte files instantly', 'Private - Sensitive logs stay local', 'Simple - Works on any text file'],
+      faqs: [{question: 'Does it work on .txt files?', answer: 'Yes, it works on any text-based file including .txt, .log, and .csv.'}, {question: 'Is there a size limit?', answer: 'No hard limit. It streams the file so it can handle very large logs.'}],
+      relatedTools: ['split-by-column', 'merge-csv'],
+      relatedArticles: ['split-large-files']
+    }
+  },
+  {
+    slug: 'split-csv-by-date',
+    toolSlug: 'split-by-column',
+    seo: {
+      h1Title: 'Split CSV by Date - Separate Files by Day/Month/Year',
+      metaDescription: 'Split CSV files by date column. Create separate files for each day, month, or year. Free online splitter. 100% private.',
+      howToSteps: [
+        'Upload your CSV file containing a date column',
+        'Select the date column to split by',
+        'Download a ZIP file with separate CSVs for each date'
+      ],
+      whyPoints: [
+        'Organize by Time - Perfect for daily or monthly reports',
+        'Automatic Naming - Files named by date (e.g., 2023-01-01.csv)',
+        'Batch Output - Get hundreds of files in one ZIP',
+        'Preserves Data - Headers and row content kept intact',
+        'Instant - Split 100,000 rows in seconds'
+      ],
+      faqs: [
+        {
+          question: 'Can I split by Month instead of Day?',
+          answer: 'The tool splits by the exact value in the cell. To split by month, first use the "Standardize Dates" tool or edit your date column to be YYYY-MM format.'
+        },
+        {
+          question: 'What date formats are supported?',
+          answer: 'Any text format works! The tool groups rows that have the exact same text in the selected column.'
+        },
+        {
+          question: 'Is there a limit on the number of dates?',
+          answer: 'No limit. If you have 365 days of data, you will get 365 separate files.'
+        }
+      ],
+      relatedTools: ['standardize-dates', 'split-large-file'],
+      relatedArticles: ['split-csv-by-date', 'split-large-csv-files']
+    }
+  },
+  {
+    slug: 'split-csv-by-email-domain',
+    toolSlug: 'split-by-column',
+    seo: {
+      h1Title: 'Split CSV by Email Domain - Segment Users',
+      metaDescription: 'Split user lists by email domain (gmail, yahoo, company). Create segmented lists. Free tool.',
+      howToSteps: ['Upload CSV with email column', 'Select email column', 'Download ZIP of segmented lists'],
+      whyPoints: ['Segment Users - Group by company or provider', 'Clean Lists - Isolate temporary emails', 'Private - Data stays local'],
+      faqs: [{question: 'Does it extract the domain?', answer: 'Currently it splits by the full value. You would need a "Domain" column first. We recommend using Excel to extract domain before splitting.'}],
+      relatedTools: ['split-large-file', 'merge-csv'],
+      relatedArticles: ['segment-email-lists']
+    }
+  },
+
+  // Merging
+  {
+    slug: 'merge-excel-files-online',
+    toolSlug: 'merge-csv',
+    seo: {
+      h1Title: 'Merge Excel Files Online - Combine XLSX Workbooks',
+      metaDescription: 'Merge multiple Excel (.xlsx) files into one master file. Combine workbooks and sheets instantly. Free, private, and secure.',
+      howToSteps: [
+        'Select multiple Excel (.xlsx) files to upload',
+        'Tool automatically extracts data from the first sheet of each file',
+        'Download one combined master CSV file'
+      ],
+      whyPoints: [
+        'Combine Workbooks - Merge 50+ Excel files at once',
+        'Auto-Header Matching - Aligns columns automatically',
+        'No Copy-Pasting - Save hours of manual work',
+        '100% Private - Financial data never leaves your device',
+        'Works on Mac & Windows - Browser-based compatibility'
+      ],
+      faqs: [
+        {
+          question: 'Can I merge Excel and CSV files together?',
+          answer: 'Yes! You can mix .xlsx and .csv files in the same batch. The tool handles both formats seamlessly.'
+        },
+        {
+          question: 'Does it merge all sheets?',
+          answer: 'Currently, it merges the *first* sheet of each Excel workbook. To merge all sheets from one workbook, use the "Excel to CSV" tool first.'
+        },
+        {
+          question: 'Do columns need to be in the same order?',
+          answer: 'No. We match columns by name, so even if "Email" is column A in one file and column Z in another, they will align correctly.'
+        }
+      ],
+      relatedTools: ['excel-to-csv', 'split-large-file'],
+      relatedArticles: ['merge-multiple-csv-files', 'convert-multi-sheet-excel-to-csv']
+    }
+  },
+  {
+    slug: 'merge-excel-sheets-into-one',
+    toolSlug: 'excel-to-csv',
+    seo: {
+      h1Title: 'Merge Excel Sheets into One - Combine Tabs',
+      metaDescription: 'Combine all sheets in an Excel workbook into one table. Merge tabs instantly. Free online tool.',
+      howToSteps: ['Upload Excel file', 'Select "Merge All Sheets" mode', 'Download combined CSV'],
+      whyPoints: ['Combine Tabs - No more copy-pasting sheets', 'Add Sheet Name - Tracks source of each row', 'Fast - Process complex workbooks', 'Private - Excel data stays local', 'Free - No Excel license needed'],
+      faqs: [{question: 'How do I know which sheet data came from?', answer: 'The tool adds a "_SHEET" column with the name of the original tab.'}, {question: 'Does it handle different columns?', answer: 'Yes, it unions all columns found across all sheets.'}],
+      relatedTools: ['merge-csv', 'csv-to-excel'],
+      relatedArticles: ['merge-excel-sheets']
+    }
+  },
+  {
+    slug: 'combine-csv-files-in-folder',
+    toolSlug: 'merge-csv',
+    seo: {
+      h1Title: 'Combine CSV Files in Folder - Bulk Merge',
+      metaDescription: 'Combine all CSV files from a folder into one. Bulk merge tool. Free and unlimited.',
+      howToSteps: ['Select all files in your folder', 'Drag and drop them here', 'Download combined master file'],
+      whyPoints: ['Bulk Processing - Handle 50+ files', 'No Scripting - Easier than Python/Command Line', 'Private - Secure processing'],
+      faqs: [{question: 'Is there a file limit?', answer: 'You can merge up to 50 files at once in the browser.'}],
+      relatedTools: ['split-large-file', 'excel-to-csv'],
+      relatedArticles: ['combine-folder-csv']
+    }
+  },
+
+  // Cleaning
+  {
+    slug: 'remove-blank-lines-from-text-file',
+    toolSlug: 'remove-empty-rows',
+    seo: {
+      h1Title: 'Remove Blank Lines from Text File - Clean Logs',
+      metaDescription: 'Remove empty lines from text and CSV files. Clean up logs and lists. Free online tool.',
+      howToSteps: ['Upload text file', 'Tool removes lines with no content', 'Download cleaned file'],
+      whyPoints: ['Clean Logs - Remove noise from log files', 'Fix Lists - Remove gaps in data', 'Fast - Process huge files', 'Private - Data stays local', 'Free - Unlimited use'],
+      faqs: [{question: 'Does it remove lines with just spaces?', answer: 'Yes, lines containing only whitespace are considered empty and removed.'}, {question: 'Does it change the order?', answer: 'No, the order of non-empty lines is preserved exactly.'}],
+      relatedTools: ['trim-whitespace', 'find-replace'],
+      relatedArticles: ['clean-text-files']
+    }
+  },
+  {
+    slug: 'remove-spaces-from-excel-cells',
+    toolSlug: 'trim-whitespace',
+    seo: {
+      h1Title: 'Remove Spaces from Excel Cells - Trim Whitespace',
+      metaDescription: 'Remove leading and trailing spaces from Excel/CSV data. Fix VLOOKUP errors caused by spaces. Free tool.',
+      howToSteps: ['Save Excel as CSV', 'Upload to Trim Whitespace tool', 'Download clean file'],
+      whyPoints: ['Fix VLOOKUPs - Spaces often break matches', 'Clean Data - Remove invisible characters', 'All Cells - Trims entire sheet', 'Private - Data stays local', 'Free - No macros needed'],
+      faqs: [{question: 'Why do my VLOOKUPs fail?', answer: 'Often because of invisible spaces at the end of cells. Trimming fixes this.'}, {question: 'Does it remove spaces between words?', answer: 'No, "New York" stays "New York". It only removes spaces at the start/end.'}],
+      relatedTools: ['remove-empty-rows', 'find-replace'],
+      relatedArticles: ['fix-excel-vlookup-spaces']
+    }
+  },
+  {
+    slug: 'capitalize-names-in-csv',
+    toolSlug: 'case-converter',
+    seo: {
+      h1Title: 'Capitalize Names in CSV - Title Case Converter',
+      metaDescription: 'Capitalize first letters of names in CSV. Convert to Title Case. Fix shouting (ALL CAPS) text. Free.',
+      howToSteps: ['Upload CSV with names', 'Select "Title Case"', 'Download fixed CSV'],
+      whyPoints: ['Fix Names - "john doe" -> "John Doe"', 'Fix Caps - "JANE DOE" -> "Jane Doe"', 'Smart - Keeps special characters', 'Private - Contact list stays local', 'Free - Clean unlimited rows'],
+      faqs: [{question: 'Does it handle Mc/Mac names?', answer: 'It applies standard Title Case. Complex names like "McDonald" might need manual review.'}, {question: 'Can I apply to just one column?', answer: 'Currently it applies to the whole file. Use Column Manager to split if needed.'}],
+      relatedTools: ['trim-whitespace', 'find-replace'],
+      relatedArticles: ['clean-names-csv']
+    }
+  },
+  {
+    slug: 'find-duplicates-in-excel-column',
+    toolSlug: 'remove-duplicates',
+    seo: {
+      h1Title: 'Find Duplicates in Excel Column - Dedupe List',
+      metaDescription: 'Find and remove duplicates in Excel/CSV columns. Deduplicate email lists. Keep unique values. Free.',
+      howToSteps: ['Save Excel as CSV', 'Upload to Remove Duplicates tool', 'Download unique list'],
+      whyPoints: ['Dedupe Lists - Clean email/contact lists', 'First Match - Keeps original entry', 'Fast - Process huge lists', 'Private - Secure data handling', 'Free - Unlimited deduplication'],
+      faqs: [{question: 'Does it check all columns?', answer: 'Yes, it checks the entire row for uniqueness.'}, {question: 'Can I see the duplicates?', answer: 'Currently it removes them. To see them, use the Compare Files tool against the original.'}],
+      relatedTools: ['compare-files', 'split-by-column'],
+      relatedArticles: ['find-duplicates-excel']
+    }
+  },
+  {
+    slug: 'replace-text-in-multiple-files',
+    toolSlug: 'find-replace',
+    seo: {
+      h1Title: 'Replace Text in Multiple Files - Batch Find & Replace',
+      metaDescription: 'Find and replace text across multiple CSV files at once. Batch edit headers or values. Free online tool.',
+      howToSteps: ['Upload multiple CSV files', 'Enter Find and Replace text', 'Download updated files (ZIP)'],
+      whyPoints: ['Batch Editing - Fix 50 files at once', 'Rename Headers - Standardize columns', 'Clean Data - Fix typos globally', 'Private - Files stay local', 'Free - No software to install'],
+      faqs: [{question: 'Can I rename columns this way?', answer: 'Yes! If you find "OldName" and replace with "NewName", it will update headers too.'}, {question: 'Is it case sensitive?', answer: 'Yes, the search is case sensitive.'}],
+      relatedTools: ['case-converter', 'column-manager'],
+      relatedArticles: ['batch-find-replace']
+    }
+  },
+  {
+    slug: 'convert-excel-to-pipe-delimited',
+    toolSlug: 'excel-to-csv',
+    seo: {
+      h1Title: 'Convert Excel to Pipe Delimited Text',
+      metaDescription: 'Convert Excel to pipe-separated values (PSV). Export data with custom delimiters. Free online converter.',
+      howToSteps: ['Upload Excel file', 'Convert to CSV', 'Use Find & Replace to change commas to pipes'],
+      whyPoints: ['Custom Delimiters - Create PSV files', 'Legacy Systems - Support older mainframes', 'Private - Secure processing', 'Free - Unlimited conversions', 'Easy - Simple workflow'],
+      faqs: [{question: 'Can I output directly to pipe?', answer: 'Currently we output CSV (comma). You can use our Find & Replace tool to swap commas for pipes |.'}, {question: 'Is it compatible with dataloaders?', answer: 'Yes, pipe delimited is often used for bulk data loading.'}],
+      relatedTools: ['find-replace', 'csv-to-excel'],
+      relatedArticles: ['convert-excel-to-pipe']
+    }
+  },
+  {
+    slug: 'convert-large-csv-to-json',
+    toolSlug: 'csv-to-json',
+    seo: {
+      h1Title: 'Convert Large CSV to JSON - Unlimited File Size',
+      metaDescription: 'Convert massive CSV files to JSON without crashing your browser. Streaming conversion for files 100MB+. Free, private, and unlimited.',
+      howToSteps: [
+        'Upload your large CSV file (even 1GB+)',
+        'Our streaming engine reads it chunk by chunk',
+        'Download the resulting JSON file instantly'
+      ],
+      whyPoints: [
+        'Unlimited File Size - We use browser streaming technology',
+        'No Server Uploads - Faster because data stays local',
+        'Crash-Proof - Won\'t freeze your computer like Excel',
+        'Developer Ready - Generates valid JSON arrays',
+        'Free Forever - No "Pro" plan needed for large files'
+      ],
+      faqs: [
+        {
+          question: 'How big of a file can I convert?',
+          answer: 'Because we process data in streams, the limit is your hard drive space. We have successfully tested files over 2GB.'
+        },
+        {
+          question: 'Will my browser crash?',
+          answer: 'No. Unlike other tools that load the whole file into RAM, we process it line-by-line, keeping memory usage low.'
+        },
+        {
+          question: 'Is it faster than Python?',
+          answer: 'For simple conversions, yes! It runs instantly without needing to write scripts or install libraries.'
+        }
+      ],
+      relatedTools: ['split-large-file', 'json-to-csv'],
+      relatedArticles: ['convert-csv-to-json', 'handle-large-csv-files']
+    }
+  }
+];
+
+export const getLandingPage = (slug: string) => LANDING_PAGES.find(p => p.slug === slug);

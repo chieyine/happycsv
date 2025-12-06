@@ -1,0 +1,41 @@
+'use client';
+
+import { BlogPost } from '@/lib/blog';
+
+export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": post.title,
+    "description": post.description,
+    "datePublished": post.date,
+    "dateModified": post.date,
+    "author": {
+      "@type": "Person",
+      "name": post.author,
+      "url": "https://happycsv.com"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "HappyCSV",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://happycsv.com/favicon.svg"
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": `https://happycsv.com/blog/${slug}`
+    },
+    "keywords": post.keywords || "",
+    "articleSection": "Data Processing",
+    "inLanguage": "en-US"
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
