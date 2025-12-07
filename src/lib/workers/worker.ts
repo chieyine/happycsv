@@ -1232,7 +1232,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           
           const output = Papa.unparse(transposed);
           const blob = new Blob([output], { type: 'text/csv' });
-          return { blob, fileName: ' transposed.csv' };
+          return { blob, fileName: 'transposed.csv' };
         });
       } else {
         const { data, headers } = await parseFile(files[0]);
