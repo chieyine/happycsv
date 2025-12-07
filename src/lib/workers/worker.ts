@@ -495,7 +495,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\\n');
+                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -510,7 +510,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 }
                 
                 const csv = Papa.unparse([newRow], { header: false, columns: headers });
-                chunks.push(csv + '\\n');
+                chunks.push(csv + '\n');
               },
               complete: () => resolve(),
               error: (err) => reject(err)
@@ -548,7 +548,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
                 // Add header row
-                chunks.push(Papa.unparse([headers], { header: false }) + '\\n');
+                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
               }
               
               // Process row
@@ -568,7 +568,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 header: false, 
                 columns: headers 
               });
-              chunks.push(csv + '\\n');
+              chunks.push(csv + '\n');
               
               // Report progress based on actual row count
               processedRows++;
@@ -964,7 +964,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\\n');
+                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -973,7 +973,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 if (!seenHashes.has(rowHash)) {
                   seenHashes.add(rowHash);
                   const csv = Papa.unparse([row], { header: false, columns: headers });
-                  chunks.push(csv + '\\n');
+                  chunks.push(csv + '\n');
                 }
               },
               complete: () => resolve(),
@@ -999,7 +999,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\\n');
+                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -1016,7 +1016,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                   header: false,
                   columns: headers
                 });
-                chunks.push(csv + '\\n');
+                chunks.push(csv + '\n');
               }
               
               // Report progress
