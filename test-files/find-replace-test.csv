@@ -1,0 +1,6 @@
+id,text_to_replace,notes
+1,Hello World,This has OLD_VALUE in it
+2,foo bar baz,Replace OLD_VALUE here too
+3,testing 123,No replacement needed
+4,another row,OLD_VALUE appears again
+5,final entry,One more OLD_VALUE test

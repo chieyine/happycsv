@@ -1,0 +1,9 @@
+order_id,customer,product,quantity,date,status
+ORD001,John Smith,Laptop Pro,1,2024-01-15,Shipped
+ORD002,Jane Doe,Wireless Mouse,2,2024-01-16,Delivered
+ORD003,Bob Wilson,Office Chair,1,2024-01-17,Processing
+ORD004,Alice Brown,Desk Lamp,3,2024-02-01,Shipped
+ORD005,Charlie Davis,USB Cable,5,2024-02-05,Delivered
+ORD006,John Smith,Monitor Stand,2,2024-02-10,Processing
+ORD007,Jane Doe,Laptop Pro,1,2024-03-01,Shipped
+ORD008,Bob Wilson,Wireless Mouse,4,2024-03-15,Delivered

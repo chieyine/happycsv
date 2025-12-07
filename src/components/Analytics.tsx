@@ -1,8 +1,7 @@
 'use client';
 
-// Analytics is handled by Vercel Analytics (free)
-// Enable it at: https://vercel.com/your-project/analytics
+import { Analytics as VercelAnalytics } from '@vercel/analytics/next';
 
 export default function Analytics() {
-  return null;
+  return <VercelAnalytics />;
 }
