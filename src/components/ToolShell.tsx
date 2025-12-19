@@ -812,7 +812,403 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </div>
               )}
 
+              {/* SORT CSV */}
+              {tool.action === 'SORT' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Sort by Column</label>
+                    <div className="relative">
+                      <select
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
+                        onChange={(e) => setOptions({ ...options, column: e.target.value })}
+                        value={options.column || headers[0] || ''}
+                      >
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Sort Order</label>
+                    <div className="flex gap-4">
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.order !== 'desc' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="sortOrder" checked={options.order !== 'desc'} onChange={() => setOptions({ ...options, order: 'asc' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">Ascending (A→Z, 1→9)</span>
+                      </label>
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.order === 'desc' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="sortOrder" checked={options.order === 'desc'} onChange={() => setOptions({ ...options, order: 'desc' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">Descending (Z→A, 9→1)</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* FILTER ROWS */}
+              {tool.action === 'FILTER' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Filter Column</label>
+                    <div className="relative">
+                      <select
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
+                        onChange={(e) => setOptions({ ...options, column: e.target.value })}
+                        value={options.column || headers[0] || ''}
+                      >
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Condition</label>
+                    <div className="relative">
+                      <select
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
+                        onChange={(e) => setOptions({ ...options, operator: e.target.value })}
+                        value={options.operator || 'contains'}
+                      >
+                        <option value="contains">Contains</option>
+                        <option value="equals">Equals</option>
+                        <option value="starts">Starts with</option>
+                        <option value="ends">Ends with</option>
+                        <option value="gt">Greater than</option>
+                        <option value="lt">Less than</option>
+                        <option value="empty">Is empty</option>
+                        <option value="notempty">Is not empty</option>
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  {options.operator !== 'empty' && options.operator !== 'notempty' && (
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Value</label>
+                      <input
+                        type="text"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                        placeholder="Filter value..."
+                        onChange={(e) => setOptions({ ...options, value: e.target.value })}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* SAMPLE RANDOM ROWS */}
+              {tool.action === 'SAMPLE' && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Number of Rows to Sample</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="100000"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                    placeholder="100"
+                    defaultValue={100}
+                    onChange={(e) => setOptions({ ...options, sampleSize: parseInt(e.target.value) })}
+                  />
+                  <p className="text-xs text-slate-500 mt-2">Randomly selects this many rows from your data</p>
+                </div>
+              )}
+
+              {/* HEAD/TAIL */}
+              {tool.action === 'HEAD_TAIL' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Mode</label>
+                    <div className="flex gap-4">
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.mode !== 'tail' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="headTail" checked={options.mode !== 'tail'} onChange={() => setOptions({ ...options, mode: 'head' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">First N rows (Head)</span>
+                      </label>
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.mode === 'tail' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="headTail" checked={options.mode === 'tail'} onChange={() => setOptions({ ...options, mode: 'tail' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">Last N rows (Tail)</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Number of Rows</label>
+                    <input
+                      type="number"
+                      min="1"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                      placeholder="10"
+                      defaultValue={10}
+                      onChange={(e) => setOptions({ ...options, count: parseInt(e.target.value) })}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* PIVOT TABLE */}
+              {tool.action === 'PIVOT' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Row Field (Group By)</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, rowField: e.target.value })} value={options.rowField || ''}>
+                        <option value="">Select column...</option>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Column Field (Spread)</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, columnField: e.target.value })} value={options.columnField || ''}>
+                        <option value="">Select column...</option>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Value Field (Aggregate)</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, valueField: e.target.value })} value={options.valueField || ''}>
+                        <option value="">Select column...</option>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Aggregation Function</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, aggregation: e.target.value })} value={options.aggregation || 'sum'}>
+                        <option value="sum">Sum</option>
+                        <option value="avg">Average</option>
+                        <option value="count">Count</option>
+                        <option value="min">Minimum</option>
+                        <option value="max">Maximum</option>
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* SQL GENERATORS - Table Name + Key Column */}
+              {(tool.action === 'SQL_CREATE_TABLE' || tool.action === 'SQL_UPDATE' || tool.action === 'SQL_DELETE') && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Table Name</label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                      placeholder="my_table"
+                      defaultValue="my_table"
+                      onChange={(e) => setOptions({ ...options, tableName: e.target.value })}
+                    />
+                  </div>
+                  {(tool.action === 'SQL_UPDATE' || tool.action === 'SQL_DELETE') && (
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Key Column (for WHERE clause)</label>
+                      <div className="relative">
+                        <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, keyColumn: e.target.value })} value={options.keyColumn || headers[0] || ''}>
+                          {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                        </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ENCRYPT/DECRYPT - Password */}
+              {(tool.action === 'ENCRYPT' || tool.action === 'DECRYPT') && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Password</label>
+                  <input
+                    type="password"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                    placeholder="Enter a strong password..."
+                    onChange={(e) => setOptions({ ...options, password: e.target.value })}
+                  />
+                  <p className="text-xs text-slate-500 mt-2">⚠️ Remember this password! It cannot be recovered.</p>
+                </div>
+              )}
+
+              {/* REGEX REPLACE */}
+              {tool.action === 'REGEX_REPLACE' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Regex Pattern</label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-mono"
+                      placeholder="e.g. \d{3}-\d{4}"
+                      onChange={(e) => setOptions({ ...options, pattern: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Replacement</label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                      placeholder="Replacement text..."
+                      onChange={(e) => setOptions({ ...options, replacement: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Flags</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, flags: e.target.value })} value={options.flags || 'g'}>
+                        <option value="g">Global (g) - Replace all</option>
+                        <option value="gi">Global + Case Insensitive (gi)</option>
+                        <option value="gm">Global + Multiline (gm)</option>
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* UNIX TIMESTAMP */}
+              {tool.action === 'UNIX_TIMESTAMP' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Column</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Direction</label>
+                    <div className="flex gap-4">
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.direction !== 'to_unix' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="tsDir" checked={options.direction !== 'to_unix'} onChange={() => setOptions({ ...options, direction: 'from_unix' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">Unix → Date</span>
+                      </label>
+                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.direction === 'to_unix' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                        <input type="radio" name="tsDir" checked={options.direction === 'to_unix'} onChange={() => setOptions({ ...options, direction: 'to_unix' })} className="mr-3 text-emerald-500" />
+                        <span className="font-medium">Date → Unix</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* COLUMN STATS, FREQUENCY, OUTLIERS - Column Selector */}
+              {(tool.action === 'FREQUENCY' || tool.action === 'OUTLIERS' || tool.action === 'SLUGIFY' || tool.action === 'NUMBER_FORMAT') && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Select Column</label>
+                  <div className="relative">
+                    <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
+                      {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                  </div>
+                </div>
+              )}
+
+              {/* CALCULATE - Formula */}
+              {tool.action === 'CALCULATE' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">New Column Name</label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                      placeholder="calculated"
+                      defaultValue="calculated"
+                      onChange={(e) => setOptions({ ...options, newColumnName: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Formula</label>
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all font-mono"
+                      placeholder="[Price] * [Quantity]"
+                      onChange={(e) => setOptions({ ...options, formula: e.target.value })}
+                    />
+                    <p className="text-xs text-slate-500 mt-2">Use [ColumnName] to reference columns. Supports: + - * / Math.pow() etc.</p>
+                  </div>
+                </div>
+              )}
+
+              {/* CURRENCY CONVERTER */}
+              {tool.action === 'CURRENCY_CONVERT' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Amount Column</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">From Currency</label>
+                      <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="USD" defaultValue="USD" onChange={(e) => setOptions({ ...options, fromCurrency: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">To Currency</label>
+                      <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="EUR" defaultValue="EUR" onChange={(e) => setOptions({ ...options, toCurrency: e.target.value })} />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Exchange Rate</label>
+                    <input type="number" step="0.0001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.85" defaultValue="0.85" onChange={(e) => setOptions({ ...options, rate: parseFloat(e.target.value) })} />
+                    <p className="text-xs text-slate-500 mt-2">Enter the rate (e.g., 0.85 means 1 USD = 0.85 EUR)</p>
+                  </div>
+                </div>
+              )}
+
+              {/* UNIT CONVERTER */}
+              {tool.action === 'UNIT_CONVERT' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Value Column</label>
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">From Unit</label>
+                      <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="km" defaultValue="km" onChange={(e) => setOptions({ ...options, fromUnit: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">To Unit</label>
+                      <input type="text" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="miles" defaultValue="miles" onChange={(e) => setOptions({ ...options, toUnit: e.target.value })} />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Conversion Factor</label>
+                    <input type="number" step="0.000001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.621371" defaultValue="0.621371" onChange={(e) => setOptions({ ...options, factor: parseFloat(e.target.value) })} />
+                    <p className="text-xs text-slate-500 mt-2">Multiply by this factor (e.g., 0.621371 for km→miles)</p>
+                  </div>
+                </div>
+              )}
+
+              {/* MOCK DATA GENERATOR - No file needed */}
+              {tool.action === 'MOCK_DATA' && (
+                <div className="space-y-4">
+                  <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 mb-4">
+                    <p className="text-blue-700 text-sm">📝 This tool generates data without needing an upload. Configure below and click Process.</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Number of Rows</label>
+                    <input type="number" min="1" max="10000" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="100" defaultValue={100} onChange={(e) => setOptions({ ...options, rows: parseInt(e.target.value) })} />
+                    <p className="text-xs text-slate-500 mt-2">Maximum 10,000 rows</p>
+                  </div>
+                </div>
+              )}
+
             </div>
+
 
             <div className="flex gap-4">
               <button

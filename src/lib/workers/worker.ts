@@ -1884,6 +1884,991 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         self.postMessage({ status: 'DONE', blob, fileName: 'fuzzy_duplicates.csv' });
       }
     }
+
+    // ==========================================
+    // ACTION: CSV TO XML
+    // ==========================================
+    else if (action === 'CSV_TO_XML') {
+      const { data, headers } = await parseFile(files[0]);
+      const escapeXml = (str: string) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n';
+      data.forEach((row, i) => {
+        xml += '  <row>\n';
+        headers.forEach(h => {
+          const val = escapeXml(String(row[h] ?? ''));
+          const tag = h.replace(/[^a-zA-Z0-9_]/g, '_');
+          xml += `    <${tag}>${val}</${tag}>\n`;
+        });
+        xml += '  </row>\n';
+      });
+      xml += '</data>';
+      const blob = new Blob([xml], { type: 'text/xml' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data.xml' });
+    }
+
+    // ==========================================
+    // ACTION: XML TO CSV
+    // ==========================================
+    else if (action === 'XML_TO_CSV') {
+      const text = await readAsText(files[0]);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(text, 'text/xml');
+      const rows = doc.querySelectorAll('row');
+      const allData: Row[] = [];
+      const headerSet = new Set<string>();
+      rows.forEach(row => {
+        const obj: Row = {};
+        Array.from(row.children).forEach(child => {
+          headerSet.add(child.tagName);
+          obj[child.tagName] = child.textContent || '';
+        });
+        allData.push(obj);
+      });
+      const headers = Array.from(headerSet);
+      const output = Papa.unparse(allData, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: CSV TO TSV
+    // ==========================================
+    else if (action === 'CSV_TO_TSV') {
+      const { data, headers } = await parseFile(files[0]);
+      const output = Papa.unparse(data, { columns: headers, delimiter: '\t' });
+      const blob = new Blob([output], { type: 'text/tab-separated-values' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data.tsv' });
+    }
+
+    // ==========================================
+    // ACTION: CSV TO LATEX
+    // ==========================================
+    else if (action === 'CSV_TO_LATEX') {
+      const { data, headers } = await parseFile(files[0]);
+      const escape = (s: string) => s.replace(/[&%$#_{}~^\\]/g, '\\$&');
+      let latex = '\\begin{tabular}{' + headers.map(() => 'l').join(' ') + '}\n\\hline\n';
+      latex += headers.map(h => escape(h)).join(' & ') + ' \\\\\n\\hline\n';
+      data.forEach(row => {
+        latex += headers.map(h => escape(String(row[h] ?? ''))).join(' & ') + ' \\\\\n';
+      });
+      latex += '\\hline\n\\end{tabular}';
+      const blob = new Blob([latex], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'table.tex' });
+    }
+
+    // ==========================================
+    // ACTION: CSV TO PHP
+    // ==========================================
+    else if (action === 'CSV_TO_PHP') {
+      const { data } = await parseFile(files[0]);
+      const escape = (s: string) => s.replace(/'/g, "\\'");
+      let php = "<?php\n$data = [\n";
+      data.forEach(row => {
+        php += "  [\n";
+        Object.entries(row).forEach(([k, v]) => {
+          php += `    '${escape(k)}' => '${escape(String(v ?? ''))}',\n`;
+        });
+        php += "  ],\n";
+      });
+      php += "];\n";
+      const blob = new Blob([php], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data.php' });
+    }
+
+    // ==========================================
+    // ACTION: CSV TO RUBY
+    // ==========================================
+    else if (action === 'CSV_TO_RUBY') {
+      const { data } = await parseFile(files[0]);
+      const escape = (s: string) => s.replace(/'/g, "\\'");
+      let ruby = "data = [\n";
+      data.forEach(row => {
+        ruby += "  {\n";
+        Object.entries(row).forEach(([k, v]) => {
+          ruby += `    '${escape(k)}' => '${escape(String(v ?? ''))}',\n`;
+        });
+        ruby += "  },\n";
+      });
+      ruby += "]\n";
+      const blob = new Blob([ruby], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data.rb' });
+    }
+
+    // ==========================================
+    // ACTION: SQL CREATE TABLE
+    // ==========================================
+    else if (action === 'SQL_CREATE_TABLE') {
+      const { data, headers } = await parseFile(files[0]);
+      const tableName = options?.tableName || 'my_table';
+      const detectType = (vals: unknown[]) => {
+        const sample = vals.filter(v => v !== null && v !== '').slice(0, 100);
+        if (sample.every(v => !isNaN(Number(v)) && Number.isInteger(Number(v)))) return 'INTEGER';
+        if (sample.every(v => !isNaN(Number(v)))) return 'DECIMAL(10,2)';
+        if (sample.every(v => !isNaN(Date.parse(String(v))))) return 'DATE';
+        return 'VARCHAR(255)';
+      };
+      const cols = headers.map(h => {
+        const vals = data.map(r => r[h]);
+        return `  "${h}" ${detectType(vals)}`;
+      });
+      const sql = `CREATE TABLE ${tableName} (\n${cols.join(',\n')}\n);`;
+      const blob = new Blob([sql], { type: 'text/sql' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'schema.sql' });
+    }
+
+    // ==========================================
+    // ACTION: SQL UPDATE
+    // ==========================================
+    else if (action === 'SQL_UPDATE') {
+      const { data, headers } = await parseFile(files[0]);
+      const tableName = options?.tableName || 'my_table';
+      const keyColumn = options?.keyColumn || headers[0];
+      const statements = data.map(row => {
+        const sets = headers.filter(h => h !== keyColumn).map(h => `"${h}" = '${String(row[h] ?? '').replace(/'/g, "''")}'`);
+        return `UPDATE ${tableName} SET ${sets.join(', ')} WHERE "${keyColumn}" = '${String(row[keyColumn] ?? '').replace(/'/g, "''")}';`;
+      });
+      const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'update.sql' });
+    }
+
+    // ==========================================
+    // ACTION: SQL DELETE
+    // ==========================================
+    else if (action === 'SQL_DELETE') {
+      const { data, headers } = await parseFile(files[0]);
+      const tableName = options?.tableName || 'my_table';
+      const keyColumn = options?.keyColumn || headers[0];
+      const statements = data.map(row => {
+        return `DELETE FROM ${tableName} WHERE "${keyColumn}" = '${String(row[keyColumn] ?? '').replace(/'/g, "''")}';`;
+      });
+      const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'delete.sql' });
+    }
+
+    // ==========================================
+    // ACTION: ADD ROW NUMBERS
+    // ==========================================
+    else if (action === 'ADD_ROW_NUMBERS') {
+      const { data, headers } = await parseFile(files[0]);
+      const colName = options?.columnName || 'row_number';
+      const processed = data.map((row, i) => ({ [colName]: i + 1, ...row }));
+      const output = Papa.unparse(processed, { columns: [colName, ...headers] });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'numbered.csv' });
+    }
+
+    // ==========================================
+    // ACTION: REVERSE ROWS
+    // ==========================================
+    else if (action === 'REVERSE_ROWS') {
+      const { data, headers } = await parseFile(files[0]);
+      const reversed = [...data].reverse();
+      const output = Papa.unparse(reversed, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'reversed.csv' });
+    }
+
+    // ==========================================
+    // ACTION: SAMPLE RANDOM ROWS
+    // ==========================================
+    else if (action === 'SAMPLE') {
+      const { data, headers } = await parseFile(files[0]);
+      const sampleSize = Math.min(options?.sampleSize || 100, data.length);
+      const shuffled = [...data].sort(() => Math.random() - 0.5);
+      const sampled = shuffled.slice(0, sampleSize);
+      const output = Papa.unparse(sampled, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'sample.csv' });
+    }
+
+    // ==========================================
+    // ACTION: HEAD/TAIL
+    // ==========================================
+    else if (action === 'HEAD_TAIL') {
+      const { data, headers } = await parseFile(files[0]);
+      const n = options?.count || 10;
+      const mode = options?.mode || 'head';
+      const result = mode === 'tail' ? data.slice(-n) : data.slice(0, n);
+      const output = Papa.unparse(result, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: `${mode}_${n}.csv` });
+    }
+
+    // ==========================================
+    // ACTION: SORT CSV
+    // ==========================================
+    else if (action === 'SORT') {
+      const { data, headers } = await parseFile(files[0]);
+      const sortColumn = options?.column || headers[0];
+      const order = options?.order || 'asc';
+      const sorted = [...data].sort((a, b) => {
+        const aVal = String(a[sortColumn] ?? '');
+        const bVal = String(b[sortColumn] ?? '');
+        const numA = parseFloat(aVal), numB = parseFloat(bVal);
+        if (!isNaN(numA) && !isNaN(numB)) {
+          return order === 'asc' ? numA - numB : numB - numA;
+        }
+        return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+      });
+      const output = Papa.unparse(sorted, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'sorted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: FILTER ROWS
+    // ==========================================
+    else if (action === 'FILTER') {
+      const { data, headers } = await parseFile(files[0]);
+      const { column, operator, value } = options || {};
+      if (!column) throw new Error('Filter column is required');
+      const filtered = data.filter(row => {
+        const cellVal = String(row[column] ?? '');
+        switch (operator) {
+          case 'equals': return cellVal === value;
+          case 'contains': return cellVal.includes(value);
+          case 'starts': return cellVal.startsWith(value);
+          case 'ends': return cellVal.endsWith(value);
+          case 'gt': return parseFloat(cellVal) > parseFloat(value);
+          case 'lt': return parseFloat(cellVal) < parseFloat(value);
+          case 'empty': return cellVal.trim() === '';
+          case 'notempty': return cellVal.trim() !== '';
+          default: return cellVal.includes(value);
+        }
+      });
+      const output = Papa.unparse(filtered, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'filtered.csv' });
+    }
+
+    // ==========================================
+    // ACTION: REMOVE EMPTY COLUMNS
+    // ==========================================
+    else if (action === 'REMOVE_EMPTY_COLS') {
+      const { data, headers } = await parseFile(files[0]);
+      const nonEmpty = headers.filter(h => data.some(row => {
+        const val = row[h];
+        return val !== null && val !== undefined && String(val).trim() !== '';
+      }));
+      const output = Papa.unparse(data, { columns: nonEmpty });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'cleaned.csv' });
+    }
+
+    // ==========================================
+    // ACTION: PRETTIFY JSON
+    // ==========================================
+    else if (action === 'PRETTIFY_JSON') {
+      const text = await readAsText(files[0]);
+      const json = JSON.parse(text);
+      const pretty = JSON.stringify(json, null, 2);
+      const blob = new Blob([pretty], { type: 'application/json' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'formatted.json' });
+    }
+
+    // ==========================================
+    // ACTION: VALIDATE JSON
+    // ==========================================
+    else if (action === 'VALIDATE_JSON') {
+      const text = await readAsText(files[0]);
+      try {
+        JSON.parse(text);
+        const report = 'JSON Validation Report\n======================\n\n✅ Valid JSON!\n\nNo syntax errors found.';
+        const blob = new Blob([report], { type: 'text/plain' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'validation_report.txt' });
+      } catch (e: any) {
+        const report = `JSON Validation Report\n======================\n\n❌ Invalid JSON!\n\nError: ${e.message}`;
+        const blob = new Blob([report], { type: 'text/plain' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'validation_report.txt' });
+      }
+    }
+
+    // ==========================================
+    // ACTION: VALIDATE CSV
+    // ==========================================
+    else if (action === 'VALIDATE_CSV') {
+      const text = await readAsText(files[0]);
+      const result = Papa.parse(text, { header: true, skipEmptyLines: true });
+      const issues: string[] = [];
+      if (result.errors.length > 0) {
+        result.errors.forEach(e => issues.push(`Row ${e.row}: ${e.message}`));
+      }
+      const headers = result.meta.fields || [];
+      const data = result.data as Row[];
+      data.forEach((row, i) => {
+        const colCount = Object.keys(row).length;
+        if (colCount !== headers.length) issues.push(`Row ${i + 2}: Expected ${headers.length} columns, got ${colCount}`);
+      });
+      const status = issues.length === 0 ? '✅ Valid CSV!' : '❌ Issues Found!';
+      const report = `CSV Validation Report\n=====================\n\n${status}\n\nRows: ${data.length}\nColumns: ${headers.length}\n\n${issues.length > 0 ? 'Issues:\n' + issues.join('\n') : 'No issues found.'}`;
+      const blob = new Blob([report], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'validation_report.txt' });
+    }
+
+    // ==========================================
+    // ACTION: EXTRACT EMAILS
+    // ==========================================
+    else if (action === 'EXTRACT_EMAILS') {
+      const text = await readAsText(files[0]);
+      const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+      const emails = Array.from(new Set(text.match(emailRegex) || []));
+      const output = 'email\n' + emails.join('\n');
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'emails.csv' });
+    }
+
+    // ==========================================
+    // ACTION: EXTRACT PHONES
+    // ==========================================
+    else if (action === 'EXTRACT_PHONES') {
+      const text = await readAsText(files[0]);
+      const phoneRegex = /(\+?[0-9]{1,4}[\s.-]?)?(\(?[0-9]{2,4}\)?[\s.-]?)?[0-9]{3,4}[\s.-]?[0-9]{3,4}/g;
+      const phones = Array.from(new Set((text.match(phoneRegex) || []).map(p => p.trim()).filter(p => p.length >= 7)));
+      const output = 'phone\n' + phones.join('\n');
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'phones.csv' });
+    }
+
+    // ==========================================
+    // ACTION: EXTRACT URLS
+    // ==========================================
+    else if (action === 'EXTRACT_URLS') {
+      const text = await readAsText(files[0]);
+      const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
+      const urls = Array.from(new Set(text.match(urlRegex) || []));
+      const output = 'url\n' + urls.join('\n');
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'urls.csv' });
+    }
+
+    // ==========================================
+    // ACTION: REGEX REPLACE
+    // ==========================================
+    else if (action === 'REGEX_REPLACE') {
+      const { pattern, replacement, flags } = options || {};
+      if (!pattern) throw new Error('Regex pattern is required');
+      const regex = new RegExp(pattern, flags || 'g');
+      const { data, headers } = await parseFile(files[0]);
+      const processed = data.map(row => {
+        const newRow: Row = {};
+        headers.forEach(h => {
+          const val = String(row[h] ?? '');
+          newRow[h] = val.replace(regex, replacement || '');
+        });
+        return newRow;
+      });
+      const output = Papa.unparse(processed, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'regex_replaced.csv' });
+    }
+
+    // ==========================================
+    // ACTION: SLUGIFY
+    // ==========================================
+    else if (action === 'SLUGIFY') {
+      const { column } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      const slugify = (s: string) => s.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+      const processed = data.map(row => {
+        const newRow = { ...row };
+        newRow[`${targetCol}_slug`] = slugify(String(row[targetCol] ?? ''));
+        return newRow;
+      });
+      const output = Papa.unparse(processed);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'slugified.csv' });
+    }
+
+    // ==========================================
+    // ACTION: UNIX TIMESTAMP
+    // ==========================================
+    else if (action === 'UNIX_TIMESTAMP') {
+      const { column, direction } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      const processed = data.map(row => {
+        const val = row[targetCol];
+        const newRow = { ...row };
+        if (direction === 'to_unix') {
+          const d = new Date(String(val));
+          newRow[`${targetCol}_unix`] = isNaN(d.getTime()) ? '' : Math.floor(d.getTime() / 1000);
+        } else {
+          const ts = parseInt(String(val), 10);
+          newRow[`${targetCol}_date`] = isNaN(ts) ? '' : new Date(ts * 1000).toISOString();
+        }
+        return newRow;
+      });
+      const output = Papa.unparse(processed);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'timestamps.csv' });
+    }
+
+    // ==========================================
+    // ACTION: NUMBER FORMAT
+    // ==========================================
+    else if (action === 'NUMBER_FORMAT') {
+      const { column, decimals = 2, locale = 'en-US' } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      const processed = data.map(row => {
+        const val = parseFloat(String(row[targetCol] ?? ''));
+        const newRow = { ...row };
+        newRow[targetCol] = isNaN(val) ? row[targetCol] : val.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        return newRow;
+      });
+      const output = Papa.unparse(processed, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'formatted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: REDACT PATTERNS
+    // ==========================================
+    else if (action === 'REDACT') {
+      const { data, headers } = await parseFile(files[0]);
+      const patterns = [
+        { name: 'SSN', regex: /\b\d{3}-\d{2}-\d{4}\b/g },
+        { name: 'Credit Card', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g },
+        { name: 'Phone', regex: /\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/g }
+      ];
+      const processed = data.map(row => {
+        const newRow: Row = {};
+        headers.forEach(h => {
+          let val = String(row[h] ?? '');
+          patterns.forEach(p => { val = val.replace(p.regex, '[REDACTED]'); });
+          newRow[h] = val;
+        });
+        return newRow;
+      });
+      const output = Papa.unparse(processed, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'redacted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: GDPR REMOVE
+    // ==========================================
+    else if (action === 'GDPR_REMOVE') {
+      const { data, headers } = await parseFile(files[0]);
+      const piiPatterns = ['name', 'email', 'phone', 'address', 'ssn', 'dob', 'birth', 'passport', 'license'];
+      const safeHeaders = headers.filter(h => !piiPatterns.some(p => h.toLowerCase().includes(p)));
+      const output = Papa.unparse(data, { columns: safeHeaders });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'gdpr_compliant.csv' });
+    }
+
+    // ==========================================
+    // ACTION: COLUMN STATISTICS
+    // ==========================================
+    else if (action === 'COLUMN_STATS') {
+      const { data, headers } = await parseFile(files[0]);
+      const stats: Row[] = [];
+      headers.forEach(h => {
+        const vals = data.map(r => parseFloat(String(r[h] ?? ''))).filter(v => !isNaN(v));
+        if (vals.length > 0) {
+          const sum = vals.reduce((a, b) => a + b, 0);
+          const avg = sum / vals.length;
+          const min = Math.min(...vals);
+          const max = Math.max(...vals);
+          const variance = vals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / vals.length;
+          const stdDev = Math.sqrt(variance);
+          stats.push({ column: h, count: vals.length, sum: sum.toFixed(2), average: avg.toFixed(2), min, max, std_dev: stdDev.toFixed(2) });
+        }
+      });
+      const output = Papa.unparse(stats);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'statistics.csv' });
+    }
+
+    // ==========================================
+    // ACTION: DATA PROFILE
+    // ==========================================
+    else if (action === 'DATA_PROFILE') {
+      const { data, headers } = await parseFile(files[0]);
+      const profile: Row[] = headers.map(h => {
+        const vals = data.map(r => r[h]);
+        const nonEmpty = vals.filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+        const unique = new Set(vals.map(v => String(v)));
+        const numVals = vals.map(v => parseFloat(String(v ?? ''))).filter(v => !isNaN(v));
+        return {
+          column: h, total: vals.length, non_empty: nonEmpty.length, empty: vals.length - nonEmpty.length,
+          unique_values: unique.size, fill_rate: ((nonEmpty.length / vals.length) * 100).toFixed(1) + '%',
+          type: numVals.length === nonEmpty.length && numVals.length > 0 ? 'numeric' : 'text'
+        };
+      });
+      const output = Papa.unparse(profile);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data_profile.csv' });
+    }
+
+    // ==========================================
+    // ACTION: FREQUENCY ANALYSIS
+    // ==========================================
+    else if (action === 'FREQUENCY') {
+      const { column } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      const counts: Record<string, number> = {};
+      data.forEach(row => {
+        const val = String(row[targetCol] ?? '');
+        counts[val] = (counts[val] || 0) + 1;
+      });
+      const freq = Object.entries(counts).map(([value, count]) => ({ value, count, percentage: ((count / data.length) * 100).toFixed(2) + '%' })).sort((a, b) => b.count - a.count);
+      const output = Papa.unparse(freq);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'frequency.csv' });
+    }
+
+    // ==========================================
+    // ACTION: MISSING VALUES REPORT
+    // ==========================================
+    else if (action === 'MISSING_VALUES') {
+      const { data, headers } = await parseFile(files[0]);
+      const report = headers.map(h => {
+        const missing = data.filter(r => r[h] === null || r[h] === undefined || String(r[h]).trim() === '').length;
+        return { column: h, missing_count: missing, missing_percent: ((missing / data.length) * 100).toFixed(2) + '%', total: data.length };
+      });
+      const output = Papa.unparse(report);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'missing_values.csv' });
+    }
+
+    // ==========================================
+    // ACTION: TYPE DETECT
+    // ==========================================
+    else if (action === 'TYPE_DETECT') {
+      const { data, headers } = await parseFile(files[0]);
+      const detectType = (vals: unknown[]) => {
+        const sample = vals.filter(v => v !== null && v !== undefined && String(v).trim() !== '').slice(0, 100);
+        if (sample.length === 0) return 'empty';
+        if (sample.every(v => !isNaN(Number(v)) && Number.isInteger(Number(v)))) return 'integer';
+        if (sample.every(v => !isNaN(Number(v)))) return 'decimal';
+        if (sample.every(v => /^(true|false|yes|no|1|0)$/i.test(String(v)))) return 'boolean';
+        if (sample.every(v => !isNaN(Date.parse(String(v))))) return 'date';
+        if (sample.every(v => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(String(v)))) return 'email';
+        return 'string';
+      };
+      const report = headers.map(h => ({ column: h, detected_type: detectType(data.map(r => r[h])) }));
+      const output = Papa.unparse(report);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'types.csv' });
+    }
+
+    // ==========================================
+    // ACTION: QUALITY SCORE
+    // ==========================================
+    else if (action === 'QUALITY_SCORE') {
+      const { data, headers } = await parseFile(files[0]);
+      const totalCells = data.length * headers.length;
+      let filledCells = 0;
+      headers.forEach(h => { data.forEach(r => { if (r[h] !== null && r[h] !== undefined && String(r[h]).trim() !== '') filledCells++; }); });
+      const completeness = (filledCells / totalCells) * 100;
+      const report = `Data Quality Report\n====================\n\nTotal Rows: ${data.length}\nTotal Columns: ${headers.length}\nTotal Cells: ${totalCells}\nFilled Cells: ${filledCells}\n\n📊 QUALITY SCORE: ${completeness.toFixed(1)}%\n\nCompleteness: ${completeness.toFixed(1)}%`;
+      const blob = new Blob([report], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'quality_report.txt' });
+    }
+
+    // ==========================================
+    // ACTION: ENCRYPT CSV
+    // ==========================================
+    else if (action === 'ENCRYPT') {
+      const text = await readAsText(files[0]);
+      const password = options?.password;
+      if (!password) throw new Error('Password is required for encryption');
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(text));
+      const combined = new Uint8Array(salt.length + iv.length + encrypted.byteLength);
+      combined.set(salt, 0);
+      combined.set(iv, salt.length);
+      combined.set(new Uint8Array(encrypted), salt.length + iv.length);
+      const blob = new Blob([combined], { type: 'application/octet-stream' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'encrypted.enc' });
+    }
+
+    // ==========================================
+    // ACTION: DECRYPT CSV
+    // ==========================================
+    else if (action === 'DECRYPT') {
+      const buffer = await readAsBuffer(files[0]);
+      const password = options?.password;
+      if (!password) throw new Error('Password is required for decryption');
+      const data = new Uint8Array(buffer);
+      const salt = data.slice(0, 16);
+      const iv = data.slice(16, 28);
+      const encrypted = data.slice(28);
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted);
+      const text = new TextDecoder().decode(decrypted);
+      const blob = new Blob([text], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'decrypted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: MOCK DATA GENERATOR
+    // ==========================================
+    else if (action === 'MOCK_DATA') {
+      const { rows = 100, columns = [] } = options || {};
+      const firstNames = ['John', 'Jane', 'Mike', 'Sarah', 'Tom', 'Lisa', 'David', 'Emma', 'Chris', 'Amy'];
+      const lastNames = ['Smith', 'Johnson', 'Brown', 'Davis', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas', 'Jackson'];
+      const domains = ['gmail.com', 'yahoo.com', 'outlook.com', 'company.com', 'example.org'];
+      const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego'];
+      const countries = ['USA', 'UK', 'Canada', 'Australia', 'Germany', 'France', 'Japan', 'Brazil'];
+      
+      const generators: Record<string, () => string | number> = {
+        'id': () => Math.floor(Math.random() * 1000000),
+        'first_name': () => firstNames[Math.floor(Math.random() * firstNames.length)],
+        'last_name': () => lastNames[Math.floor(Math.random() * lastNames.length)],
+        'full_name': () => `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`,
+        'email': () => `${firstNames[Math.floor(Math.random() * firstNames.length)].toLowerCase()}${Math.floor(Math.random() * 100)}@${domains[Math.floor(Math.random() * domains.length)]}`,
+        'phone': () => `+1-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
+        'city': () => cities[Math.floor(Math.random() * cities.length)],
+        'country': () => countries[Math.floor(Math.random() * countries.length)],
+        'number': () => Math.floor(Math.random() * 10000),
+        'decimal': () => (Math.random() * 1000).toFixed(2),
+        'date': () => new Date(Date.now() - Math.floor(Math.random() * 365 * 24 * 60 * 60 * 1000)).toISOString().split('T')[0],
+        'boolean': () => Math.random() > 0.5 ? 'true' : 'false',
+        'uuid': () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); })
+      };
+      
+      const defaultCols = columns.length > 0 ? columns : [
+        { name: 'id', type: 'id' }, { name: 'first_name', type: 'first_name' },
+        { name: 'last_name', type: 'last_name' }, { name: 'email', type: 'email' },
+        { name: 'phone', type: 'phone' }, { name: 'city', type: 'city' }
+      ];
+      
+      const data: Row[] = [];
+      for (let i = 0; i < Math.min(rows, 10000); i++) {
+        const row: Row = {};
+        defaultCols.forEach((col: {name: string, type: string}) => {
+          const gen = generators[col.type] || generators['number'];
+          row[col.name] = gen();
+        });
+        data.push(row);
+      }
+      const output = Papa.unparse(data);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'mock_data.csv' });
+    }
+
+    // ==========================================
+    // ACTION: PIVOT TABLE
+    // ==========================================
+    else if (action === 'PIVOT') {
+      const { rowField, columnField, valueField, aggregation = 'sum' } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      if (!rowField || !columnField || !valueField) throw new Error('Row, column, and value fields are required');
+      
+      const pivotMap: Record<string, Record<string, number[]>> = {};
+      const columnValues = new Set<string>();
+      
+      data.forEach(row => {
+        const rowKey = String(row[rowField] ?? '');
+        const colKey = String(row[columnField] ?? '');
+        const val = parseFloat(String(row[valueField] ?? '0')) || 0;
+        columnValues.add(colKey);
+        if (!pivotMap[rowKey]) pivotMap[rowKey] = {};
+        if (!pivotMap[rowKey][colKey]) pivotMap[rowKey][colKey] = [];
+        pivotMap[rowKey][colKey].push(val);
+      });
+      
+      const cols = Array.from(columnValues).sort();
+      const aggregate = (vals: number[]) => {
+        if (vals.length === 0) return 0;
+        switch (aggregation) {
+          case 'sum': return vals.reduce((a, b) => a + b, 0);
+          case 'avg': return vals.reduce((a, b) => a + b, 0) / vals.length;
+          case 'count': return vals.length;
+          case 'min': return Math.min(...vals);
+          case 'max': return Math.max(...vals);
+          default: return vals.reduce((a, b) => a + b, 0);
+        }
+      };
+      
+      const pivotData = Object.entries(pivotMap).map(([rowKey, colData]) => {
+        const row: Row = { [rowField]: rowKey };
+        cols.forEach(col => { row[col] = aggregate(colData[col] || []).toFixed(2); });
+        return row;
+      });
+      
+      const output = Papa.unparse(pivotData, { columns: [rowField, ...cols] });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'pivot.csv' });
+    }
+
+    // ==========================================
+    // ACTION: UNPIVOT / MELT
+    // ==========================================
+    else if (action === 'UNPIVOT') {
+      const { idColumns = [] } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const ids = idColumns.length > 0 ? idColumns : [headers[0]];
+      const valueCols = headers.filter((h: string) => !ids.includes(h));
+      
+      const melted: Row[] = [];
+      data.forEach(row => {
+        valueCols.forEach((col: string) => {
+          const newRow: Row = {};
+          ids.forEach((id: string) => { newRow[id] = row[id]; });
+          newRow['variable'] = col;
+          newRow['value'] = row[col];
+          melted.push(newRow);
+        });
+      });
+      
+      const output = Papa.unparse(melted, { columns: [...ids, 'variable', 'value'] });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'unpivoted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: COLUMN CALCULATOR
+    // ==========================================
+    else if (action === 'CALCULATE') {
+      const { newColumnName = 'calculated', formula } = options || {};
+      if (!formula) throw new Error('Formula is required');
+      const { data, headers } = await parseFile(files[0]);
+      
+      const processed = data.map(row => {
+        let expr = formula;
+        headers.forEach((h: string) => {
+          const val = parseFloat(String(row[h] ?? '0')) || 0;
+          expr = expr.replace(new RegExp(`\\[${h}\\]`, 'g'), String(val));
+        });
+        let result: string | number;
+        try { result = eval(expr); } catch { result = 'ERROR'; }
+        return { ...row, [newColumnName]: result };
+      });
+      
+      const output = Papa.unparse(processed);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'calculated.csv' });
+    }
+
+    // ==========================================
+    // ACTION: MARKDOWN TO CSV
+    // ==========================================
+    else if (action === 'MARKDOWN_TO_CSV') {
+      const text = await readAsText(files[0]);
+      const lines = text.split('\n').filter(l => l.trim().startsWith('|'));
+      if (lines.length < 2) throw new Error('No markdown table found');
+      
+      const parseRow = (line: string) => line.split('|').slice(1, -1).map(c => c.trim());
+      const headers = parseRow(lines[0]);
+      const dataLines = lines.slice(2).filter(l => !l.match(/^\|[\s-:|]+\|$/));
+      const data = dataLines.map(l => {
+        const cells = parseRow(l);
+        const row: Row = {};
+        headers.forEach((h, i) => { row[h] = cells[i] || ''; });
+        return row;
+      });
+      
+      const output = Papa.unparse(data, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'from_markdown.csv' });
+    }
+
+    // ==========================================
+    // ACTION: HTML TO CSV
+    // ==========================================
+    else if (action === 'HTML_TO_CSV') {
+      const text = await readAsText(files[0]);
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(text, 'text/html');
+      const table = doc.querySelector('table');
+      if (!table) throw new Error('No table found in HTML');
+      
+      const rows = table.querySelectorAll('tr');
+      const allData: Row[] = [];
+      let headers: string[] = [];
+      
+      rows.forEach((tr, i) => {
+        const cells = tr.querySelectorAll('th, td');
+        const values = Array.from(cells).map(c => c.textContent?.trim() || '');
+        if (i === 0) { headers = values; }
+        else {
+          const row: Row = {};
+          headers.forEach((h, j) => { row[h] = values[j] || ''; });
+          allData.push(row);
+        }
+      });
+      
+      const output = Papa.unparse(allData, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'from_html.csv' });
+    }
+
+    // ==========================================
+    // ACTION: YAML TO CSV
+    // ==========================================
+    else if (action === 'YAML_TO_CSV') {
+      const text = await readAsText(files[0]);
+      const items: Row[] = [];
+      let current: Row = {};
+      const lines = text.split('\n');
+      
+      lines.forEach(line => {
+        if (line.startsWith('- ')) {
+          if (Object.keys(current).length > 0) items.push(current);
+          current = {};
+        }
+        const match = line.match(/^\s*(\w+):\s*(.*)$/);
+        if (match) {
+          const [, key, val] = match;
+          current[key] = val.replace(/^["']|["']$/g, '');
+        }
+      });
+      if (Object.keys(current).length > 0) items.push(current);
+      
+      if (items.length === 0) throw new Error('No YAML data found');
+      const output = Papa.unparse(items);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'from_yaml.csv' });
+    }
+
+    // ==========================================
+    // ACTION: SQL INSERT TO CSV
+    // ==========================================
+    else if (action === 'SQL_TO_CSV') {
+      const text = await readAsText(files[0]);
+      const insertRegex = /INSERT\s+INTO\s+\w+\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/gi;
+      const rows: Row[] = [];
+      let headers: string[] = [];
+      
+      let match;
+      while ((match = insertRegex.exec(text)) !== null) {
+        const cols = match[1].split(',').map(c => c.trim().replace(/["`]/g, ''));
+        const vals = match[2].split(',').map(v => v.trim().replace(/^'|'$/g, ''));
+        if (headers.length === 0) headers = cols;
+        const row: Row = {};
+        cols.forEach((c, i) => { row[c] = vals[i] || ''; });
+        rows.push(row);
+      }
+      
+      if (rows.length === 0) throw new Error('No INSERT statements found');
+      const output = Papa.unparse(rows, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'from_sql.csv' });
+    }
+
+    // ==========================================
+    // ACTION: CORRELATION ANALYSIS
+    // ==========================================
+    else if (action === 'CORRELATION') {
+      const { data, headers } = await parseFile(files[0]);
+      const numericCols = headers.filter((h: string) => {
+        const vals = data.map(r => parseFloat(String(r[h] ?? ''))).filter(v => !isNaN(v));
+        return vals.length > data.length * 0.5;
+      });
+      
+      const correlations: Row[] = [];
+      for (let i = 0; i < numericCols.length; i++) {
+        for (let j = i + 1; j < numericCols.length; j++) {
+          const col1 = numericCols[i], col2 = numericCols[j];
+          const pairs = data.map(r => [parseFloat(String(r[col1])), parseFloat(String(r[col2]))]).filter(([a, b]) => !isNaN(a) && !isNaN(b));
+          if (pairs.length < 3) continue;
+          const n = pairs.length;
+          const sum1 = pairs.reduce((a, p) => a + p[0], 0), sum2 = pairs.reduce((a, p) => a + p[1], 0);
+          const sum1Sq = pairs.reduce((a, p) => a + p[0] * p[0], 0), sum2Sq = pairs.reduce((a, p) => a + p[1] * p[1], 0);
+          const pSum = pairs.reduce((a, p) => a + p[0] * p[1], 0);
+          const num = pSum - (sum1 * sum2 / n);
+          const den = Math.sqrt((sum1Sq - sum1 * sum1 / n) * (sum2Sq - sum2 * sum2 / n));
+          const r = den === 0 ? 0 : num / den;
+          correlations.push({ column_1: col1, column_2: col2, correlation: r.toFixed(4) });
+        }
+      }
+      
+      const output = Papa.unparse(correlations);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'correlations.csv' });
+    }
+
+    // ==========================================
+    // ACTION: OUTLIER DETECTION
+    // ==========================================
+    else if (action === 'OUTLIERS') {
+      const { column, method = 'iqr' } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      const vals = data.map((r, i) => ({ idx: i, val: parseFloat(String(r[targetCol] ?? '')) })).filter(v => !isNaN(v.val));
+      vals.sort((a, b) => a.val - b.val);
+      
+      const q1 = vals[Math.floor(vals.length * 0.25)]?.val || 0;
+      const q3 = vals[Math.floor(vals.length * 0.75)]?.val || 0;
+      const iqr = q3 - q1;
+      const lower = q1 - 1.5 * iqr;
+      const upper = q3 + 1.5 * iqr;
+      
+      const outlierIndices = new Set(vals.filter(v => v.val < lower || v.val > upper).map(v => v.idx));
+      const outliers = data.filter((_, i) => outlierIndices.has(i)).map(row => ({ ...row, _outlier_reason: parseFloat(String(row[targetCol])) < lower ? 'below_lower' : 'above_upper' }));
+      
+      const output = Papa.unparse(outliers);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'outliers.csv' });
+    }
+
+    // ==========================================
+    // ACTION: CURRENCY CONVERTER
+    // ==========================================
+    else if (action === 'CURRENCY_CONVERT') {
+      const { column, rate = 1, fromCurrency = 'USD', toCurrency = 'EUR' } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      
+      const processed = data.map(row => {
+        const val = parseFloat(String(row[targetCol] ?? '').replace(/[^0-9.-]/g, ''));
+        const converted = isNaN(val) ? '' : (val * rate).toFixed(2);
+        return { ...row, [`${targetCol}_${toCurrency}`]: converted };
+      });
+      
+      const output = Papa.unparse(processed);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'currency_converted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: UNIT CONVERTER
+    // ==========================================
+    else if (action === 'UNIT_CONVERT') {
+      const { column, fromUnit = 'km', toUnit = 'miles', factor = 0.621371 } = options || {};
+      const { data, headers } = await parseFile(files[0]);
+      const targetCol = column || headers[0];
+      
+      const processed = data.map(row => {
+        const val = parseFloat(String(row[targetCol] ?? ''));
+        const converted = isNaN(val) ? '' : (val * factor).toFixed(4);
+        return { ...row, [`${targetCol}_${toUnit}`]: converted };
+      });
+      
+      const output = Papa.unparse(processed);
+      const blob = new Blob([output], { type: 'text/csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'unit_converted.csv' });
+    }
+
+    // ==========================================
+    // ACTION: CSV TO PDF (Simple text output)
+    // ==========================================
+    else if (action === 'CSV_TO_PDF') {
+      // Note: Full PDF generation requires a library like jsPDF
+      // For now, we output a formatted text that can be printed to PDF
+      const { data, headers } = await parseFile(files[0]);
+      let text = 'CSV Data Export\n' + '='.repeat(60) + '\n\n';
+      text += headers.join(' | ') + '\n' + '-'.repeat(60) + '\n';
+      data.slice(0, 1000).forEach(row => {
+        text += headers.map(h => String(row[h] ?? '').substring(0, 20)).join(' | ') + '\n';
+      });
+      if (data.length > 1000) text += `\n... and ${data.length - 1000} more rows`;
+      
+      const blob = new Blob([text], { type: 'text/plain' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data_export.txt', message: 'Note: Open this file and use Print > Save as PDF for full PDF output.' });
+    }
+
   } catch (error: any) {
     const errorMessage = getErrorMessage(error, action);
     console.error('[Worker Error]', error); // Log for debugging

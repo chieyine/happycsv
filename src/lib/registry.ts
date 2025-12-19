@@ -1,7 +1,11 @@
 import { 
   Merge, FileJson, Eraser, Split, FileSpreadsheet, 
   FileDiff, Database, FileCode, Type, Scissors, 
-  Settings, Shield, Lock, Search, RefreshCw, FileImage, FileText, LucideIcon
+  Settings, Shield, Lock, Search, RefreshCw, FileImage, FileText, LucideIcon,
+  Calculator, BarChart3, Filter, ArrowUpDown, Shuffle, Hash, 
+  Mail, Phone, Link, Braces, CheckCircle, AlertTriangle, Clock,
+  DollarSign, Ruler, Binary, Table, FileX, PlusCircle, ArrowDownUp,
+  Percent, Eye, EyeOff, Zap, Sparkles, Code, FileOutput, Globe
 } from 'lucide-react';
 
 export const ICON_MAP: Record<string, LucideIcon> = {
@@ -21,10 +25,39 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   'Search': Search,
   'RefreshCw': RefreshCw,
   'FileImage': FileImage,
-  'FileText': FileText
+  'FileText': FileText,
+  'Calculator': Calculator,
+  'BarChart3': BarChart3,
+  'Filter': Filter,
+  'ArrowUpDown': ArrowUpDown,
+  'Shuffle': Shuffle,
+  'Hash': Hash,
+  'Mail': Mail,
+  'Phone': Phone,
+  'Link': Link,
+  'Braces': Braces,
+  'CheckCircle': CheckCircle,
+  'AlertTriangle': AlertTriangle,
+  'Clock': Clock,
+  'DollarSign': DollarSign,
+  'Ruler': Ruler,
+  'Binary': Binary,
+  'Table': Table,
+  'FileX': FileX,
+  'PlusCircle': PlusCircle,
+  'ArrowDownUp': ArrowDownUp,
+  'Percent': Percent,
+  'Eye': Eye,
+  'EyeOff': EyeOff,
+  'Zap': Zap,
+  'Sparkles': Sparkles,
+  'Code': Code,
+  'FileOutput': FileOutput,
+  'Globe': Globe
 };
 
 export type ToolAction = 
+  // Existing actions
   | "MERGE" | "SPLIT_ROWS" | "SPLIT_COLUMN" | "DEDUPE" | "COMPARE" 
   | "EXCEL_TO_CSV" | "CSV_TO_EXCEL" | "JSON_TO_CSV" | "CSV_TO_JSON" | "CSV_TO_SQL" 
   | "FIND_REPLACE" | "CASE_CONVERT" | "TRIM_WHITESPACE" | "STANDARDIZE_DATES" | "COLUMN_MANAGER"
@@ -32,9 +65,29 @@ export type ToolAction =
   | "ANONYMIZE" | "HASH_DATA"
   | "SMART_SPLIT" | "PDF_TO_CSV" | "IMAGE_TO_EXCEL"
   | "TRANSPOSE" | "REMOVE_EMPTY_ROWS"
-  | "CSV_TO_MARKDOWN" | "CSV_TO_HTML" | "CSV_TO_YAML" | "TSV_TO_CSV" | "FUZZY_DEDUPE";
+  | "CSV_TO_MARKDOWN" | "CSV_TO_HTML" | "CSV_TO_YAML" | "TSV_TO_CSV" | "FUZZY_DEDUPE"
+  // New conversion actions
+  | "CSV_TO_XML" | "XML_TO_CSV" | "CSV_TO_PDF" | "CSV_TO_TSV"
+  | "MARKDOWN_TO_CSV" | "HTML_TO_CSV" | "YAML_TO_CSV"
+  | "CSV_TO_LATEX" | "CSV_TO_PHP" | "CSV_TO_RUBY"
+  // New SQL/Database actions
+  | "SQL_CREATE_TABLE" | "SQL_UPDATE" | "SQL_DELETE" | "SQL_TO_CSV"
+  // New Data Analysis actions
+  | "COLUMN_STATS" | "DATA_PROFILE" | "FREQUENCY" | "CORRELATION"
+  | "OUTLIERS" | "QUALITY_SCORE" | "TYPE_DETECT" | "MISSING_VALUES"
+  // New Advanced Operations actions
+  | "REMOVE_EMPTY_COLS" | "ADD_ROW_NUMBERS" | "REVERSE_ROWS" | "SORT"
+  | "FILTER" | "SAMPLE" | "HEAD_TAIL" | "PIVOT" | "UNPIVOT" | "CALCULATE"
+  // New Developer Tools actions
+  | "MOCK_DATA" | "PRETTIFY_JSON" | "REGEX_REPLACE" | "EXTRACT_EMAILS"
+  | "EXTRACT_PHONES" | "EXTRACT_URLS" | "VALIDATE_JSON" | "VALIDATE_CSV"
+  // New Security actions
+  | "ENCRYPT" | "DECRYPT" | "REDACT" | "GDPR_REMOVE"
+  // New Productivity actions
+  | "UNIX_TIMESTAMP" | "NUMBER_FORMAT" | "CURRENCY_CONVERT" | "UNIT_CONVERT" | "SLUGIFY";
 
-export type ToolCategory = "Organize" | "Convert" | "Edit & Clean" | "Optimize & Repair" | "Security";
+export type ToolCategory = "Organize" | "Convert" | "Edit & Clean" | "Optimize & Repair" | "Security" | "Data Analysis" | "Developer" | "Productivity";
+
 
 export interface ToolConfig {
   slug: string;
@@ -446,7 +499,656 @@ export const TOOLS: ToolConfig[] = [
     maxFiles: 1,
     supportsBatch: true,
     color: "bg-pink-600",
-    category: "Edit & Clean" // Or maybe its own category? Putting in Edit for now.
+    category: "Edit & Clean"
+  },
+
+  // =====================================================
+  // NEW CONVERSION TOOLS (12)
+  // =====================================================
+  {
+    slug: "csv-to-xml",
+    title: "CSV to XML",
+    seoTitle: "Convert CSV to XML | HappyCSV",
+    description: "Convert CSV data to structured XML format.",
+    icon: 'FileCode',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_XML",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "xml-to-csv",
+    title: "XML to CSV",
+    seoTitle: "Convert XML to CSV | HappyCSV",
+    description: "Parse XML files and convert to CSV format.",
+    icon: 'FileSpreadsheet',
+    accepts: { 'text/xml': ['.xml'], 'application/xml': ['.xml'] },
+    action: "XML_TO_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-pdf",
+    title: "CSV to PDF",
+    seoTitle: "Convert CSV to PDF Table | HappyCSV",
+    description: "Export CSV as a beautifully formatted PDF table.",
+    icon: 'FileText',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_PDF",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-tsv",
+    title: "CSV to TSV",
+    seoTitle: "Convert CSV to TSV | HappyCSV",
+    description: "Convert comma-separated to tab-separated values.",
+    icon: 'FileSpreadsheet',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_TSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "markdown-to-csv",
+    title: "Markdown to CSV",
+    seoTitle: "Convert Markdown Table to CSV | HappyCSV",
+    description: "Parse Markdown tables and convert to CSV format.",
+    icon: 'FileCode',
+    accepts: { 'text/markdown': ['.md'], 'text/plain': ['.txt'] },
+    action: "MARKDOWN_TO_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "html-to-csv",
+    title: "HTML Table to CSV",
+    seoTitle: "Extract HTML Table to CSV | HappyCSV",
+    description: "Extract tables from HTML files and convert to CSV.",
+    icon: 'Table',
+    accepts: { 'text/html': ['.html', '.htm'] },
+    action: "HTML_TO_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "yaml-to-csv",
+    title: "YAML to CSV",
+    seoTitle: "Convert YAML to CSV | HappyCSV",
+    description: "Convert YAML arrays to CSV spreadsheet format.",
+    icon: 'FileCode',
+    accepts: { 'text/yaml': ['.yaml', '.yml'] },
+    action: "YAML_TO_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-latex",
+    title: "CSV to LaTeX Table",
+    seoTitle: "Convert CSV to LaTeX | HappyCSV",
+    description: "Generate LaTeX table code from CSV data.",
+    icon: 'FileCode',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_LATEX",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-php",
+    title: "CSV to PHP Array",
+    seoTitle: "Convert CSV to PHP | HappyCSV",
+    description: "Generate PHP array code from CSV data.",
+    icon: 'Code',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_PHP",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-ruby",
+    title: "CSV to Ruby Hash",
+    seoTitle: "Convert CSV to Ruby | HappyCSV",
+    description: "Generate Ruby hash array code from CSV data.",
+    icon: 'Code',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_RUBY",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+
+  // =====================================================
+  // NEW SQL & DATABASE TOOLS (4)
+  // =====================================================
+  {
+    slug: "sql-create-table",
+    title: "SQL CREATE TABLE",
+    seoTitle: "Generate SQL CREATE TABLE | HappyCSV",
+    description: "Generate SQL CREATE TABLE schema from CSV structure.",
+    icon: 'Database',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SQL_CREATE_TABLE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+  {
+    slug: "sql-update",
+    title: "SQL UPDATE Generator",
+    seoTitle: "Generate SQL UPDATE Statements | HappyCSV",
+    description: "Generate SQL UPDATE statements from CSV data.",
+    icon: 'Database',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SQL_UPDATE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+  {
+    slug: "sql-delete",
+    title: "SQL DELETE Generator",
+    seoTitle: "Generate SQL DELETE Statements | HappyCSV",
+    description: "Generate SQL DELETE statements from CSV data.",
+    icon: 'Database',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SQL_DELETE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+  {
+    slug: "sql-to-csv",
+    title: "SQL INSERT to CSV",
+    seoTitle: "Parse SQL INSERT to CSV | HappyCSV",
+    description: "Parse SQL INSERT statements and convert to CSV.",
+    icon: 'FileSpreadsheet',
+    accepts: { 'text/sql': ['.sql'], 'text/plain': ['.txt'] },
+    action: "SQL_TO_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+
+  // =====================================================
+  // NEW DATA ANALYSIS TOOLS (8)
+  // =====================================================
+  {
+    slug: "column-statistics",
+    title: "Column Statistics",
+    seoTitle: "CSV Column Statistics | HappyCSV",
+    description: "Calculate Sum, Average, Min, Max, Count, and StdDev for numeric columns.",
+    icon: 'Calculator',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "COLUMN_STATS",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "data-profiler",
+    title: "Data Profiler",
+    seoTitle: "CSV Data Profiler | HappyCSV",
+    description: "Get a complete overview of your data: types, distributions, and patterns.",
+    icon: 'BarChart3',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "DATA_PROFILE",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "frequency-analysis",
+    title: "Frequency Analysis",
+    seoTitle: "CSV Value Frequency | HappyCSV",
+    description: "Count how often each value appears in a column.",
+    icon: 'BarChart3',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "FREQUENCY",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "correlation-analysis",
+    title: "Correlation Analysis",
+    seoTitle: "CSV Correlation Analysis | HappyCSV",
+    description: "Find relationships between numeric columns.",
+    icon: 'BarChart3',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CORRELATION",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "outlier-detection",
+    title: "Outlier Detection",
+    seoTitle: "Find Outliers in CSV | HappyCSV",
+    description: "Identify statistical outliers in numeric columns.",
+    icon: 'AlertTriangle',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "OUTLIERS",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "quality-score",
+    title: "Data Quality Score",
+    seoTitle: "CSV Data Quality Score | HappyCSV",
+    description: "Calculate completeness, validity, and overall quality percentage.",
+    icon: 'CheckCircle',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "QUALITY_SCORE",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "type-detector",
+    title: "Column Type Detector",
+    seoTitle: "Auto-detect CSV Column Types | HappyCSV",
+    description: "Automatically detect data types for each column.",
+    icon: 'Zap',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "TYPE_DETECT",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+  {
+    slug: "missing-values",
+    title: "Missing Value Report",
+    seoTitle: "Find Missing Values in CSV | HappyCSV",
+    description: "Identify empty cells and missing data patterns.",
+    icon: 'FileX',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "MISSING_VALUES",
+    maxFiles: 1,
+    color: "bg-indigo-500",
+    category: "Data Analysis"
+  },
+
+  // =====================================================
+  // NEW ADVANCED OPERATIONS (10)
+  // =====================================================
+  {
+    slug: "remove-empty-columns",
+    title: "Remove Empty Columns",
+    seoTitle: "Remove Empty Columns from CSV | HappyCSV",
+    description: "Delete columns that have no data or all empty cells.",
+    icon: 'FileX',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "REMOVE_EMPTY_COLS",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "add-row-numbers",
+    title: "Add Row Numbers",
+    seoTitle: "Add Row Numbers to CSV | HappyCSV",
+    description: "Add an auto-incrementing ID/index column.",
+    icon: 'PlusCircle',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "ADD_ROW_NUMBERS",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "reverse-rows",
+    title: "Reverse Row Order",
+    seoTitle: "Reverse CSV Row Order | HappyCSV",
+    description: "Flip the order of all rows in your file.",
+    icon: 'ArrowDownUp',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "REVERSE_ROWS",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "sort-csv",
+    title: "Sort CSV",
+    seoTitle: "Sort CSV by Column | HappyCSV",
+    description: "Sort rows by one or more columns (ascending or descending).",
+    icon: 'ArrowUpDown',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SORT",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "filter-rows",
+    title: "Filter Rows",
+    seoTitle: "Filter CSV Rows | HappyCSV",
+    description: "Keep only rows that match your conditions.",
+    icon: 'Filter',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "FILTER",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "sample-rows",
+    title: "Random Sample",
+    seoTitle: "Random Sample CSV Rows | HappyCSV",
+    description: "Extract a random subset of rows from your data.",
+    icon: 'Shuffle',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SAMPLE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "head-tail",
+    title: "Head / Tail",
+    seoTitle: "Get First or Last N Rows | HappyCSV",
+    description: "Extract the first or last N rows from your CSV.",
+    icon: 'Scissors',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "HEAD_TAIL",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "pivot-table",
+    title: "Pivot Table",
+    seoTitle: "Create Pivot Table from CSV | HappyCSV",
+    description: "Summarize data by grouping and aggregating values.",
+    icon: 'Table',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "PIVOT",
+    maxFiles: 1,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "unpivot",
+    title: "Unpivot / Melt",
+    seoTitle: "Unpivot CSV Wide to Long | HappyCSV",
+    description: "Transform wide format to long format (unpivot columns to rows).",
+    icon: 'Table',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "UNPIVOT",
+    maxFiles: 1,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "column-calculator",
+    title: "Column Calculator",
+    seoTitle: "CSV Column Calculator | HappyCSV",
+    description: "Add a new column with calculated values using math formulas.",
+    icon: 'Calculator',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CALCULATE",
+    maxFiles: 1,
+    color: "bg-purple-500",
+    category: "Edit & Clean"
+  },
+
+  // =====================================================
+  // NEW DEVELOPER TOOLS (8)
+  // =====================================================
+  {
+    slug: "mock-data-generator",
+    title: "Mock Data Generator",
+    seoTitle: "Generate Mock CSV Data | HappyCSV",
+    description: "Generate realistic fake data for testing: names, emails, addresses, etc.",
+    icon: 'Sparkles',
+    accepts: {},
+    action: "MOCK_DATA",
+    maxFiles: 0,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "prettify-json",
+    title: "JSON Prettify",
+    seoTitle: "Format JSON Pretty Print | HappyCSV",
+    description: "Format JSON with proper indentation and line breaks.",
+    icon: 'Braces',
+    accepts: { 'application/json': ['.json'] },
+    action: "PRETTIFY_JSON",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "regex-replace",
+    title: "Regex Find & Replace",
+    seoTitle: "Regex Replace in CSV | HappyCSV",
+    description: "Use regular expressions for powerful pattern matching and replacement.",
+    icon: 'Code',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "REGEX_REPLACE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "extract-emails",
+    title: "Extract Emails",
+    seoTitle: "Extract Email Addresses from CSV | HappyCSV",
+    description: "Find and extract all email addresses from your data.",
+    icon: 'Mail',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
+    action: "EXTRACT_EMAILS",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "extract-phones",
+    title: "Extract Phone Numbers",
+    seoTitle: "Extract Phone Numbers from CSV | HappyCSV",
+    description: "Find and extract all phone numbers from your data.",
+    icon: 'Phone',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
+    action: "EXTRACT_PHONES",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "extract-urls",
+    title: "Extract URLs",
+    seoTitle: "Extract URLs from CSV | HappyCSV",
+    description: "Find and extract all URLs and links from your data.",
+    icon: 'Link',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
+    action: "EXTRACT_URLS",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "validate-json",
+    title: "Validate JSON",
+    seoTitle: "Validate JSON File | HappyCSV",
+    description: "Check if your JSON file is valid and find any errors.",
+    icon: 'CheckCircle',
+    accepts: { 'application/json': ['.json'] },
+    action: "VALIDATE_JSON",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "validate-csv",
+    title: "CSV Validator",
+    seoTitle: "Validate CSV Structure | HappyCSV",
+    description: "Check CSV for formatting issues, inconsistent columns, and errors.",
+    icon: 'CheckCircle',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "VALIDATE_CSV",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+
+  // =====================================================
+  // NEW SECURITY TOOLS (4)
+  // =====================================================
+  {
+    slug: "encrypt-csv",
+    title: "Encrypt CSV",
+    seoTitle: "Encrypt CSV File | HappyCSV",
+    description: "Encrypt your CSV data with AES-256 encryption.",
+    icon: 'Lock',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "ENCRYPT",
+    maxFiles: 1,
+    color: "bg-slate-600",
+    category: "Security"
+  },
+  {
+    slug: "decrypt-csv",
+    title: "Decrypt CSV",
+    seoTitle: "Decrypt CSV File | HappyCSV",
+    description: "Decrypt previously encrypted CSV files.",
+    icon: 'Lock',
+    accepts: { 'text/plain': ['.enc', '.txt'] },
+    action: "DECRYPT",
+    maxFiles: 1,
+    color: "bg-slate-600",
+    category: "Security"
+  },
+  {
+    slug: "redact-patterns",
+    title: "Redact Sensitive Data",
+    seoTitle: "Redact SSN Credit Cards | HappyCSV",
+    description: "Automatically redact SSNs, credit card numbers, and other patterns.",
+    icon: 'EyeOff',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "REDACT",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-slate-600",
+    category: "Security"
+  },
+  {
+    slug: "gdpr-remove",
+    title: "GDPR Data Removal",
+    seoTitle: "GDPR PII Removal | HappyCSV",
+    description: "Remove common PII columns (name, email, phone, address) for GDPR compliance.",
+    icon: 'Shield',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "GDPR_REMOVE",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-slate-600",
+    category: "Security"
+  },
+
+  // =====================================================
+  // NEW PRODUCTIVITY TOOLS (5)
+  // =====================================================
+  {
+    slug: "unix-timestamp",
+    title: "Unix Timestamp Converter",
+    seoTitle: "Convert Unix Timestamps | HappyCSV",
+    description: "Convert Unix timestamps to readable dates or vice versa.",
+    icon: 'Clock',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "UNIX_TIMESTAMP",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-amber-500",
+    category: "Productivity"
+  },
+  {
+    slug: "number-formatter",
+    title: "Number Formatter",
+    seoTitle: "Format Numbers in CSV | HappyCSV",
+    description: "Add thousand separators, decimal places, and currency symbols.",
+    icon: 'Hash',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "NUMBER_FORMAT",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-amber-500",
+    category: "Productivity"
+  },
+  {
+    slug: "currency-converter",
+    title: "Currency Converter",
+    seoTitle: "Convert Currency in CSV | HappyCSV",
+    description: "Convert currency values between different currencies.",
+    icon: 'DollarSign',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CURRENCY_CONVERT",
+    maxFiles: 1,
+    color: "bg-amber-500",
+    category: "Productivity"
+  },
+  {
+    slug: "unit-converter",
+    title: "Unit Converter",
+    seoTitle: "Convert Units in CSV | HappyCSV",
+    description: "Convert measurement units (length, weight, temperature, etc.).",
+    icon: 'Ruler',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "UNIT_CONVERT",
+    maxFiles: 1,
+    color: "bg-amber-500",
+    category: "Productivity"
+  },
+  {
+    slug: "slugify",
+    title: "Slugify Text",
+    seoTitle: "Convert Text to URL Slugs | HappyCSV",
+    description: "Convert text to URL-friendly slugs (lowercase, dashes, no special chars).",
+    icon: 'Link',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "SLUGIFY",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-amber-500",
+    category: "Productivity"
   }
 ];
 
