@@ -778,6 +778,151 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     ],
     relatedTools: ['split-by-column', 'column-manager', 'find-replace'],
     relatedArticles: ['how-to-clean-csv-data']
+  },
+
+  'csv-to-markdown': {
+    h1Title: 'Convert CSV to Markdown Table - Free Online Converter',
+    metaDescription: 'Convert CSV files to beautiful Markdown tables instantly. Perfect for GitHub README, docs, and blogs. Free, no upload needed. 100% private.',
+    howToSteps: [
+      'Upload your CSV file',
+      'File is automatically converted to Markdown table format',
+      'Copy or download your .md file'
+    ],
+    whyPoints: [
+      'GitHub Ready - Perfect for README files',
+      'Documentation - Great for wikis and docs',
+      'Blog Posts - Easy to paste in Markdown editors',
+      'Pipes Escaped - Handles special characters',
+      'Client-Side Only - Your data stays private'
+    ],
+    faqs: [
+      {
+        question: 'What is Markdown table format?',
+        answer: 'Markdown tables use pipes (|) and dashes (-) to create formatted tables in plain text. They\'re widely used on GitHub, GitLab, and in documentation systems.'
+      },
+      {
+        question: 'Can I copy the output directly?',
+        answer: 'Yes! The generated Markdown can be copied and pasted directly into any Markdown editor, GitHub issue, or README file.'
+      }
+    ],
+    relatedTools: ['csv-to-html', 'csv-to-json', 'merge-csv']
+  },
+
+  'csv-to-html': {
+    h1Title: 'Convert CSV to HTML Table - Free Online Table Generator',
+    metaDescription: 'Convert CSV files to HTML tables ready to embed in websites. Free HTML table generator from CSV. No coding required. 100% private.',
+    howToSteps: [
+      'Upload your CSV file',
+      'Get clean, semantic HTML table code',
+      'Copy the HTML and paste into your website'
+    ],
+    whyPoints: [
+      'Clean HTML - Semantic thead, tbody structure',
+      'Website Ready - Copy and paste directly',
+      'No JavaScript Needed - Pure HTML output',
+      'Properly Escaped - Safe for any content',
+      'Free Forever - No sign-up required'
+    ],
+    faqs: [
+      {
+        question: 'Is the HTML styled?',
+        answer: 'The output is clean, unstyled HTML. You can add your own CSS to match your website\'s design.'
+      },
+      {
+        question: 'Does it work with large files?',
+        answer: 'Yes! The tool can handle thousands of rows. For very large tables, consider pagination on your website.'
+      }
+    ],
+    relatedTools: ['csv-to-markdown', 'csv-to-json', 'excel-to-csv']
+  },
+
+  'csv-to-yaml': {
+    h1Title: 'Convert CSV to YAML - Free CSV to YAML Converter',
+    metaDescription: 'Convert CSV files to YAML format for configuration files. Free online converter. Perfect for DevOps and config management. 100% private.',
+    howToSteps: [
+      'Upload your CSV file',
+      'Each row becomes a YAML object',
+      'Download your .yaml configuration file'
+    ],
+    whyPoints: [
+      'Config Ready - Perfect for app configuration',
+      'DevOps Friendly - Use in Kubernetes, Docker, CI/CD',
+      'Proper Escaping - Handles special characters safely',
+      'Array Format - Each row is an array item',
+      'Human Readable - Clean, indented output'
+    ],
+    faqs: [
+      {
+        question: 'What is YAML used for?',
+        answer: 'YAML is commonly used for configuration files in DevOps tools like Docker, Kubernetes, Ansible, and CI/CD pipelines. It\'s also used in many programming frameworks.'
+      },
+      {
+        question: 'Are special characters handled?',
+        answer: 'Yes! Values with special characters, numbers that look like booleans, or reserved words are properly quoted to ensure valid YAML output.'
+      }
+    ],
+    relatedTools: ['csv-to-json', 'json-to-csv', 'csv-to-sql']
+  },
+
+  'tsv-to-csv': {
+    h1Title: 'Convert TSV to CSV - Tab to Comma Separator Converter',
+    metaDescription: 'Convert TSV (tab-separated) files to CSV (comma-separated) format. Free online converter. Handles special characters. 100% private.',
+    howToSteps: [
+      'Upload your TSV or TXT file',
+      'Tabs are converted to commas automatically',
+      'Download your standard CSV file'
+    ],
+    whyPoints: [
+      'Excel Compatible - Output works everywhere',
+      'Proper Escaping - Handles commas in data',
+      'Header Detection - Preserves column names',
+      'Fast Processing - Convert large files quickly',
+      'Client-Side Only - Your data never leaves your browser'
+    ],
+    faqs: [
+      {
+        question: 'What is a TSV file?',
+        answer: 'TSV (Tab-Separated Values) is similar to CSV but uses tabs instead of commas as delimiters. It\'s common when exporting from databases or spreadsheets.'
+      },
+      {
+        question: 'Will it handle data with commas?',
+        answer: 'Yes! The converter properly quotes fields that contain commas, ensuring your data remains intact in CSV format.'
+      }
+    ],
+    relatedTools: ['excel-to-csv', 'json-to-csv', 'repair-csv']
+  },
+
+  'fuzzy-duplicates': {
+    h1Title: 'Find Fuzzy Duplicates - Similar Row Detection Tool',
+    metaDescription: 'Find near-duplicate rows using similarity matching. Catches typos and variations. Set your own threshold. Free and 100% private.',
+    howToSteps: [
+      'Upload your CSV file',
+      'Select the column to compare for duplicates',
+      'Set similarity threshold (default 80%)',
+      'Download results with duplicate groups marked'
+    ],
+    whyPoints: [
+      'Catches Typos - "Jon Smith" matches "John Smith"',
+      'Adjustable Threshold - Control how strict matching is',
+      'Group Detection - See which rows are similar',
+      'Similarity Score - Shows how close each match is',
+      'Privacy First - All processing in your browser'
+    ],
+    faqs: [
+      {
+        question: 'How does fuzzy matching work?',
+        answer: 'The tool uses Levenshtein distance to calculate how similar two strings are. A threshold of 80% means strings that are at least 80% identical will be grouped as duplicates.'
+      },
+      {
+        question: 'What threshold should I use?',
+        answer: '80% is recommended for names with typos. Use 90%+ for stricter matching. Use 60-70% if you expect significant variations.'
+      },
+      {
+        question: 'What columns are added to the output?',
+        answer: 'Two columns are added: _DUPLICATE_GROUP (numbers matching rows) and _SIMILARITY (score from 0-1). Only rows with matches are included.'
+      }
+    ],
+    relatedTools: ['remove-duplicates', 'compare-files', 'find-replace']
   }
 };
 

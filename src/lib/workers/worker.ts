@@ -1640,6 +1640,250 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       }
       await worker.terminate();
     }
+
+    // ==========================================
+    // ACTION: CSV TO MARKDOWN
+    // ==========================================
+    else if (action === 'CSV_TO_MARKDOWN') {
+      const generateMarkdownTable = (headers: string[], data: Row[]): string => {
+        const headerRow = '| ' + headers.join(' | ') + ' |';
+        const separator = '| ' + headers.map(() => '---').join(' | ') + ' |';
+        const dataRows = data.map(row => {
+          const cells = headers.map(h => {
+            const val = row[h];
+            return String(val ?? '').replace(/\|/g, '\\|');
+          });
+          return '| ' + cells.join(' | ') + ' |';
+        });
+        return [headerRow, separator, ...dataRows].join('\n');
+      };
+
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, async (file) => {
+          const { data, headers } = await parseFile(file);
+          const markdown = generateMarkdownTable(headers, data);
+          const blob = new Blob([markdown], { type: 'text/markdown' });
+          return { blob, fileName: 'table.md' };
+        });
+      } else {
+        const { data, headers } = await parseFile(files[0]);
+        const markdown = generateMarkdownTable(headers, data);
+        const blob = new Blob([markdown], { type: 'text/markdown' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'table.md' });
+      }
+    }
+
+    // ==========================================
+    // ACTION: CSV TO HTML
+    // ==========================================
+    else if (action === 'CSV_TO_HTML') {
+      const escapeHtml = (str: string) => {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      };
+      
+      const generateHTMLTable = (headers: string[], data: Row[]): string => {
+        const headerCells = headers.map(h => `    <th>${escapeHtml(h)}</th>`).join('\n');
+        const rows = data.map(row => {
+          const cells = headers.map(h => `    <td>${escapeHtml(String(row[h] ?? ''))}</td>`).join('\n');
+          return `  <tr>\n${cells}\n  </tr>`;
+        }).join('\n');
+        
+        return `<table>\n  <thead>\n  <tr>\n${headerCells}\n  </tr>\n  </thead>\n  <tbody>\n${rows}\n  </tbody>\n</table>`;
+      };
+
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, async (file) => {
+          const { data, headers } = await parseFile(file);
+          const html = generateHTMLTable(headers, data);
+          const blob = new Blob([html], { type: 'text/html' });
+          return { blob, fileName: 'table.html' };
+        });
+      } else {
+        const { data, headers } = await parseFile(files[0]);
+        const html = generateHTMLTable(headers, data);
+        const blob = new Blob([html], { type: 'text/html' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'table.html' });
+      }
+    }
+
+    // ==========================================
+    // ACTION: CSV TO YAML
+    // ==========================================
+    else if (action === 'CSV_TO_YAML') {
+      const escapeYaml = (val: unknown): string => {
+        const str = String(val ?? '');
+        if (/[:\{\}\[\],&*#?|\-<>=!%@\\]/.test(str) || 
+            /^(true|false|null|yes|no)$/i.test(str) ||
+            /^[0-9]/.test(str) ||
+            str.includes('\n')) {
+          return `"${str.replace(/"/g, '\\"')}"`;
+        }
+        return str || '""';
+      };
+      
+      const generateYAML = (data: Row[]): string => {
+        const lines = data.map(row => {
+          const entries = Object.entries(row)
+            .map(([key, val]) => `  ${key}: ${escapeYaml(val)}`)
+            .join('\n');
+          return `- \n${entries}`;
+        });
+        return lines.join('\n');
+      };
+
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, async (file) => {
+          const { data } = await parseFile(file);
+          const yaml = generateYAML(data);
+          const blob = new Blob([yaml], { type: 'text/yaml' });
+          return { blob, fileName: 'data.yaml' };
+        });
+      } else {
+        const { data } = await parseFile(files[0]);
+        const yaml = generateYAML(data);
+        const blob = new Blob([yaml], { type: 'text/yaml' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'data.yaml' });
+      }
+    }
+
+    // ==========================================
+    // ACTION: TSV TO CSV
+    // ==========================================
+    else if (action === 'TSV_TO_CSV') {
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, async (file) => {
+          const text = await readAsText(file);
+          // Parse as TSV (tab-delimited)
+          const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
+          // Re-output as CSV
+          const csv = Papa.unparse(result.data);
+          const blob = new Blob([csv], { type: 'text/csv' });
+          return { blob, fileName: 'converted.csv' };
+        });
+      } else {
+        const text = await readAsText(files[0]);
+        const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
+        const csv = Papa.unparse(result.data);
+        const blob = new Blob([csv], { type: 'text/csv' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
+      }
+    }
+
+    // ==========================================
+    // ACTION: FUZZY DEDUPE (Similarity Matching)
+    // ==========================================
+    else if (action === 'FUZZY_DEDUPE') {
+      const { threshold = 0.8, column } = options || {};
+      
+      // Levenshtein distance for similarity calculation
+      const levenshtein = (a: string, b: string): number => {
+        const matrix: number[][] = [];
+        const aLen = a.length;
+        const bLen = b.length;
+        
+        if (aLen === 0) return bLen;
+        if (bLen === 0) return aLen;
+        
+        for (let i = 0; i <= bLen; i++) {
+          matrix[i] = [i];
+        }
+        for (let j = 0; j <= aLen; j++) {
+          matrix[0][j] = j;
+        }
+        
+        for (let i = 1; i <= bLen; i++) {
+          for (let j = 1; j <= aLen; j++) {
+            if (b.charAt(i - 1) === a.charAt(j - 1)) {
+              matrix[i][j] = matrix[i - 1][j - 1];
+            } else {
+              matrix[i][j] = Math.min(
+                matrix[i - 1][j - 1] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j] + 1
+              );
+            }
+          }
+        }
+        
+        return matrix[bLen][aLen];
+      };
+      
+      const similarity = (a: string, b: string): number => {
+        const maxLen = Math.max(a.length, b.length);
+        if (maxLen === 0) return 1;
+        return 1 - levenshtein(a.toLowerCase(), b.toLowerCase()) / maxLen;
+      };
+      
+      const findFuzzyDuplicates = (
+        data: Row[], 
+        headers: string[], 
+        targetColumn: string, 
+        thresh: number,
+        similarityFn: (a: string, b: string) => number
+      ): Row[] => {
+        const groups: Map<number, Row[]> = new Map();
+        const assigned = new Set<number>();
+        let groupId = 1;
+        
+        for (let i = 0; i < data.length; i++) {
+          if (assigned.has(i)) continue;
+          
+          const rowA = data[i];
+          const valA = String(rowA[targetColumn] ?? '');
+          const group: Row[] = [{ ...rowA, _DUPLICATE_GROUP: groupId, _SIMILARITY: 1 }];
+          assigned.add(i);
+          
+          for (let j = i + 1; j < data.length; j++) {
+            if (assigned.has(j)) continue;
+            
+            const rowB = data[j];
+            const valB = String(rowB[targetColumn] ?? '');
+            const sim = similarityFn(valA, valB);
+            
+            if (sim >= thresh) {
+              group.push({ ...rowB, _DUPLICATE_GROUP: groupId, _SIMILARITY: Math.round(sim * 100) / 100 });
+              assigned.add(j);
+            }
+          }
+          
+          if (group.length > 1) {
+            groups.set(groupId, group);
+            groupId++;
+          }
+          
+          if (i % 100 === 0) {
+            const progress = Math.min(95, Math.round((i / data.length) * 100));
+            self.postMessage({ status: 'PROGRESS', progress });
+          }
+        }
+        
+        const result: Row[] = [];
+        groups.forEach(group => result.push(...group));
+        return result;
+      };
+      
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, async (file) => {
+          const { data, headers } = await parseFile(file);
+          const targetColumn = column || headers[0];
+          const result = findFuzzyDuplicates(data, headers, targetColumn, threshold, similarity);
+          const output = Papa.unparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
+          const blob = new Blob([output], { type: 'text/csv' });
+          return { blob, fileName: 'fuzzy_duplicates.csv' };
+        });
+      } else {
+        const { data, headers } = await parseFile(files[0]);
+        const targetColumn = column || headers[0];
+        const result = findFuzzyDuplicates(data, headers, targetColumn, threshold, similarity);
+        const output = Papa.unparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
+        const blob = new Blob([output], { type: 'text/csv' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'fuzzy_duplicates.csv' });
+      }
+    }
   } catch (error: any) {
     const errorMessage = getErrorMessage(error, action);
     console.error('[Worker Error]', error); // Log for debugging

@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: "HappyCSV - Free Online Data Tools",
   description: "Merge, Split, and Convert CSV files in your browser. No server uploads.",
   icons: {
-    icon: '/favicon.svg',
+    icon: '/icon.png',
+    apple: '/icon.png',
   },
   other: {
     // Content Security Policy

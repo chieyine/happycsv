@@ -31,7 +31,8 @@ export type ToolAction =
   | "REPAIR_CSV" | "FIX_ENCODING" | "MINIFY_JSON"
   | "ANONYMIZE" | "HASH_DATA"
   | "SMART_SPLIT" | "PDF_TO_CSV" | "IMAGE_TO_EXCEL"
-  | "TRANSPOSE" | "REMOVE_EMPTY_ROWS";
+  | "TRANSPOSE" | "REMOVE_EMPTY_ROWS"
+  | "CSV_TO_MARKDOWN" | "CSV_TO_HTML" | "CSV_TO_YAML" | "TSV_TO_CSV" | "FUZZY_DEDUPE";
 
 export type ToolCategory = "Organize" | "Convert" | "Edit & Clean" | "Optimize & Repair" | "Security";
 
@@ -109,6 +110,19 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "COMPARE",
     maxFiles: 2,
+    color: "bg-blue-500",
+    category: "Organize"
+  },
+  {
+    slug: "fuzzy-duplicates",
+    title: "Fuzzy Duplicate Finder",
+    seoTitle: "Find Similar Duplicates | HappyCSV",
+    description: "Find near-duplicate rows using similarity matching. Perfect for names with typos.",
+    icon: 'Search',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "FUZZY_DEDUPE",
+    maxFiles: 1,
+    supportsBatch: true,
     color: "bg-blue-500",
     category: "Organize"
   },
@@ -200,6 +214,58 @@ export const TOOLS: ToolConfig[] = [
     icon: 'FileImage',
     accepts: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/webp': ['.webp'] },
     action: "IMAGE_TO_EXCEL",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-markdown",
+    title: "CSV to Markdown",
+    seoTitle: "Convert CSV to Markdown Table | HappyCSV",
+    description: "Convert CSV files to beautiful Markdown tables for docs and GitHub.",
+    icon: 'FileCode',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_MARKDOWN",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-html",
+    title: "CSV to HTML Table",
+    seoTitle: "Convert CSV to HTML Table | HappyCSV",
+    description: "Convert CSV files to HTML tables ready to embed in websites.",
+    icon: 'FileCode',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_HTML",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-yaml",
+    title: "CSV to YAML",
+    seoTitle: "Convert CSV to YAML | HappyCSV",
+    description: "Convert CSV data to YAML format for configuration files.",
+    icon: 'FileCode',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_YAML",
+    maxFiles: 1,
+    supportsBatch: true,
+    color: "bg-orange-500",
+    category: "Convert"
+  },
+  {
+    slug: "tsv-to-csv",
+    title: "TSV to CSV",
+    seoTitle: "Convert TSV to CSV | HappyCSV",
+    description: "Convert tab-separated values to comma-separated CSV format.",
+    icon: 'FileSpreadsheet',
+    accepts: { 'text/tab-separated-values': ['.tsv'], 'text/plain': ['.txt'] },
+    action: "TSV_TO_CSV",
     maxFiles: 1,
     supportsBatch: true,
     color: "bg-orange-500",

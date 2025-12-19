@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { ToolConfig, ICON_MAP } from "@/lib/registry";
 import { useDropzone } from "react-dropzone";
-import { Upload, FileText, X, Download, RefreshCw, AlertCircle, Settings, ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { Upload, FileText, X, Download, RefreshCw, AlertCircle, Settings, ArrowLeft, ArrowRight, Check, Sparkles, BarChart2, ShieldCheck, Eye, History, Edit3 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatBytes, cn } from "@/lib/utils";
 import Papa from "papaparse";
@@ -12,6 +12,13 @@ import * as XLSX from "xlsx";
 import Link from "next/link";
 import FilePreview from "./FilePreview";
 import ColumnReorder from "./ColumnReorder";
+import FileQueue from "./FileQueue";
+import DataSummary from "./DataSummary";
+import ValidationReport from "./ValidationReport";
+import QuickActions from "./QuickActions";
+import TemplateManager from "./TemplateManager";
+import { saveToHistory } from "./ProcessingHistory";
+import EditablePreview from "./EditablePreview";
 
 type ToolState = "IDLE" | "CONFIGURE" | "READY" | "PROCESSING" | "SUCCESS" | "ERROR";
 type ToolResult = { blob: Blob; fileName: string } | null;
@@ -72,6 +79,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [result, setResult] = useState<ToolResult>(null);
   const [options, setOptions] = useState<any>({});
   const [headers, setHeaders] = useState<string[]>([]);
+  const [analysisTab, setAnalysisTab] = useState<'preview' | 'edit' | 'summary' | 'validation'>('preview');
   const workerRef = useRef<Worker | null>(null);
   
   const IconComponent = ICON_MAP[tool.icon];
@@ -87,6 +95,16 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       } else if (workerStatus === 'DONE') {
         setResult({ blob, fileName });
         setStatus("SUCCESS");
+        // Save to processing history
+        if (files.length > 0) {
+          saveToHistory({
+            toolSlug: tool.slug,
+            toolTitle: tool.title,
+            fileName: files[0].name,
+            fileSize: files[0].size,
+            resultFileName: fileName
+          });
+        }
       } else if (workerStatus === 'ERROR') {
         setError(message);
         setStatus("ERROR");
@@ -156,8 +174,33 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: tool.accepts,
-    multiple: tool.maxFiles > 1
+    multiple: tool.maxFiles > 1 || tool.supportsBatch
   });
+
+  // Determine max files considering batch support
+  const effectiveMaxFiles = tool.supportsBatch ? 50 : tool.maxFiles;
+  
+  // Check if this tool needs file ordering (merge, compare)
+  const showFileOrder = tool.action === 'MERGE' || tool.action === 'COMPARE';
+  
+  // Handler for FileQueue changes
+  const handleFilesChange = useCallback((newFiles: File[]) => {
+    setFiles(newFiles);
+    setBatchMode(newFiles.length > 1);
+    
+    // Re-parse headers from first file if changed
+    if (newFiles.length > 0 && newFiles[0].name.endsWith('.csv')) {
+      Papa.parse(newFiles[0], {
+        header: true,
+        preview: 1,
+        complete: (results) => {
+          if (results.meta.fields) {
+            setHeaders(results.meta.fields);
+          }
+        }
+      });
+    }
+  }, []);
 
   const handleProcess = async () => {
     if (files.length === 0) return;
@@ -265,18 +308,18 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             exit={{ opacity: 0, x: -20 }}
             className="p-8 md:p-12"
           >
-            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 mb-6">
-              {files.map((f, idx) => (
-                <div key={idx} className="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-slate-200">
-                  <FileText className="w-4 h-4 text-emerald-500" />
-                  <span className="font-medium text-slate-700">{f.name}</span>
-                  <span className="text-slate-400">({formatBytes(f.size)})</span>
-                </div>
-              ))}
-            </div>
+            {/* File Queue - Drag & Drop Reordering */}
+            <FileQueue
+              files={files}
+              onFilesChange={handleFilesChange}
+              accepts={tool.accepts}
+              maxFiles={effectiveMaxFiles}
+              showOrder={showFileOrder}
+              className="mb-6"
+            />
             
-            {/* NEW: Batch Mode Indicator */}
-            {batchMode && (
+            {/* Batch Mode Indicator */}
+            {batchMode && !showFileOrder && (
               <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 mb-6">
                 <div className="flex items-center gap-2 text-blue-700 mb-2">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -289,28 +332,122 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </p>
               </div>
             )}
-
-            {/* File Preview - Only show for single file or first file in batch */}
-            {files.length > 0 && (
-              <div className="mb-8">
-                <FilePreview file={files[0]} />
-                {files.length > 1 && (
-                  <p className="text-xs text-center text-slate-400 mt-2">
-                    Previewing first file only. All {files.length} files will be processed.
-                  </p>
-                )}
+            
+            {/* Merge/Compare Order Indicator */}
+            {showFileOrder && files.length > 1 && (
+              <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 mb-6">
+                <div className="flex items-center gap-2 text-emerald-700 mb-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  </svg>
+                  <span className="font-bold">File Order Matters</span>
+                </div>
+                <p className="text-sm text-emerald-600">
+                  {tool.action === 'MERGE' 
+                    ? 'Files will be merged in the order shown above. Drag to reorder.'
+                    : 'First file is the base, second file is compared against it.'}
+                </p>
               </div>
             )}
 
-            <div className="flex items-center gap-3 mb-8 pb-6 border-b border-slate-100">
-              <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600">
-                <Settings className="w-5 h-5" />
+            {/* Analysis Tabs - Only for single file tools */}
+            {files.length === 1 && (
+              <div className="mb-6">
+                <div className="flex gap-2 mb-4 bg-slate-100 p-1 rounded-xl flex-wrap">
+                  <button
+                    onClick={() => setAnalysisTab('preview')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      analysisTab === 'preview' 
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <Eye className="w-4 h-4" />
+                    Preview
+                  </button>
+                  <button
+                    onClick={() => setAnalysisTab('edit')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      analysisTab === 'edit' 
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <Edit3 className="w-4 h-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => setAnalysisTab('summary')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      analysisTab === 'summary' 
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <BarChart2 className="w-4 h-4" />
+                    Summary
+                  </button>
+                  <button
+                    onClick={() => setAnalysisTab('validation')}
+                    className={cn(
+                      "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
+                      analysisTab === 'validation' 
+                        ? "bg-white text-slate-800 shadow-sm" 
+                        : "text-slate-500 hover:text-slate-700"
+                    )}
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    Quality
+                  </button>
+                </div>
+                
+                {/* Tab Content */}
+                {analysisTab === 'preview' && <FilePreview file={files[0]} />}
+                {analysisTab === 'edit' && files[0].name.endsWith('.csv') && <EditablePreview file={files[0]} />}
+                {analysisTab === 'edit' && !files[0].name.endsWith('.csv') && (
+                  <div className="p-6 text-center text-slate-500 bg-slate-50 rounded-xl">
+                    Editing is only available for CSV files
+                  </div>
+                )}
+                {analysisTab === 'summary' && <DataSummary file={files[0]} />}
+                {analysisTab === 'validation' && <ValidationReport file={files[0]} />}
               </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-800">Configuration</h3>
-                <p className="text-slate-500 text-sm">Customize how your files are processed</p>
+            )}
+            
+            {/* File Preview for multiple files */}
+            {files.length > 1 && (
+              <div className="mb-8">
+                <FilePreview file={files[0]} />
+                <p className="text-xs text-center text-slate-400 mt-2">
+                  Previewing first file only. All {files.length} files will be processed.
+                </p>
               </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 mb-8 pb-6 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600">
+                  <Settings className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-slate-800">Configuration</h3>
+                  <p className="text-slate-500 text-sm">Customize how your files are processed</p>
+                </div>
+              </div>
+              <TemplateManager
+                toolSlug={tool.slug}
+                currentOptions={options}
+                onApplyTemplate={(opts) => setOptions(opts)}
+              />
             </div>
+            
+            {/* Quick Actions */}
+            {files.length === 1 && (
+              <QuickActions file={files[0]} className="mb-6" />
+            )}
 
             <div className="space-y-8 mb-12">
               {/* ... (Keep existing configuration inputs, just ensure styling matches) ... */}
@@ -626,6 +763,51 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                         <span className="text-slate-700 font-medium">{h}</span>
                       </label>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Fuzzy Duplicate Detection Configuration */}
+              {tool.action === 'FUZZY_DEDUPE' && (
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Column to Compare</label>
+                    <div className="relative">
+                      <select
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
+                        onChange={(e) => setOptions({ ...options, column: e.target.value })}
+                        value={options.column || headers[0] || ''}
+                      >
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-2">
+                      Values in this column will be compared for similarity
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">
+                      Similarity Threshold: {Math.round((options.threshold || 0.8) * 100)}%
+                    </label>
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="0.99"
+                      step="0.01"
+                      value={options.threshold || 0.8}
+                      onChange={(e) => setOptions({ ...options, threshold: parseFloat(e.target.value) })}
+                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                    />
+                    <div className="flex justify-between text-xs text-slate-500 mt-1">
+                      <span>50% (Loose)</span>
+                      <span>80% (Recommended)</span>
+                      <span>99% (Strict)</span>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-3">
+                      Higher threshold = more exact matches. Lower = catches more typos but might have false positives.
+                    </p>
                   </div>
                 </div>
               )}
