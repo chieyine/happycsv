@@ -2,7 +2,7 @@
 title: "Convert CSV to JSON (Complete Guide with Examples)"
 description: "Learn how to convert CSV files to JSON format. Handle nested objects, arrays, and complex transformations with practical examples."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to json, convert csv to json, csv json converter, csv to json online
 ---
 

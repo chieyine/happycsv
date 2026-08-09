@@ -2,7 +2,7 @@
 title: "Fix CSV Encoding Issues (UTF-8 Guide)"
 description: "Fix weird characters in your CSV files. Understand UTF-8 vs ANSI, fix mojibake (), and ensure your data displays correctly everywhere."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv encoding, fix csv utf-8, csv weird characters, convert csv to utf-8
 ---
 

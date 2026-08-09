@@ -2,7 +2,7 @@
 title: "Import Transactions to QuickBooks Online"
 description: "How to import bank transactions into QuickBooks Online using CSV files. Format your dates and amounts correctly to avoid errors."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: quickbooks csv import, import bank transactions, quickbooks online upload, qbo csv format
 ---
 

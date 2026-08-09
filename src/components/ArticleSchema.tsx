@@ -1,5 +1,3 @@
-'use client';
-
 import { BlogPost } from '@/lib/blog';
 
 export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) {
@@ -13,7 +11,8 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
     "author": {
       "@type": "Person",
       "name": post.author,
-      "url": "https://happycsv.com"
+      "@id": "https://happycsv.com/authors/chieyine-nelson/#person",
+      "url": "https://happycsv.com/authors/chieyine-nelson/"
     },
     "publisher": {
       "@type": "Organization",
@@ -25,7 +24,7 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://happycsv.com/blog/${slug}`
+      "@id": `https://happycsv.com/blog/${slug}/`
     },
     "keywords": post.keywords || "",
     "articleSection": "Data Processing",

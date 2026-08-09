@@ -2,7 +2,7 @@
 title: "CSV File Size Limits (Excel, Sheets, Databases)"
 description: "What is the maximum size for a CSV file? Learn the limits of Excel, Google Sheets, and databases, and how to handle files that are too big."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv file size limit, max csv rows, excel row limit, google sheets limit
 ---
 

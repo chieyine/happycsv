@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   
   if (!post) return {};
 
-  const url = `https://happycsv.com/blog/${params.slug}`;
-  const imageUrl = 'https://happycsv.com/og-blog-default.png';
+  const url = `https://happycsv.com/blog/${params.slug}/`;
+  const imageUrl = 'https://happycsv.com/icon.png';
 
   return {
     title: `${post.title} | HappyCSV Blog`,
@@ -88,7 +88,7 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
                     <span className="text-slate-400">•</span>
                   </>
                 )}
-                <span>By {post.author}</span>
+                <span>By <Link href="/authors/chieyine-nelson" className="text-emerald-700 hover:underline">{post.author}</Link></span>
               </div>
               <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
                 {post.title}

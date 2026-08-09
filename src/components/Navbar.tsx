@@ -11,7 +11,7 @@ export default function Navbar() {
 
   return (
     <motion.nav 
-      initial={{ y: -100 }}
+      initial={false}
       animate={{ y: 0 }}
       className="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-4 pointer-events-none"
     >

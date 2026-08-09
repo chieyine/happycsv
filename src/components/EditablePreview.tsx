@@ -40,6 +40,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
     setLoading(true);
     
     Papa.parse(file, {
+      worker: true,
       header: true,
       skipEmptyLines: true,
       complete: (result) => {

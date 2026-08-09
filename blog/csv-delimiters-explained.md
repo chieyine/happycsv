@@ -2,7 +2,7 @@
 title: "CSV Delimiters Explained (Comma, Tab, Semicolon)"
 description: "Why do some CSVs use semicolons? What is a delimiter? Learn about commas, tabs, pipes, and how to handle different CSV formats."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv delimiter, csv separator, semicolon separated csv, tsv vs csv
 ---
 

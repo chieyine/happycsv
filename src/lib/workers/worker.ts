@@ -16,10 +16,64 @@ type WorkerMessage = {
 
 type Row = Record<string, unknown>;
 
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
+const MAX_BATCH_TOTAL_SIZE = 500 * 1024 * 1024;
+const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const quoteSqlIdentifier = (value: unknown): string => {
+  const identifier = String(value ?? '').trim();
+  if (!IDENTIFIER_RE.test(identifier)) throw new Error(`Invalid SQL identifier: ${identifier}`);
+  return `"${identifier.replace(/"/g, '""')}"`;
+};
+const escapeSqlValue = (value: unknown): string => {
+  if (value === null || value === undefined || value === '') return 'NULL';
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/\r/g, '\\r').replace(/\n/g, '\\n')}'`;
+};
+const escapeCodeString = (value: unknown): string => String(value ?? '')
+  .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+const safeSpreadsheetValue = (value: unknown): unknown => {
+  if (typeof value !== 'string') return value;
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+};
+const sanitizeExportData = (data: unknown): unknown => Array.isArray(data)
+  ? data.map(row => Array.isArray(row)
+    ? row.map(safeSpreadsheetValue)
+    : row && typeof row === 'object'
+      ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)]))
+      : safeSpreadsheetValue(row))
+  : data;
+const safeUnparse = (data: unknown, config?: Papa.UnparseConfig): string => Papa['unparse'](sanitizeExportData(data) as any, config);
+const evaluateArithmetic = (expression: string): number => {
+  const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
+  if (tokens.join('') !== expression.replace(/\s+/g, '')) throw new Error('Formula contains unsupported characters.');
+  let index = 0;
+  const parsePrimary = (): number => {
+    const token = tokens[index++];
+    if (token === '(') { const value = parseExpression(); if (tokens[index++] !== ')') throw new Error('Unbalanced formula.'); return value; }
+    if (token === '-') return -parsePrimary();
+    const value = Number(token); if (!Number.isFinite(value)) throw new Error('Invalid number in formula.'); return value;
+  };
+  const parseTerm = (): number => { let value = parsePrimary(); while (tokens[index] === '*' || tokens[index] === '/') { const op = tokens[index++]; const rhs = parsePrimary(); value = op === '*' ? value * rhs : value / rhs; } return value; };
+  const parseExpression = (): number => { let value = parseTerm(); while (tokens[index] === '+' || tokens[index] === '-') { const op = tokens[index++]; const rhs = parseTerm(); value = op === '+' ? value + rhs : value - rhs; } return value; };
+  const result = parseExpression(); if (index !== tokens.length || !Number.isFinite(result)) throw new Error('Invalid formula.'); return result;
+};
+const sanitizeXmlTag = (value: string, used: Set<string>): string => {
+  let tag = value.normalize('NFKC').replace(/[^A-Za-z0-9_.-]/g, '_');
+  if (!/^[A-Za-z_]/.test(tag)) tag = `_${tag}`;
+  if (!tag) tag = 'column';
+  const base = tag;
+  let index = 2;
+  while (used.has(tag)) tag = `${base}_${index++}`;
+  used.add(tag);
+  return tag;
+};
+const quoteYaml = (value: unknown): string => JSON.stringify(String(value ?? ''));
+
 // Error message mapping for better UX
-const getErrorMessage = (error: Error, action: string): string => {
-  const errorName = error.name;
-  const errorMessage = error.message;
+const getErrorMessage = (error: unknown, action: string): string => {
+  const normalized = error instanceof Error ? error : new Error(String(error));
+  const errorName = normalized.name;
+  const errorMessage = normalized.message;
   
   // Check for specific error patterns
   if (errorName === 'QuotaExceededError' || errorMessage.includes('quota')) {
@@ -50,10 +104,17 @@ const getErrorMessage = (error: Error, action: string): string => {
 const getOutputExtension = (action: string, originalExt: string): string => {
   const extensionMap: Record<string, string> = {
     'EXCEL_TO_CSV': '.csv',
-    'CSV_TO_EXCEL': '.xlsx',
     'JSON_TO_CSV': '.csv',
     'CSV_TO_JSON': '.json',
     'CSV_TO_SQL': '.sql',
+    'CSV_TO_PDF': '.pdf',
+    'CSV_TO_HTML': '.html',
+    'CSV_TO_MARKDOWN': '.md',
+    'CSV_TO_YAML': '.yaml',
+    'CSV_TO_XML': '.xml',
+    'CSV_TO_EXCEL': '.xlsx',
+    'IMAGE_TO_EXCEL': '.xlsx',
+    'PDF_TO_CSV': '.csv',
   };
   return extensionMap[action] || originalExt;
 };
@@ -74,6 +135,7 @@ async function processBatch(
 ): Promise<void> {
   const zip = new JSZip();
   const errors: string[] = [];
+  const outputNames = new Set<string>();
   let successCount = 0;
 
   for (let i = 0; i < files.length; i++) {
@@ -92,7 +154,10 @@ async function processBatch(
       const result = await processFunction(file, options);
       
       // Add to ZIP
-      const fileName = getOutputFileName(file.name, action);
+      const baseFileName = getOutputFileName(file.name, action);
+      let fileName = baseFileName; let suffix = 2;
+      while (outputNames.has(fileName)) fileName = baseFileName.replace(/(\.[^.]+)$/, `_${suffix++}$1`);
+      outputNames.add(fileName);
       zip.file(fileName, result.blob);
       successCount++;
       
@@ -147,13 +212,38 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       });
     };
 
+    for (const file of files || []) {
+      if (file.size > MAX_FILE_SIZE) throw new Error(`File exceeds the ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB limit.`);
+    }
+    if ((files?.length || 0) > 1) {
+      const totalSize = (files || []).reduce((sum, file) => sum + file.size, 0);
+      if (totalSize > MAX_BATCH_TOTAL_SIZE) {
+        throw new Error(`Combined files exceed the ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)}MB multi-file limit.`);
+      }
+    }
+
+    if (action === 'INSPECT_FILE') {
+      const file = files?.[0];
+      if (!file) throw new Error('No file supplied.');
+      if (/\.(xlsx|xls)$/i.test(file.name)) {
+        const workbook = XLSX.read(await readAsBuffer(file), { type: 'array', bookProps: true, sheetStubs: true });
+        const sheetName = workbook.SheetNames[0];
+        const firstRows = sheetName ? XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[sheetName], { header: 1, range: 0, blankrows: false }) : [];
+        self.postMessage({ status: 'INSPECTED', headers: Array.isArray(firstRows[0]) ? firstRows[0].map(String) : [], preview: firstRows.slice(0, 21).map(row => Array.isArray(row) ? row.map(value => String(value ?? '')) : []), sheetNames: workbook.SheetNames });
+      } else {
+        const result = Papa.parse<Row>(await readAsText(file), { header: true, preview: 1 });
+        self.postMessage({ status: 'INSPECTED', headers: result.meta.fields || [] });
+      }
+      return;
+    }
+
     // --- HELPER: Parse Any File to JSON ---
     const parseFile = async (file: File): Promise<{ data: Row[], headers: string[] }> => {
-      if (file.name.endsWith('.xlsx')) {
+      if (/\.(xlsx|xls)$/i.test(file.name)) {
         const buffer = await readAsBuffer(file);
         const workbook = XLSX.read(buffer, { type: 'array' });
         const sheetName = workbook.SheetNames[0];
-        const data = XLSX.utils.sheet_to_json<Row>(workbook.Sheets[sheetName]);
+        const data = XLSX.utils.sheet_to_json<Row>(workbook.Sheets[sheetName]).map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)])));
         const headers = data.length > 0 ? Object.keys(data[0]) : [];
         
         // Check for empty file
@@ -165,7 +255,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       } else {
         const text = await readAsText(file);
         const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
-        const data = result.data;
+        const data = result.data.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)]))) as Row[];
         const headers = result.meta.fields || [];
         
         // Check for empty file
@@ -182,53 +272,39 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       }
     };
 
+    if (action === 'ANALYZE_FILE') {
+      const { data, headers } = await parseFile(files[0]);
+      const columns = headers.map(name => {
+        const values = data.map(row => String(row[name] ?? ''));
+        const nonEmpty = values.filter(value => value.trim() !== '');
+        const numbers = nonEmpty.map(Number).filter(Number.isFinite);
+        const frequency = new Map<string, number>();
+        nonEmpty.forEach(value => frequency.set(value, (frequency.get(value) || 0) + 1));
+        const topValues = Array.from(frequency.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([value, count]) => ({ value, count }));
+        const type = numbers.length / Math.max(nonEmpty.length, 1) > 0.7 ? 'number' : 'text';
+        return { name, type, totalCount: values.length, uniqueCount: frequency.size, emptyCount: values.length - nonEmpty.length, emptyPercent: Math.round(((values.length - nonEmpty.length) / Math.max(values.length, 1)) * 100), topValues, ...(numbers.length ? { min: Math.min(...numbers), max: Math.max(...numbers), avg: numbers.reduce((a, b) => a + b, 0) / numbers.length } : {}) };
+      });
+      self.postMessage({ status: 'DONE_ANALYSIS', summary: { rowCount: data.length, columnCount: headers.length, fileSize: files[0].size, columns } });
+      return;
+    }
+
     // ==========================================
     // ACTION: MERGE CSVs
     // ==========================================
     if (action === 'MERGE') {
-      const chunks: string[] = [];
-      let headers: string[] = [];
-      
+      const parsed = [] as Array<{ data: Row[]; headers: string[] }>;
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        await new Promise<void>((resolve, reject) => {
-          Papa.parse(file, {
-            header: true,
-            skipEmptyLines: true,
-            step: (results, parser) => {
-              if (i === 0 && headers.length === 0) {
-                headers = results.meta.fields || [];
-                // Add header row only once
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n'); 
-                // Papa.unparse with 1 row array treats it as data, so we might need to be careful. 
-                // Actually Papa.unparse([{}], {columns: headers}) writes header. 
-                // Let's just write headers manually or use unparse on the first chunk with header: true.
-              }
-              
-              // Normalize row to match headers
-              const row = results.data as Row;
-              // We need to ensure order matches headers. Papa.unparse does this if we pass columns.
-              // But unparse expects an array. 'step' gives one row.
-              const csv = Papa.unparse([row], { 
-                header: false, 
-                columns: headers 
-              });
-              chunks.push(csv + '\n');
-            },
-            complete: () => {
-              resolve();
-            },
-            error: (err) => {
-              reject(err);
-            }
-          });
-        });
-        
-        // Report progress
-        self.postMessage({ status: 'PROGRESS', progress: Math.round(((i + 1) / files.length) * 100) });
+        parsed.push(await parseFile(files[i]));
+        self.postMessage({ status: 'PROGRESS', progress: Math.round(((i + 1) / files.length) * 80) });
       }
-
-      const blob = new Blob(chunks, { type: 'text/csv' });
+      const headers = Array.from(new Set(parsed.flatMap(item => item.headers)));
+      const rows = parsed.flatMap(item => item.data.map(row => {
+        const normalized: Row = {};
+        headers.forEach(header => { normalized[header] = safeSpreadsheetValue(row[header] ?? ''); });
+        return normalized;
+      }));
+      const output = safeUnparse(rows, { columns: headers });
+      const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'happy_merged.csv' });
     }
 
@@ -280,7 +356,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             
             // When chunk is full, add to ZIP
             if (currentChunk.length >= rowsPerFile) {
-              const csv = Papa.unparse(currentChunk, { columns: headers });
+              const csv = safeUnparse(currentChunk, { columns: headers });
               zip.file(`split_part_${fileCounter}.csv`, csv);
               fileCounter++;
               currentChunk = []; // Reset chunk
@@ -295,7 +371,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           complete: () => {
             // Add remaining rows as final file
             if (currentChunk.length > 0) {
-              const csv = Papa.unparse(currentChunk, { columns: headers });
+              const csv = safeUnparse(currentChunk, { columns: headers });
               zip.file(`split_part_${fileCounter}.csv`, csv);
             }
             resolve();
@@ -318,12 +394,18 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (!column) throw new Error("Column name is required for splitting.");
 
       const { data, headers } = await parseFile(files[0]);
+      if (!headers.includes(column)) throw new Error(`Column "${column}" was not found in the file.`);
       const grouped = _.groupBy(data, column);
       const zip = new JSZip();
+      const usedNames = new Set<string>();
 
       for (const [key, group] of Object.entries(grouped)) {
-        const safeKey = key.replace(/[^a-z0-9]/gi, '_');
-        const csv = Papa.unparse(group, { columns: headers });
+        const baseKey = key.trim() ? key.replace(/[^a-z0-9_-]/gi, '_') : 'empty';
+        let safeKey = baseKey;
+        let suffix = 2;
+        while (usedNames.has(safeKey)) safeKey = `${baseKey}_${suffix++}`;
+        usedNames.add(safeKey);
+        const csv = safeUnparse(group, { columns: headers });
         zip.file(`${safeKey}.csv`, csv);
       }
 
@@ -358,11 +440,22 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
 
       // Simple comparison: Find rows in A not in B, and B not in A
       // Use normalized rows for comparison
-      const setA = new Set(normalizedA.map(r => JSON.stringify(r)));
-      const setB = new Set(normalizedB.map(r => JSON.stringify(r)));
-
-      const onlyInA = normalizedA.filter(r => !setB.has(JSON.stringify(r)));
-      const onlyInB = normalizedB.filter(r => !setA.has(JSON.stringify(r)));
+      const countsA = new Map<string, number>();
+      const countsB = new Map<string, number>();
+      normalizedA.forEach(r => countsA.set(JSON.stringify(r), (countsA.get(JSON.stringify(r)) || 0) + 1));
+      normalizedB.forEach(r => countsB.set(JSON.stringify(r), (countsB.get(JSON.stringify(r)) || 0) + 1));
+      const onlyInA = normalizedA.filter(r => {
+        const key = JSON.stringify(r); const remaining = countsB.get(key) || 0;
+        if (remaining > 0) { countsB.set(key, remaining - 1); return false; }
+        return true;
+      });
+      const remainingA = new Map<string, number>();
+      normalizedA.forEach(r => remainingA.set(JSON.stringify(r), (remainingA.get(JSON.stringify(r)) || 0) + 1));
+      const onlyInB = normalizedB.filter(r => {
+        const key = JSON.stringify(r); const remaining = remainingA.get(key) || 0;
+        if (remaining > 0) { remainingA.set(key, remaining - 1); return false; }
+        return true;
+      });
 
       // Create a combined report with normalized headers
       const report = [
@@ -370,7 +463,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         ...onlyInB.map(r => ({ ...r, _SOURCE: files[1].name, _STATUS: 'Unique to File B' }))
       ];
 
-      const output = Papa.unparse(report, { columns: [...normalizedHeaders, '_SOURCE', '_STATUS'] });
+      const output = safeUnparse(report, { columns: [...normalizedHeaders, '_SOURCE', '_STATUS'] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'comparison_report.csv' });
     }
@@ -389,7 +482,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             throw new Error("Invalid JSON file.");
           }
           if (!Array.isArray(jsonData)) jsonData = [jsonData];
-          const output = Papa.unparse(jsonData);
+          const output = safeUnparse(jsonData);
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'converted.csv' };
         });
@@ -402,7 +495,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           throw new Error("Invalid JSON file.");
         }
         if (!Array.isArray(jsonData)) jsonData = [jsonData];
-        const output = Papa.unparse(jsonData);
+        const output = safeUnparse(jsonData);
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
       }
@@ -435,18 +528,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         await processBatch(action, files, options, async (file) => {
           const { data, headers } = await parseFile(file);
           const tableName = options?.tableName || 'my_table';
-          const VALID_TABLE_NAME_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-          if (!VALID_TABLE_NAME_REGEX.test(tableName)) {
-            throw new Error('Invalid table name.');
-          }
-          const safeHeaders = headers.map(h => `\"${String(h).replace(/\"/g, '\"\"')}\"`);          const statements = data.map(row => {
-            const values = headers.map(h => {
-              const val = row[h];
-              if (val === null || val === undefined) return 'NULL';
-              if (typeof val === 'number') return val;
-              return `'${String(val).replace(/'/g, "''")}'`;
-            });
-            return `INSERT INTO ${tableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
+          const safeTableName = quoteSqlIdentifier(tableName);
+          const safeHeaders = headers.map(quoteSqlIdentifier); const statements = data.map(row => {
+            const values = headers.map(h => escapeSqlValue(row[h]));
+            return `INSERT INTO ${safeTableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
           });
           const output = statements.join('\n');
           const blob = new Blob([output], { type: 'text/sql' });
@@ -455,19 +540,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       } else {
         const { data, headers } = await parseFile(files[0]);
         const tableName = options?.tableName || 'my_table';
-        const VALID_TABLE_NAME_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
-        if (!VALID_TABLE_NAME_REGEX.test(tableName)) {
-          throw new Error('Invalid table name. Only letters, numbers, and underscores are allowed. Must start with a letter or underscore.');
-        }
-        const safeHeaders = headers.map(h => `\"${String(h).replace(/\"/g, '\"\"')}\"`);        
+        const safeTableName = quoteSqlIdentifier(tableName);
+        const safeHeaders = headers.map(quoteSqlIdentifier);
         const statements = data.map(row => {
-          const values = headers.map(h => {
-            const val = row[h];
-            if (val === null || val === undefined) return 'NULL';
-            if (typeof val === 'number') return val;
-            return `'${String(val).replace(/'/g, "''")}'`;
-          });
-          return `INSERT INTO ${tableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
+          const values = headers.map(h => escapeSqlValue(row[h]));
+          return `INSERT INTO ${safeTableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
         });
 
         const output = statements.join('\n');
@@ -495,7 +572,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -509,7 +586,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                   newRow[key] = val;
                 }
                 
-                const csv = Papa.unparse([newRow], { header: false, columns: headers });
+                const csv = safeUnparse([newRow], { header: false, columns: headers });
                 chunks.push(csv + '\n');
               },
               complete: () => resolve(),
@@ -548,7 +625,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
                 // Add header row
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               // Process row
@@ -564,7 +641,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               }
               
               // Convert row to CSV and add to chunks
-              const csv = Papa.unparse([newRow], { 
+              const csv = safeUnparse([newRow], {
                 header: false, 
                 columns: headers 
               });
@@ -612,7 +689,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -628,7 +705,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                   newRow[key] = val;
                 }
                 
-                const csv = Papa.unparse([newRow], { header: false, columns: headers });
+                const csv = safeUnparse([newRow], { header: false, columns: headers });
                 chunks.push(csv + '\n');
               },
               complete: () => resolve(),
@@ -652,7 +729,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -668,7 +745,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 newRow[key] = val;
               }
               
-              const csv = Papa.unparse([newRow], { header: false, columns: headers });
+              const csv = safeUnparse([newRow], { header: false, columns: headers });
               chunks.push(csv + '\n');
               
               totalRows++;
@@ -702,7 +779,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -716,7 +793,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                   newRow[key] = val;
                 }
                 
-                const csv = Papa.unparse([newRow], { header: false, columns: headers });
+                const csv = safeUnparse([newRow], { header: false, columns: headers });
                 chunks.push(csv + '\n');
               },
               complete: () => resolve(),
@@ -740,7 +817,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -754,7 +831,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 newRow[key] = val;
               }
               
-              const csv = Papa.unparse([newRow], { header: false, columns: headers });
+              const csv = safeUnparse([newRow], { header: false, columns: headers });
               chunks.push(csv + '\n');
               
               totalRows++;
@@ -789,7 +866,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -809,7 +886,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                   newRow[key] = val;
                 }
                 
-                const csv = Papa.unparse([newRow], { header: false, columns: headers });
+                const csv = safeUnparse([newRow], { header: false, columns: headers });
                 chunks.push(csv + '\n');
               },
               complete: () => resolve(),
@@ -833,7 +910,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -853,7 +930,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 newRow[key] = val;
               }
               
-              const csv = Papa.unparse([newRow], { header: false, columns: headers });
+              const csv = safeUnparse([newRow], { header: false, columns: headers });
               chunks.push(csv + '\n');
               
               totalRows++;
@@ -888,23 +965,25 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           }
           
           const renameMap: Record<string, string> = columnRenames || {};
-          finalHeaders = finalHeaders.map(h => renameMap[h] || h);
+          const renamedHeaders = new Map(finalHeaders.map(h => [h, renameMap[h] || h]));
+          finalHeaders = finalHeaders.map(h => renamedHeaders.get(h)!);
           
           const effectiveOrder = newColumnOrder || columnOrder;
           if (effectiveOrder && Array.isArray(effectiveOrder) && effectiveOrder.length > 0) {
-            finalHeaders = effectiveOrder.filter((col: string) => finalHeaders.includes(col));
+            const requested = effectiveOrder.map((col: string) => renamedHeaders.get(col) || col);
+            finalHeaders = requested.filter((col: string) => finalHeaders.includes(col));
           }
           
           const processed = data.map(row => {
             const newRow: Row = {};
             finalHeaders.forEach(header => {
-              const originalHeader = Object.keys(renameMap).find(k => renameMap[k] === header) || header;
-              newRow[header] = row[originalHeader] || row[header] || '';
+              const originalHeader = Array.from(renamedHeaders.entries()).find(([, renamed]) => renamed === header)?.[0] || header;
+              newRow[header] = row[originalHeader] ?? row[header] ?? '';
             });
             return newRow;
           });
 
-          const output = Papa.unparse(processed, { columns: finalHeaders });
+          const output = safeUnparse(processed, { columns: finalHeaders });
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'columns_managed.csv' };
         });
@@ -921,13 +1000,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         
         // Step 2: Apply renames if specified
         const renameMap: Record<string, string> = columnRenames || {};
-        finalHeaders = finalHeaders.map(h => renameMap[h] || h);
+        const renamedHeaders = new Map(finalHeaders.map(h => [h, renameMap[h] || h]));
+        finalHeaders = finalHeaders.map(h => renamedHeaders.get(h)!);
         
         // Step 3: Apply custom order if specified
         const effectiveOrder = newColumnOrder || columnOrder;
         if (effectiveOrder && Array.isArray(effectiveOrder) && effectiveOrder.length > 0) {
           // Reorder based on effectiveOrder, keeping only those specified
-          finalHeaders = effectiveOrder.filter((col: string) => finalHeaders.includes(col));
+          finalHeaders = effectiveOrder.map((col: string) => renamedHeaders.get(col) || col).filter((col: string) => finalHeaders.includes(col));
         }
         
         // Process data with new column structure
@@ -935,13 +1015,13 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           const newRow: Row = {};
           finalHeaders.forEach(header => {
             // Find original column name (before rename)
-            const originalHeader = Object.keys(renameMap).find(k => renameMap[k] === header) || header;
-            newRow[header] = row[originalHeader] || row[header] || '';
+            const originalHeader = Array.from(renamedHeaders.entries()).find(([, renamed]) => renamed === header)?.[0] || header;
+            newRow[header] = row[originalHeader] ?? row[header] ?? '';
           });
           return newRow;
         });
 
-        const output = Papa.unparse(processed, { columns: finalHeaders });
+        const output = safeUnparse(processed, { columns: finalHeaders });
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'columns_managed.csv' });
       }
@@ -964,7 +1044,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -972,7 +1052,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 
                 if (!seenHashes.has(rowHash)) {
                   seenHashes.add(rowHash);
-                  const csv = Papa.unparse([row], { header: false, columns: headers });
+                  const csv = safeUnparse([row], { header: false, columns: headers });
                   chunks.push(csv + '\n');
                 }
               },
@@ -999,7 +1079,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -1012,7 +1092,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 seenHashes.add(rowHash);
                 uniqueRows++;
                 
-                const csv = Papa.unparse([row], {
+                const csv = safeUnparse([row], {
                   header: false,
                   columns: headers
                 });
@@ -1047,7 +1127,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const buffer = await readAsBuffer(files[0]);
       const workbook = XLSX.read(buffer, { type: 'array' });
       const mode = options?.mode || 'single';
-      const selectedSheet = options?.selectedSheet || workbook.SheetNames[0];
+      const selectedSheet = options?.selectedSheet && workbook.SheetNames.includes(options.selectedSheet) ? options.selectedSheet : workbook.SheetNames[0];
       
       if (mode === 'single') {
         if (batchMode && files.length > 1) {
@@ -1055,14 +1135,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           await processBatch(action, files, options, async (file) => {
             const buffer = await readAsBuffer(file);
             const workbook = XLSX.read(buffer, { type: 'array' });
-            const selectedSheet = options?.selectedSheet || workbook.SheetNames[0];
+            const selectedSheet = options?.selectedSheet && workbook.SheetNames.includes(options.selectedSheet) ? options.selectedSheet : workbook.SheetNames[0];
             const data = XLSX.utils.sheet_to_json(workbook.Sheets[selectedSheet]);
             
             if (data.length === 0) {
               throw new Error('Selected sheet appears to be empty. No data found.');
             }
             
-            const output = Papa.unparse(data);
+            const output = safeUnparse(data);
             const blob = new Blob([output], { type: 'text/csv' });
             return { blob, fileName: 'converted.csv' };
           });
@@ -1075,7 +1155,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             throw new Error('Selected sheet appears to be empty. No data found.');
           }
           
-          const output = Papa.unparse(data);
+          const output = safeUnparse(data);
           const blob = new Blob([output], { type: 'text/csv' });
           self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
         }
@@ -1085,7 +1165,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const zip = new JSZip();
         workbook.SheetNames.forEach((sheetName, idx) => {
           const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
-          const csv = Papa.unparse(data);
+          const csv = safeUnparse(data);
           const safeSheetName = sheetName.replace(/[^a-z0-9]/gi, '_');
           zip.file(`${safeSheetName}.csv`, csv);
           
@@ -1117,7 +1197,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           throw new Error('All sheets are empty. No data found in the workbook.');
         }
         
-        const output = Papa.unparse(allData);
+        const output = safeUnparse(allData);
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'merged_sheets.csv' });
       }
@@ -1181,7 +1261,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             };
           });
           
-          const output = Papa.unparse(processed);
+          const output = safeUnparse(processed);
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'smart_split.csv' };
         });
@@ -1207,7 +1287,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           };
         });
         
-        const output = Papa.unparse(processed);
+        const output = safeUnparse(processed);
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'smart_split.csv' });
       }
@@ -1230,7 +1310,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             transposed.push(row);
           });
           
-          const output = Papa.unparse(transposed);
+          const output = safeUnparse(transposed);
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'transposed.csv' };
         });
@@ -1255,7 +1335,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           }
         });
         
-        const output = Papa.unparse(transposed);
+        const output = safeUnparse(transposed);
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'transposed.csv' });
       }
@@ -1277,7 +1357,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               step: (results) => {
                 if (headers.length === 0) {
                   headers = results.meta.fields || [];
-                  chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                  chunks.push(safeUnparse([headers], { header: false }) + '\n');
                 }
                 
                 const row = results.data as Row;
@@ -1288,7 +1368,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 });
                 
                 if (hasContent) {
-                  const csv = Papa.unparse([row], { header: false, columns: headers });
+                  const csv = safeUnparse([row], { header: false, columns: headers });
                   chunks.push(csv + '\n');
                 }
               },
@@ -1314,7 +1394,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             step: (results, parser) => {
               if (headers.length === 0) {
                 headers = results.meta.fields || [];
-                chunks.push(Papa.unparse([headers], { header: false }) + '\n');
+                chunks.push(safeUnparse([headers], { header: false }) + '\n');
               }
               
               const row = results.data as Row;
@@ -1327,7 +1407,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               });
               
               if (hasContent) {
-                const csv = Papa.unparse([row], { header: false, columns: headers });
+                const csv = safeUnparse([row], { header: false, columns: headers });
                 chunks.push(csv + '\n');
                 keptRows++;
               }
@@ -1355,13 +1435,13 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         await processBatch(action, files, options, async (file) => {
           // Simple repair: Parse with permissive options and re-unparse
           const { data, headers } = await parseFile(file);
-          const output = Papa.unparse(data, { columns: headers });
+          const output = safeUnparse(data, { columns: headers });
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'repaired.csv' };
         });
       } else {
         const { data, headers } = await parseFile(files[0]);
-        const output = Papa.unparse(data, { columns: headers });
+        const output = safeUnparse(data, { columns: headers });
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'repaired.csv' });
       }
@@ -1435,7 +1515,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             }
             return newRow;
           });
-          const output = Papa.unparse(processed, { columns: headers });
+          const output = safeUnparse(processed, { columns: headers });
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'anonymized.csv' };
         });
@@ -1462,7 +1542,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           return newRow;
         });
 
-        const output = Papa.unparse(processed, { columns: headers });
+        const output = safeUnparse(processed, { columns: headers });
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'anonymized.csv' });
       }
@@ -1508,7 +1588,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             processed.push(...batchProcessed);
           }
           
-          const output = Papa.unparse(processed, { columns: headers });
+          const output = safeUnparse(processed, { columns: headers });
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'hashed.csv' };
         });
@@ -1546,7 +1626,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           self.postMessage({ status: 'PROGRESS', progress });
         }
 
-        const output = Papa.unparse(processed, { columns: headers });
+        const output = safeUnparse(processed, { columns: headers });
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'hashed.csv' });
       }
@@ -1562,12 +1642,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'PDF_TO_CSV') { // Renamed from PDF_TABLE_CSV
       // Dynamic import to reduce initial bundle size
       const pdfjsLib = await import('pdfjs-dist');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
 
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
           const arrayBuffer = await readAsBuffer(file);
-          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true } as any).promise;
           let fullText = '';
           
           for (let i = 1; i <= pdf.numPages; i++) {
@@ -1578,13 +1657,13 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           }
           
           // Very simple CSV conversion (one column)
-          const csv = Papa.unparse([[fullText]], { header: false });
+          const csv = safeUnparse([[fullText]], { header: false });
           const blob = new Blob([csv], { type: 'text/csv' });
           return { blob, fileName: 'extracted.csv' };
         });
       } else {
         const arrayBuffer = await readAsBuffer(files[0]);
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer, disableWorker: true } as any).promise;
         let fullText = '';
         
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -1598,7 +1677,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           self.postMessage({ status: 'PROGRESS', progress });
         }
         
-        const csv = Papa.unparse([[fullText]], { header: false });
+        const csv = safeUnparse([[fullText]], { header: false });
         const blob = new Blob([csv], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'extracted.csv' });
       }
@@ -1609,9 +1688,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'IMAGE_TO_EXCEL') {
       const Tesseract = await import('tesseract.js');
-      const worker: any = await Tesseract.createWorker();
-      await worker.loadLanguage('eng');
-      await worker.initialize('eng');
+      const worker: any = await Tesseract.createWorker('eng', 1, {
+        workerPath: '/tesseract/worker.min.js',
+        corePath: '/tesseract',
+        langPath: '/tesseract/lang-data',
+        gzip: true,
+      });
 
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
@@ -1646,12 +1728,13 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CSV_TO_MARKDOWN') {
       const generateMarkdownTable = (headers: string[], data: Row[]): string => {
-        const headerRow = '| ' + headers.join(' | ') + ' |';
+        const escapeCell = (value: unknown) => String(value ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+        const headerRow = '| ' + headers.map(escapeCell).join(' | ') + ' |';
         const separator = '| ' + headers.map(() => '---').join(' | ') + ' |';
         const dataRows = data.map(row => {
           const cells = headers.map(h => {
             const val = row[h];
-            return String(val ?? '').replace(/\|/g, '\\|');
+            return escapeCell(val);
           });
           return '| ' + cells.join(' | ') + ' |';
         });
@@ -1714,21 +1797,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ACTION: CSV TO YAML
     // ==========================================
     else if (action === 'CSV_TO_YAML') {
-      const escapeYaml = (val: unknown): string => {
-        const str = String(val ?? '');
-        if (/[:\{\}\[\],&*#?|\-<>=!%@\\]/.test(str) || 
-            /^(true|false|null|yes|no)$/i.test(str) ||
-            /^[0-9]/.test(str) ||
-            str.includes('\n')) {
-          return `"${str.replace(/"/g, '\\"')}"`;
-        }
-        return str || '""';
-      };
-      
       const generateYAML = (data: Row[]): string => {
         const lines = data.map(row => {
           const entries = Object.entries(row)
-            .map(([key, val]) => `  ${key}: ${escapeYaml(val)}`)
+            .map(([key, val]) => `  ${quoteYaml(key)}: ${quoteYaml(val)}`)
             .join('\n');
           return `- \n${entries}`;
         });
@@ -1760,14 +1832,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           // Parse as TSV (tab-delimited)
           const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
           // Re-output as CSV
-          const csv = Papa.unparse(result.data);
+          const csv = safeUnparse(result.data);
           const blob = new Blob([csv], { type: 'text/csv' });
           return { blob, fileName: 'converted.csv' };
         });
       } else {
         const text = await readAsText(files[0]);
         const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
-        const csv = Papa.unparse(result.data);
+        const csv = safeUnparse(result.data);
         const blob = new Blob([csv], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
       }
@@ -1871,7 +1943,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           const { data, headers } = await parseFile(file);
           const targetColumn = column || headers[0];
           const result = findFuzzyDuplicates(data, headers, targetColumn, threshold, similarity);
-          const output = Papa.unparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
+          const output = safeUnparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'fuzzy_duplicates.csv' };
         });
@@ -1879,7 +1951,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const { data, headers } = await parseFile(files[0]);
         const targetColumn = column || headers[0];
         const result = findFuzzyDuplicates(data, headers, targetColumn, threshold, similarity);
-        const output = Papa.unparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
+        const output = safeUnparse(result, { columns: [...headers, '_DUPLICATE_GROUP', '_SIMILARITY'] });
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'fuzzy_duplicates.csv' });
       }
@@ -1891,12 +1963,15 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'CSV_TO_XML') {
       const { data, headers } = await parseFile(files[0]);
       const escapeXml = (str: string) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const tagNames = new Map<string, string>();
+      const usedTags = new Set<string>();
+      headers.forEach(h => tagNames.set(h, sanitizeXmlTag(h, usedTags)));
       let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n';
       data.forEach((row, i) => {
         xml += '  <row>\n';
         headers.forEach(h => {
           const val = escapeXml(String(row[h] ?? ''));
-          const tag = h.replace(/[^a-zA-Z0-9_]/g, '_');
+          const tag = tagNames.get(h)!;
           xml += `    <${tag}>${val}</${tag}>\n`;
         });
         xml += '  </row>\n';
@@ -1913,6 +1988,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const text = await readAsText(files[0]);
       const parser = new DOMParser();
       const doc = parser.parseFromString(text, 'text/xml');
+      if (doc.querySelector('parsererror')) throw new Error('Invalid XML document.');
       const rows = doc.querySelectorAll('row');
       const allData: Row[] = [];
       const headerSet = new Set<string>();
@@ -1925,7 +2001,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         allData.push(obj);
       });
       const headers = Array.from(headerSet);
-      const output = Papa.unparse(allData, { columns: headers });
+      const output = safeUnparse(allData, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
     }
@@ -1935,7 +2011,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CSV_TO_TSV') {
       const { data, headers } = await parseFile(files[0]);
-      const output = Papa.unparse(data, { columns: headers, delimiter: '\t' });
+      const output = safeUnparse(data, { columns: headers, delimiter: '\t' });
       const blob = new Blob([output], { type: 'text/tab-separated-values' });
       self.postMessage({ status: 'DONE', blob, fileName: 'data.tsv' });
     }
@@ -1961,12 +2037,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CSV_TO_PHP') {
       const { data } = await parseFile(files[0]);
-      const escape = (s: string) => s.replace(/'/g, "\\'");
       let php = "<?php\n$data = [\n";
       data.forEach(row => {
         php += "  [\n";
         Object.entries(row).forEach(([k, v]) => {
-          php += `    '${escape(k)}' => '${escape(String(v ?? ''))}',\n`;
+          php += `    '${escapeCodeString(k)}' => '${escapeCodeString(v)}',\n`;
         });
         php += "  ],\n";
       });
@@ -1980,12 +2055,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CSV_TO_RUBY') {
       const { data } = await parseFile(files[0]);
-      const escape = (s: string) => s.replace(/'/g, "\\'");
       let ruby = "data = [\n";
       data.forEach(row => {
         ruby += "  {\n";
         Object.entries(row).forEach(([k, v]) => {
-          ruby += `    '${escape(k)}' => '${escape(String(v ?? ''))}',\n`;
+          ruby += `    '${escapeCodeString(k)}' => '${escapeCodeString(v)}',\n`;
         });
         ruby += "  },\n";
       });
@@ -2000,6 +2074,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'SQL_CREATE_TABLE') {
       const { data, headers } = await parseFile(files[0]);
       const tableName = options?.tableName || 'my_table';
+      const safeTableName = quoteSqlIdentifier(tableName);
       const detectType = (vals: unknown[]) => {
         const sample = vals.filter(v => v !== null && v !== '').slice(0, 100);
         if (sample.every(v => !isNaN(Number(v)) && Number.isInteger(Number(v)))) return 'INTEGER';
@@ -2009,9 +2084,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       };
       const cols = headers.map(h => {
         const vals = data.map(r => r[h]);
-        return `  "${h}" ${detectType(vals)}`;
+        return `  ${quoteSqlIdentifier(h)} ${detectType(vals)}`;
       });
-      const sql = `CREATE TABLE ${tableName} (\n${cols.join(',\n')}\n);`;
+      const sql = `CREATE TABLE ${safeTableName} (\n${cols.join(',\n')}\n);`;
       const blob = new Blob([sql], { type: 'text/sql' });
       self.postMessage({ status: 'DONE', blob, fileName: 'schema.sql' });
     }
@@ -2023,9 +2098,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const tableName = options?.tableName || 'my_table';
       const keyColumn = options?.keyColumn || headers[0];
+      const safeTableName = quoteSqlIdentifier(tableName);
+      const safeKeyColumn = quoteSqlIdentifier(keyColumn);
+      if (!headers.includes(keyColumn)) throw new Error(`Key column "${keyColumn}" was not found.`);
       const statements = data.map(row => {
-        const sets = headers.filter(h => h !== keyColumn).map(h => `"${h}" = '${String(row[h] ?? '').replace(/'/g, "''")}'`);
-        return `UPDATE ${tableName} SET ${sets.join(', ')} WHERE "${keyColumn}" = '${String(row[keyColumn] ?? '').replace(/'/g, "''")}';`;
+        const sets = headers.filter(h => h !== keyColumn).map(h => `${quoteSqlIdentifier(h)} = ${escapeSqlValue(row[h])}`);
+        return `UPDATE ${safeTableName} SET ${sets.join(', ')} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn])};`;
       });
       const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
       self.postMessage({ status: 'DONE', blob, fileName: 'update.sql' });
@@ -2038,8 +2116,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const tableName = options?.tableName || 'my_table';
       const keyColumn = options?.keyColumn || headers[0];
+      const safeTableName = quoteSqlIdentifier(tableName);
+      const safeKeyColumn = quoteSqlIdentifier(keyColumn);
+      if (!headers.includes(keyColumn)) throw new Error(`Key column "${keyColumn}" was not found.`);
       const statements = data.map(row => {
-        return `DELETE FROM ${tableName} WHERE "${keyColumn}" = '${String(row[keyColumn] ?? '').replace(/'/g, "''")}';`;
+        return `DELETE FROM ${safeTableName} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn])};`;
       });
       const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
       self.postMessage({ status: 'DONE', blob, fileName: 'delete.sql' });
@@ -2052,7 +2133,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const colName = options?.columnName || 'row_number';
       const processed = data.map((row, i) => ({ [colName]: i + 1, ...row }));
-      const output = Papa.unparse(processed, { columns: [colName, ...headers] });
+      const output = safeUnparse(processed, { columns: [colName, ...headers] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'numbered.csv' });
     }
@@ -2063,7 +2144,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'REVERSE_ROWS') {
       const { data, headers } = await parseFile(files[0]);
       const reversed = [...data].reverse();
-      const output = Papa.unparse(reversed, { columns: headers });
+      const output = safeUnparse(reversed, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'reversed.csv' });
     }
@@ -2074,9 +2155,13 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'SAMPLE') {
       const { data, headers } = await parseFile(files[0]);
       const sampleSize = Math.min(options?.sampleSize || 100, data.length);
-      const shuffled = [...data].sort(() => Math.random() - 0.5);
+      const shuffled = [...data];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
       const sampled = shuffled.slice(0, sampleSize);
-      const output = Papa.unparse(sampled, { columns: headers });
+      const output = safeUnparse(sampled, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'sample.csv' });
     }
@@ -2089,7 +2174,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const n = options?.count || 10;
       const mode = options?.mode || 'head';
       const result = mode === 'tail' ? data.slice(-n) : data.slice(0, n);
-      const output = Papa.unparse(result, { columns: headers });
+      const output = safeUnparse(result, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: `${mode}_${n}.csv` });
     }
@@ -2110,7 +2195,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         }
         return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
       });
-      const output = Papa.unparse(sorted, { columns: headers });
+      const output = safeUnparse(sorted, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'sorted.csv' });
     }
@@ -2136,7 +2221,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           default: return cellVal.includes(value);
         }
       });
-      const output = Papa.unparse(filtered, { columns: headers });
+      const output = safeUnparse(filtered, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'filtered.csv' });
     }
@@ -2150,7 +2235,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const val = row[h];
         return val !== null && val !== undefined && String(val).trim() !== '';
       }));
-      const output = Papa.unparse(data, { columns: nonEmpty });
+      const output = safeUnparse(data, { columns: nonEmpty });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'cleaned.csv' });
     }
@@ -2257,7 +2342,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
         return newRow;
       });
-      const output = Papa.unparse(processed, { columns: headers });
+      const output = safeUnparse(processed, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'regex_replaced.csv' });
     }
@@ -2269,13 +2354,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { column } = options || {};
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       const slugify = (s: string) => s.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
       const processed = data.map(row => {
         const newRow = { ...row };
         newRow[`${targetCol}_slug`] = slugify(String(row[targetCol] ?? ''));
         return newRow;
       });
-      const output = Papa.unparse(processed);
+      const output = safeUnparse(processed);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'slugified.csv' });
     }
@@ -2287,6 +2373,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { column, direction } = options || {};
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       const processed = data.map(row => {
         const val = row[targetCol];
         const newRow = { ...row };
@@ -2299,7 +2386,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         }
         return newRow;
       });
-      const output = Papa.unparse(processed);
+      const output = safeUnparse(processed);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'timestamps.csv' });
     }
@@ -2311,13 +2398,16 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { column, decimals = 2, locale = 'en-US' } = options || {};
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
+      const safeDecimals = Number.isInteger(Number(decimals)) && Number(decimals) >= 0 && Number(decimals) <= 20 ? Number(decimals) : 2;
+      try { new Intl.NumberFormat(locale); } catch { throw new Error('Invalid locale.'); }
       const processed = data.map(row => {
         const val = parseFloat(String(row[targetCol] ?? ''));
         const newRow = { ...row };
-        newRow[targetCol] = isNaN(val) ? row[targetCol] : val.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        newRow[targetCol] = isNaN(val) ? row[targetCol] : val.toLocaleString(locale, { minimumFractionDigits: safeDecimals, maximumFractionDigits: safeDecimals });
         return newRow;
       });
-      const output = Papa.unparse(processed, { columns: headers });
+      const output = safeUnparse(processed, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'formatted.csv' });
     }
@@ -2341,7 +2431,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
         return newRow;
       });
-      const output = Papa.unparse(processed, { columns: headers });
+      const output = safeUnparse(processed, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'redacted.csv' });
     }
@@ -2353,7 +2443,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const piiPatterns = ['name', 'email', 'phone', 'address', 'ssn', 'dob', 'birth', 'passport', 'license'];
       const safeHeaders = headers.filter(h => !piiPatterns.some(p => h.toLowerCase().includes(p)));
-      const output = Papa.unparse(data, { columns: safeHeaders });
+      const output = safeUnparse(data, { columns: safeHeaders });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'gdpr_compliant.csv' });
     }
@@ -2376,7 +2466,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           stats.push({ column: h, count: vals.length, sum: sum.toFixed(2), average: avg.toFixed(2), min, max, std_dev: stdDev.toFixed(2) });
         }
       });
-      const output = Papa.unparse(stats);
+      const output = safeUnparse(stats);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'statistics.csv' });
     }
@@ -2397,7 +2487,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           type: numVals.length === nonEmpty.length && numVals.length > 0 ? 'numeric' : 'text'
         };
       });
-      const output = Papa.unparse(profile);
+      const output = safeUnparse(profile);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'data_profile.csv' });
     }
@@ -2415,7 +2505,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         counts[val] = (counts[val] || 0) + 1;
       });
       const freq = Object.entries(counts).map(([value, count]) => ({ value, count, percentage: ((count / data.length) * 100).toFixed(2) + '%' })).sort((a, b) => b.count - a.count);
-      const output = Papa.unparse(freq);
+      const output = safeUnparse(freq);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'frequency.csv' });
     }
@@ -2429,7 +2519,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const missing = data.filter(r => r[h] === null || r[h] === undefined || String(r[h]).trim() === '').length;
         return { column: h, missing_count: missing, missing_percent: ((missing / data.length) * 100).toFixed(2) + '%', total: data.length };
       });
-      const output = Papa.unparse(report);
+      const output = safeUnparse(report);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'missing_values.csv' });
     }
@@ -2450,7 +2540,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         return 'string';
       };
       const report = headers.map(h => ({ column: h, detected_type: detectType(data.map(r => r[h])) }));
-      const output = Papa.unparse(report);
+      const output = safeUnparse(report);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'types.csv' });
     }
@@ -2552,7 +2642,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
         data.push(row);
       }
-      const output = Papa.unparse(data);
+      const output = safeUnparse(data);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'mock_data.csv' });
     }
@@ -2597,7 +2687,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         return row;
       });
       
-      const output = Papa.unparse(pivotData, { columns: [rowField, ...cols] });
+      const output = safeUnparse(pivotData, { columns: [rowField, ...cols] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'pivot.csv' });
     }
@@ -2622,7 +2712,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
       });
       
-      const output = Papa.unparse(melted, { columns: [...ids, 'variable', 'value'] });
+      const output = safeUnparse(melted, { columns: [...ids, 'variable', 'value'] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'unpivoted.csv' });
     }
@@ -2639,14 +2729,15 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         let expr = formula;
         headers.forEach((h: string) => {
           const val = parseFloat(String(row[h] ?? '0')) || 0;
-          expr = expr.replace(new RegExp(`\\[${h}\\]`, 'g'), String(val));
+          const escapedHeader = h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          expr = expr.replace(new RegExp(`\\[${escapedHeader}\\]`, 'g'), String(val));
         });
         let result: string | number;
-        try { result = eval(expr); } catch { result = 'ERROR'; }
+        try { result = evaluateArithmetic(expr); } catch { result = 'ERROR'; }
         return { ...row, [newColumnName]: result };
       });
       
-      const output = Papa.unparse(processed);
+      const output = safeUnparse(processed);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'calculated.csv' });
     }
@@ -2659,7 +2750,16 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const lines = text.split('\n').filter(l => l.trim().startsWith('|'));
       if (lines.length < 2) throw new Error('No markdown table found');
       
-      const parseRow = (line: string) => line.split('|').slice(1, -1).map(c => c.trim());
+      const parseRow = (line: string) => {
+        const cells: string[] = []; let current = ''; let escaped = false;
+        for (const char of line.trim().replace(/^\|/,'').replace(/\|$/,'')) {
+          if (escaped) { current += char; escaped = false; continue; }
+          if (char === '\\') { escaped = true; continue; }
+          if (char === '|') { cells.push(current.trim()); current = ''; } else current += char;
+        }
+        cells.push(current.trim());
+        return cells.map(c => c.replace(/<br>/g, '\n'));
+      };
       const headers = parseRow(lines[0]);
       const dataLines = lines.slice(2).filter(l => !l.match(/^\|[\s-:|]+\|$/));
       const data = dataLines.map(l => {
@@ -2669,7 +2769,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         return row;
       });
       
-      const output = Papa.unparse(data, { columns: headers });
+      const output = safeUnparse(data, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'from_markdown.csv' });
     }
@@ -2699,7 +2799,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         }
       });
       
-      const output = Papa.unparse(allData, { columns: headers });
+      const output = safeUnparse(allData, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'from_html.csv' });
     }
@@ -2727,7 +2827,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (Object.keys(current).length > 0) items.push(current);
       
       if (items.length === 0) throw new Error('No YAML data found');
-      const output = Papa.unparse(items);
+      const output = safeUnparse(items);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'from_yaml.csv' });
     }
@@ -2737,14 +2837,24 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'SQL_TO_CSV') {
       const text = await readAsText(files[0]);
-      const insertRegex = /INSERT\s+INTO\s+\w+\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/gi;
+      const insertRegex = /INSERT\s+INTO\s+[A-Za-z_][A-Za-z0-9_]*\s*\(([^)]+)\)\s*VALUES\s*\(([^;]+)\)\s*;?/gi;
+      const parseSqlList = (input: string): string[] => {
+        const values: string[] = []; let current = ''; let quoted = false;
+        for (let i = 0; i < input.length; i++) {
+          const char = input[i];
+          if (char === "'" && input[i + 1] === "'") { current += "'"; i++; continue; }
+          if (char === "'") { quoted = !quoted; current += char; continue; }
+          if (char === ',' && !quoted) { values.push(current.trim()); current = ''; } else current += char;
+        }
+        values.push(current.trim()); return values;
+      };
       const rows: Row[] = [];
       let headers: string[] = [];
       
       let match;
       while ((match = insertRegex.exec(text)) !== null) {
-        const cols = match[1].split(',').map(c => c.trim().replace(/["`]/g, ''));
-        const vals = match[2].split(',').map(v => v.trim().replace(/^'|'$/g, ''));
+        const cols = parseSqlList(match[1]).map(c => c.replace(/["`]/g, ''));
+        const vals = parseSqlList(match[2]).map(v => /^NULL$/i.test(v) ? '' : v.replace(/^'|'$/g, '').replace(/''/g, "'"));
         if (headers.length === 0) headers = cols;
         const row: Row = {};
         cols.forEach((c, i) => { row[c] = vals[i] || ''; });
@@ -2752,7 +2862,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       }
       
       if (rows.length === 0) throw new Error('No INSERT statements found');
-      const output = Papa.unparse(rows, { columns: headers });
+      const output = safeUnparse(rows, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'from_sql.csv' });
     }
@@ -2784,7 +2894,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         }
       }
       
-      const output = Papa.unparse(correlations);
+      const output = safeUnparse(correlations);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'correlations.csv' });
     }
@@ -2797,6 +2907,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
       const vals = data.map((r, i) => ({ idx: i, val: parseFloat(String(r[targetCol] ?? '')) })).filter(v => !isNaN(v.val));
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       vals.sort((a, b) => a.val - b.val);
       
       const q1 = vals[Math.floor(vals.length * 0.25)]?.val || 0;
@@ -2805,10 +2916,19 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const lower = q1 - 1.5 * iqr;
       const upper = q3 + 1.5 * iqr;
       
-      const outlierIndices = new Set(vals.filter(v => v.val < lower || v.val > upper).map(v => v.idx));
-      const outliers = data.filter((_, i) => outlierIndices.has(i)).map(row => ({ ...row, _outlier_reason: parseFloat(String(row[targetCol])) < lower ? 'below_lower' : 'above_upper' }));
+      let outlierIndices: Set<number>;
+      let lowerBound = lower; let upperBound = upper;
+      if (method === 'zscore') {
+        const mean = vals.reduce((sum, item) => sum + item.val, 0) / Math.max(vals.length, 1);
+        const std = Math.sqrt(vals.reduce((sum, item) => sum + ((item.val - mean) ** 2), 0) / Math.max(vals.length, 1));
+        outlierIndices = new Set(vals.filter(v => std > 0 && Math.abs((v.val - mean) / std) > 3).map(v => v.idx));
+        lowerBound = mean - 3 * std; upperBound = mean + 3 * std;
+      } else {
+        outlierIndices = new Set(vals.filter(v => v.val < lowerBound || v.val > upperBound).map(v => v.idx));
+      }
+      const outliers = data.filter((_, i) => outlierIndices.has(i)).map(row => ({ ...row, _outlier_reason: parseFloat(String(row[targetCol])) < lowerBound ? 'below_lower' : 'above_upper' }));
       
-      const output = Papa.unparse(outliers);
+      const output = safeUnparse(outliers);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'outliers.csv' });
     }
@@ -2818,16 +2938,17 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CURRENCY_CONVERT') {
       const { column, rate = 1, fromCurrency = 'USD', toCurrency = 'EUR' } = options || {};
+      if (!Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new Error('Exchange rate must be a positive number.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
       
       const processed = data.map(row => {
         const val = parseFloat(String(row[targetCol] ?? '').replace(/[^0-9.-]/g, ''));
-        const converted = isNaN(val) ? '' : (val * rate).toFixed(2);
+        const converted = isNaN(val) ? '' : (val * Number(rate)).toFixed(2);
         return { ...row, [`${targetCol}_${toCurrency}`]: converted };
       });
       
-      const output = Papa.unparse(processed);
+      const output = safeUnparse(processed);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'currency_converted.csv' });
     }
@@ -2837,16 +2958,25 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'UNIT_CONVERT') {
       const { column, fromUnit = 'km', toUnit = 'miles', factor = 0.621371 } = options || {};
+      const knownFactors: Record<string, number> = {
+        'km:miles': 0.621371, 'miles:km': 1.609344, 'm:miles': 0.000621371,
+        'c:f': 1, 'f:c': 1, 'kg:lb': 2.2046226218, 'lb:kg': 0.45359237
+      };
+      const effectiveFactor = knownFactors[`${fromUnit}:${toUnit}`] ?? Number(factor);
+      if (!Number.isFinite(effectiveFactor)) throw new Error('Conversion factor must be numeric.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
       
       const processed = data.map(row => {
         const val = parseFloat(String(row[targetCol] ?? ''));
-        const converted = isNaN(val) ? '' : (val * factor).toFixed(4);
+        let convertedValue = val * effectiveFactor;
+        if (fromUnit === 'c' && toUnit === 'f') convertedValue = (val * 9 / 5) + 32;
+        if (fromUnit === 'f' && toUnit === 'c') convertedValue = (val - 32) * 5 / 9;
+        const converted = isNaN(val) ? '' : convertedValue.toFixed(4);
         return { ...row, [`${targetCol}_${toUnit}`]: converted };
       });
       
-      const output = Papa.unparse(processed);
+      const output = safeUnparse(processed);
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'unit_converted.csv' });
     }
@@ -2855,18 +2985,31 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ACTION: CSV TO PDF (Simple text output)
     // ==========================================
     else if (action === 'CSV_TO_PDF') {
-      // Note: Full PDF generation requires a library like jsPDF
-      // For now, we output a formatted text that can be printed to PDF
       const { data, headers } = await parseFile(files[0]);
-      let text = 'CSV Data Export\n' + '='.repeat(60) + '\n\n';
-      text += headers.join(' | ') + '\n' + '-'.repeat(60) + '\n';
-      data.slice(0, 1000).forEach(row => {
-        text += headers.map(h => String(row[h] ?? '').substring(0, 20)).join(' | ') + '\n';
+      const lines = [headers.join(' | '), '-'.repeat(Math.min(110, Math.max(20, headers.join(' | ').length))), ...data.map(row => headers.map(h => String(row[h] ?? '').replace(/[\r\n]+/g, ' ').slice(0, 40)).join(' | '))];
+      const pdfEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      const linesPerPage = 55;
+      const pages = Array.from({ length: Math.max(1, Math.ceil(lines.length / linesPerPage)) }, (_, pageIndex) => lines.slice(pageIndex * linesPerPage, (pageIndex + 1) * linesPerPage));
+      const pageIds = pages.map((_, index) => 3 + index);
+      const contentIds = pages.map((_, index) => 3 + pages.length + index);
+      const fontId = 3 + pages.length * 2;
+      const pageObjects = pages.map((_, index) => `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${contentIds[index]} 0 R >>`);
+      const contentObjects = pages.map(pageLines => {
+        const stream = `BT\n/F1 8 Tf\n40 800 Td\n${pageLines.map((line, i) => `${i ? '0 -14 Td\n' : ''}(${pdfEscape(line)}) Tj`).join('\n')}\nET`;
+        return `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`;
       });
-      if (data.length > 1000) text += `\n... and ${data.length - 1000} more rows`;
-      
-      const blob = new Blob([text], { type: 'text/plain' });
-      self.postMessage({ status: 'DONE', blob, fileName: 'data_export.txt', message: 'Note: Open this file and use Print > Save as PDF for full PDF output.' });
+      const objects = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pages.length} >>`,
+        ...pageObjects,
+        ...contentObjects,
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>'
+      ];
+      let pdf = '%PDF-1.4\n'; const offsets = [0];
+      objects.forEach((obj, i) => { offsets.push(pdf.length); pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`; });
+      const xref = pdf.length; pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      const blob = new Blob([pdf], { type: 'application/pdf' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'data_export.pdf' });
     }
 
   } catch (error: any) {

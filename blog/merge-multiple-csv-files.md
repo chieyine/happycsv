@@ -2,7 +2,7 @@
 title: "How to Merge Multiple CSV Files (The Easy Way)"
 description: "Combine multiple CSV files into one master file without Excel crashing. Step-by-step guide for merging CSV files with different structures."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: merge csv files, combine csv files, merge multiple csv, csv combiner
 ---
 

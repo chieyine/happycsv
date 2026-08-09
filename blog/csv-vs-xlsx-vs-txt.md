@@ -2,7 +2,7 @@
 title: "CSV vs XLSX vs TXT: Which Format to Use?"
 description: "Compare CSV, XLSX (Excel), and TXT formats. Understand the differences, file size, compatibility, and when to use each for your data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv vs xlsx, csv vs txt, excel vs csv, file format comparison
 ---
 

@@ -44,8 +44,16 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
 
       try {
         if (file.name.endsWith('.csv')) {
-          const text = await file.text();
-          const result = Papa.parse(text, { header: true, skipEmptyLines: true, preview: 100 });
+          const result = await new Promise<Papa.ParseResult<Record<string, unknown>>>((resolve, reject) => {
+            Papa.parse<Record<string, unknown>>(file, {
+              header: true,
+              skipEmptyLines: true,
+              preview: 100,
+              worker: true,
+              complete: resolve,
+              error: reject,
+            });
+          });
           const data = result.data as Record<string, unknown>[];
           const headers = result.meta.fields || [];
 

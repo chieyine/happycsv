@@ -2,7 +2,7 @@
 title: "How to Prepare Shopify Product CSV (Complete Import Guide)"
 description: "Learn the exact Shopify CSV format for bulk product imports. Avoid common errors and import your products successfully on the first try."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: shopify csv, shopify product import, shopify csv format, shopify bulk upload
 ---
 

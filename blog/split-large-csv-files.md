@@ -2,7 +2,7 @@
 title: "How to Split Large CSV Files (3 Easy Methods)"
 description: "Split large CSV files that are too big for Excel. Learn how to divide CSV files by row count or column values. Handle files over 1 million rows."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: split csv file, divide csv, split large csv, csv too large excel
 ---
 

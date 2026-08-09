@@ -2,7 +2,7 @@
 title: "How to Clean Email Lists Before Sending (5-Step Guide)"
 description: "Clean your email list to improve deliverability and avoid spam complaints. Remove duplicates, validate formats, and fix common issues."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: clean email list, remove duplicate emails, email list cleanup, validate email addresses
 ---
 

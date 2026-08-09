@@ -2,7 +2,7 @@
 title: "Why Won't My CSV File Open in Excel? (7 Fixes)"
 description: "Troubleshoot CSV files that won't open in Excel. Fix file associations, size limits, corruption, and encoding issues."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv won't open excel, csv file not opening, excel won't open csv, csv not working
 ---
 

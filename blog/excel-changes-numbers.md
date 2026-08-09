@@ -2,7 +2,7 @@
 title: "Excel Changed My CSV Numbers (How to Stop This)"
 description: "Fix Excel's annoying auto-formatting that removes leading zeros, turns numbers into dates, and displays scientific notation. Keep your data intact."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: excel csv numbers, excel removing zeros, excel changes numbers, excel csv formatting
 ---
 

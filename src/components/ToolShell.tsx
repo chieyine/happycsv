@@ -2,14 +2,15 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { ToolConfig, ICON_MAP } from "@/lib/registry";
+import { ToolConfig, ICON_MAP, TOOLS } from "@/lib/registry";
 import { useDropzone } from "react-dropzone";
 import { Upload, FileText, X, Download, RefreshCw, AlertCircle, Settings, ArrowLeft, ArrowRight, Check, Sparkles, BarChart2, ShieldCheck, Eye, History, Edit3 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatBytes, cn } from "@/lib/utils";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_SIZE, MAX_FILE_SIZE, WARN_FILE_SIZE } from "@/lib/constants";
 import Link from "next/link";
+import { track } from '@vercel/analytics';
 import FilePreview from "./FilePreview";
 import ColumnReorder from "./ColumnReorder";
 import FileQueue from "./FileQueue";
@@ -22,6 +23,19 @@ import EditablePreview from "./EditablePreview";
 
 type ToolState = "IDLE" | "CONFIGURE" | "READY" | "PROCESSING" | "SUCCESS" | "ERROR";
 type ToolResult = { blob: Blob; fileName: string } | null;
+const BATCH_SAFE_ACTIONS = new Set([
+  'JSON_TO_CSV','CSV_TO_JSON','CSV_TO_SQL','FIND_REPLACE','CASE_CONVERT','TRIM_WHITESPACE',
+  'STANDARDIZE_DATES','COLUMN_MANAGER','DEDUPE','EXCEL_TO_CSV','CSV_TO_EXCEL','SMART_SPLIT',
+  'PDF_TO_CSV','IMAGE_TO_EXCEL','CSV_TO_MARKDOWN','CSV_TO_HTML','CSV_TO_YAML','TSV_TO_CSV',
+  'FUZZY_DEDUPE','ANONYMIZE','HASH_DATA'
+]);
+const RELATED_TOOL_SLUGS: Record<string, string[]> = {
+  MERGE: ['excel-to-csv', 'split-large-file', 'remove-duplicates'],
+  EXCEL_TO_CSV: ['merge-csv', 'convert-multi-sheet-excel-to-csv', 'split-large-file'],
+  CSV_TO_EXCEL: ['merge-csv', 'excel-to-csv', 'csv-to-json'],
+  CSV_TO_JSON: ['json-to-csv', 'csv-to-excel', 'csv-to-sql'],
+  CSV_TO_SQL: ['sql-create-table', 'sql-update', 'sql-delete'],
+};
 
 // ... (Keep Preview Components as they are, just styling tweaks if needed)
 const EncodingPreview = ({ file, encoding }: { file: File; encoding: string }) => {
@@ -71,7 +85,7 @@ const FindReplacePreview = ({ file, findText, replaceText }: { file: File; findT
 };
 
 export default function ToolShell({ tool }: { tool: ToolConfig }) {
-  const [status, setStatus] = useState<ToolState>('IDLE');
+  const [status, setStatus] = useState<ToolState>(() => tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
   const [files, setFiles] = useState<File[]>([]);
   const [batchMode, setBatchMode] = useState<boolean>(false); // NEW: Track if in batch mode
   const [progress, setProgress] = useState<number>(0);
@@ -80,55 +94,124 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [options, setOptions] = useState<any>({});
   const [headers, setHeaders] = useState<string[]>([]);
   const [analysisTab, setAnalysisTab] = useState<'preview' | 'edit' | 'summary' | 'validation'>('preview');
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const workerRef = useRef<Worker | null>(null);
+  const workerFactoryRef = useRef<(() => Worker) | null>(null);
+  const filesRef = useRef<File[]>([]);
+  const processingStartedAtRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!result?.blob) {
+      setDownloadUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(result.blob);
+    setDownloadUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [result]);
   
   const IconComponent = ICON_MAP[tool.icon];
 
   useEffect(() => {
-    workerRef.current = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
-    
-    workerRef.current.onmessage = (e) => {
-      const { status: workerStatus, blob, fileName, message, progress: workerProgress } = e.data;
+    const createWorker = () => {
+      const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+      worker.onmessage = (e) => {
+        const { status: workerStatus, blob, fileName, message, progress: workerProgress, headers: inspectedHeaders, sheetNames } = e.data;
       
-      if (workerStatus === 'PROGRESS') {
-        setProgress(workerProgress);
-      } else if (workerStatus === 'DONE') {
-        setResult({ blob, fileName });
-        setStatus("SUCCESS");
-        // Save to processing history
-        if (files.length > 0) {
-          saveToHistory({
-            toolSlug: tool.slug,
-            toolTitle: tool.title,
-            fileName: files[0].name,
-            fileSize: files[0].size,
-            resultFileName: fileName
+        if (workerStatus === 'PROGRESS') {
+          setProgress(workerProgress);
+        } else if (workerStatus === 'DONE') {
+          setResult({ blob, fileName });
+          setStatus("SUCCESS");
+          const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
+          processingStartedAtRef.current = null;
+          track('tool_completed', {
+            tool: tool.slug,
+            duration_ms: durationMs,
+            output_bytes: blob?.size || 0,
+            file_count: filesRef.current.length,
           });
+          if (filesRef.current.length > 0) {
+            saveToHistory({
+              toolSlug: tool.slug,
+              toolTitle: tool.title,
+              fileName: filesRef.current[0].name,
+              fileSize: filesRef.current[0].size,
+              resultFileName: fileName
+            });
+          }
+        } else if (workerStatus === 'INSPECTED') {
+          if (inspectedHeaders) {
+            setHeaders(inspectedHeaders);
+            if (tool.slug === 'column-manager') {
+              setOptions((prev: Record<string, unknown>) => ({ ...prev, newColumnOrder: inspectedHeaders }));
+            }
+          }
+          if (sheetNames) {
+            setOptions((prev: Record<string, unknown>) => ({
+              ...prev,
+              sheetNames,
+              selectedSheet: prev.selectedSheet || sheetNames[0],
+              mode: prev.mode || 'single'
+            }));
+          }
+        } else if (workerStatus === 'ERROR') {
+          setError(message);
+          setStatus("ERROR");
+          const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
+          processingStartedAtRef.current = null;
+          track('tool_error', { tool: tool.slug, duration_ms: durationMs, error_type: 'worker' });
         }
-      } else if (workerStatus === 'ERROR') {
-        setError(message);
-        setStatus("ERROR");
-      }
+      };
+      return worker;
     };
 
-    return () => workerRef.current?.terminate();
-  }, []);
+    workerFactoryRef.current = createWorker;
+    workerRef.current = createWorker();
+    return () => {
+      workerFactoryRef.current = null;
+      workerRef.current?.terminate();
+      workerRef.current = null;
+    };
+  }, [tool.slug, tool.title]);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    const oversized = acceptedFiles.find(file => file.size > MAX_FILE_SIZE);
+    if (oversized) {
+      setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
+      setStatus("ERROR");
+      return;
+    }
+    if (acceptedFiles.some(file => file.size > WARN_FILE_SIZE)) {
+      setError(`Large files may use significant browser memory (limit ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB).`);
+    }
     // Determine max files based on batch support
-    const maxAllowed = tool.supportsBatch ? 50 : tool.maxFiles;
+    const batchSupported = Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action));
+    const maxAllowed = batchSupported ? MAX_BATCH_FILES : tool.maxFiles;
     
     if (acceptedFiles.length > maxAllowed) {
       setError(`Too many files. Maximum allowed is ${maxAllowed}.`);
       setStatus("ERROR");
       return;
     }
+    const totalSize = acceptedFiles.reduce((sum, file) => sum + file.size, 0);
+    if (acceptedFiles.length > 1 && totalSize > MAX_BATCH_TOTAL_SIZE) {
+      setError(`These files are too large together. Multi-file jobs are limited to ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)}MB total.`);
+      setStatus("ERROR");
+      return;
+    }
 
     setFiles(acceptedFiles);
-    setBatchMode(acceptedFiles.length > 1);
+    filesRef.current = acceptedFiles;
+    setBatchMode(batchSupported && acceptedFiles.length > 1);
+    track('file_upload_started', {
+      tool: tool.slug,
+      file_count: acceptedFiles.length,
+      total_bytes: acceptedFiles.reduce((sum, file) => sum + file.size, 0),
+    });
     
-    // Reset options
-    setOptions({});
+    // Reset options with the same defaults used by the worker.
+    setOptions(tool.action === 'CASE_CONVERT' ? { caseType: 'title' } : tool.action === 'CURRENCY_CONVERT' ? { rate: 0.85, fromCurrency: 'USD', toCurrency: 'EUR' } : {});
     
     // For single file or batch, try to parse headers from the first file for column-aware tools
     if (acceptedFiles.length > 0 && acceptedFiles[0].name.endsWith('.csv')) {
@@ -145,48 +228,39 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           }
         }
       });
-    } else if (acceptedFiles.length > 0 && (acceptedFiles[0].name.endsWith('.xlsx') || acceptedFiles[0].name.endsWith('.xls'))) {
-       // Try to read Excel headers
-       const reader = new FileReader();
-       reader.onload = (e) => {
-         try {
-           const data = e.target?.result;
-           const workbook = XLSX.read(data, { type: "array" });
-           const firstSheetName = workbook.SheetNames[0];
-           const worksheet = workbook.Sheets[firstSheetName];
-           const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as string[][];
-           if (jsonData.length > 0) {
-             setHeaders(jsonData[0]);
-             if (tool.slug === 'column-manager') {
-               setOptions((prev: Record<string, unknown>) => ({ ...prev, newColumnOrder: jsonData[0] }));
-             }
-           }
-         } catch (err) {
-           console.warn("Failed to read Excel headers for column manager");
-         }
-       };
-       reader.readAsArrayBuffer(acceptedFiles[0]);
+    } else if (acceptedFiles.length > 0 && /\.(xlsx|xls)$/i.test(acceptedFiles[0].name)) {
+      workerRef.current?.postMessage({ action: 'INSPECT_FILE', files: [acceptedFiles[0]] });
     }
     
     setStatus("CONFIGURE");
-  }, [tool.maxFiles, tool.supportsBatch, tool.slug]);
+  }, [tool.action, tool.maxFiles, tool.supportsBatch, tool.slug]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: tool.accepts,
-    multiple: tool.maxFiles > 1 || tool.supportsBatch
+    multiple: tool.maxFiles > 1 || Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action))
   });
 
   // Determine max files considering batch support
-  const effectiveMaxFiles = tool.supportsBatch ? 50 : tool.maxFiles;
+  const effectiveMaxFiles = tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) ? MAX_BATCH_FILES : tool.maxFiles;
   
   // Check if this tool needs file ordering (merge, compare)
   const showFileOrder = tool.action === 'MERGE' || tool.action === 'COMPARE';
   
   // Handler for FileQueue changes
   const handleFilesChange = useCallback((newFiles: File[]) => {
+    if (newFiles.some(file => file.size > MAX_FILE_SIZE)) {
+      setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
+      return;
+    }
+    const totalSize = newFiles.reduce((sum, file) => sum + file.size, 0);
+    if (newFiles.length > 1 && totalSize > MAX_BATCH_TOTAL_SIZE) {
+      setError(`These files are too large together. Multi-file jobs are limited to ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)}MB total.`);
+      return;
+    }
     setFiles(newFiles);
-    setBatchMode(newFiles.length > 1);
+    filesRef.current = newFiles;
+    setBatchMode(Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) && newFiles.length > 1));
     
     // Re-parse headers from first file if changed
     if (newFiles.length > 0 && newFiles[0].name.endsWith('.csv')) {
@@ -194,44 +268,60 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         header: true,
         preview: 1,
         complete: (results) => {
-          if (results.meta.fields) {
-            setHeaders(results.meta.fields);
-          }
+      if (results.meta.fields) {
+        setHeaders(results.meta.fields);
+      }
         }
       });
+    } else if (newFiles.length > 0 && /\.(xlsx|xls)$/i.test(newFiles[0].name)) {
+      workerRef.current?.postMessage({ action: 'INSPECT_FILE', files: [newFiles[0]] });
     }
-  }, []);
+  }, [tool.action, tool.supportsBatch]);
 
   const handleProcess = async () => {
-    if (files.length === 0) return;
+    if (files.length === 0 && tool.action !== 'MOCK_DATA') return;
     setStatus('PROCESSING');
     setProgress(0);
     setError(null);
+    processingStartedAtRef.current = Date.now();
+    track('tool_started', { tool: tool.slug, file_count: files.length });
     if (workerRef.current) {
       workerRef.current.postMessage({ 
         action: tool.action, 
         files, 
         options,
-        batchMode // NEW: Pass batch mode flag to worker
+        batchMode
       });
     }
   };
 
   const handleReset = () => {
-    setStatus('IDLE');
+    setStatus(tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
     setFiles([]);
+    filesRef.current = [];
     setResult(null);
     setError(null);
     setOptions({});
     setHeaders([]);
     setProgress(0);
+    setAnalysisTab('preview');
+    processingStartedAtRef.current = null;
+  };
+
+  const handleCancel = () => {
+    workerRef.current?.terminate();
+    workerRef.current = workerFactoryRef.current?.() || null;
+    const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
+    processingStartedAtRef.current = null;
+    track('tool_cancelled', { tool: tool.slug, duration_ms: durationMs });
+    handleReset();
   };
 
   return (
     <div className="max-w-4xl mx-auto pt-32 pb-20 px-6">
       {/* HEADER */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         className="mb-12 text-center"
       >
@@ -245,7 +335,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             {IconComponent && <IconComponent className="w-10 h-10" />}
           </div>
           <div>
-            <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">{tool.title}</h1>
+            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">{tool.title}</h2>
             <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">{tool.description}</p>
           </div>
         </div>
@@ -253,7 +343,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
       {/* MAIN CARD */}
       <motion.div 
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
         className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden relative"
@@ -266,7 +356,10 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         {/* STATE: IDLE (Upload) */}
         {status === 'IDLE' && (
           <div
-            {...getRootProps()}
+            {...getRootProps({
+              role: 'button',
+              'aria-label': `Upload files for ${tool.title}`,
+            })}
             className={cn(
               "h-full flex flex-col items-center justify-center p-12 transition-all duration-300 cursor-pointer group",
               isDragActive ? "bg-emerald-50/50" : "hover:bg-slate-50/50"
@@ -292,7 +385,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </p>
             
             <div className="flex gap-4 text-sm text-slate-400 bg-white/50 px-4 py-2 rounded-full border border-slate-100">
-              <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Max {tool.maxFiles} file(s)</span>
+              <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Max {effectiveMaxFiles} file(s)</span>
               <span className="w-px h-4 bg-slate-200"></span>
               <span>{Object.values(tool.accepts).flat().join(', ')}</span>
             </div>
@@ -731,8 +824,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   <div className="relative">
                     <select
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
-                      onChange={(e) => setOptions({ ...options, column: e.target.value })}
-                      value={options.column || ''}
+                      onChange={(e) => setOptions({ ...options, columnToSplit: e.target.value })}
+                      value={options.columnToSplit || ''}
                     >
                       {headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
@@ -1157,7 +1250,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   </div>
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2">Exchange Rate</label>
-                    <input type="number" step="0.0001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.85" defaultValue="0.85" onChange={(e) => setOptions({ ...options, rate: parseFloat(e.target.value) })} />
+                    <input type="number" step="0.0001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.85" defaultValue="0.85" onChange={(e) => setOptions({ ...options, rate: Number.isFinite(parseFloat(e.target.value)) ? parseFloat(e.target.value) : 0.85 })} />
                     <p className="text-xs text-slate-500 mt-2">Enter the rate (e.g., 0.85 means 1 USD = 0.85 EUR)</p>
                   </div>
                 </div>
@@ -1263,7 +1356,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
         {/* STATE: PROCESSING */}
         {status === 'PROCESSING' && (
-          <div className="flex flex-col items-center justify-center p-12 h-full min-h-[500px]">
+          <div className="flex flex-col items-center justify-center p-12 h-full min-h-[500px]" role="status" aria-live="polite">
             <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-500 rounded-full animate-spin mb-8"></div>
             <h3 className="text-2xl font-bold text-slate-800 mb-2">Processing...</h3>
             <p className="text-slate-500 mb-8">Crunching your data locally</p>
@@ -1272,9 +1365,21 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               <div
                 className="bg-gradient-to-r from-emerald-400 to-teal-500 h-full rounded-full transition-all duration-300"
                 style={{ width: `${progress}%` }}
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(progress)}
+                aria-label="File processing progress"
               ></div>
             </div>
             <p className="text-sm text-slate-500 mt-3 font-medium">{Math.round(progress)}%</p>
+            <button
+              type="button"
+              onClick={handleCancel}
+              className="mt-8 rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:border-red-400 hover:text-red-700"
+            >
+              Cancel processing
+            </button>
           </div>
         )}
 
@@ -1286,6 +1391,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </div>
             <h3 className="text-3xl font-bold text-slate-900 mb-2">All Done!</h3>
             <p className="text-slate-500 mb-10 text-lg">Your file has been processed successfully.</p>
+            <p className="text-sm text-slate-500 mb-6">Download filename: <span className="font-mono text-slate-700">{result.fileName}</span></p>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
               <button
@@ -1295,20 +1401,43 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 Start Over
               </button>
               <a
-                href={URL.createObjectURL(result.blob)}
+                href={downloadUrl || undefined}
                 download={result.fileName}
+                onClick={() => track('file_downloaded', { tool: tool.slug, output_bytes: result.blob.size })}
                 className="flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
               >
                 <Download className="w-5 h-5" />
                 Download File
               </a>
             </div>
+
+            {RELATED_TOOL_SLUGS[tool.action]?.length ? (
+              <div className="mt-10 w-full max-w-2xl border-t border-slate-200 pt-8">
+                <h4 className="mb-4 text-center text-sm font-bold uppercase tracking-wide text-slate-500">Continue with a related tool</h4>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  {RELATED_TOOL_SLUGS[tool.action].map((slug) => {
+                    const relatedTool = TOOLS.find((candidate) => candidate.slug === slug);
+                    if (!relatedTool) return null;
+                    return (
+                      <Link
+                        key={slug}
+                        href={`/tool/${slug}`}
+                        onClick={() => track('related_tool_clicked', { from_tool: tool.slug, to_tool: slug })}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                      >
+                        {relatedTool.title}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
         )}
 
         {/* STATE: ERROR */}
         {status === 'ERROR' && (
-          <div className="flex flex-col items-center justify-center p-12 h-full min-h-[500px]">
+          <div className="flex flex-col items-center justify-center p-12 h-full min-h-[500px]" role="alert" aria-live="assertive">
             <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6">
               <AlertCircle className="w-12 h-12" />
             </div>

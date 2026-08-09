@@ -50,8 +50,15 @@ export default function ValidationReport({ file, className }: ValidationReportPr
       let score = 100;
 
       try {
-        const text = await file.text();
-        const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
+        const parsed = await new Promise<Papa.ParseResult<Record<string, unknown>>>((resolve, reject) => {
+          Papa.parse<Record<string, unknown>>(file, {
+            header: true,
+            skipEmptyLines: true,
+            worker: true,
+            complete: resolve,
+            error: reject,
+          });
+        });
         const data = parsed.data as Record<string, unknown>[];
         const headers = parsed.meta.fields || [];
 

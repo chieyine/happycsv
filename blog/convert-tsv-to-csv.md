@@ -2,7 +2,7 @@
 title: "Convert TSV to CSV (Tab-Separated to Comma-Separated)"
 description: "Convert TSV files to standard CSV format. Free online converter for tab-delimited data. Works with Excel exports."
 date: 2025-12-19
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: tsv to csv, tab separated to csv, convert tsv, tab delimited csv
 ---
 

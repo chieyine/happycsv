@@ -1,8 +1,8 @@
 ---
-title: "[Combine CSV Files](https://happycsv.com/blog/merge-multiple-csv-files) from Multiple Folders"
+title: "Combine CSV Files from Multiple Folders"
 description: "How to merge CSV files scattered across different subfolders. Recursive merging using Command Line and Python."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: combine csv multiple folders, recursive merge csv, merge csv subfolders, command line merge csv
 ---
 

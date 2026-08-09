@@ -2,7 +2,7 @@
 title: "Import CSV to HubSpot (Contacts & Companies)"
 description: "A complete guide to importing contacts, companies, and deals into HubSpot from CSV. Learn how to map properties, handle associations, and fix errors."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: hubspot import csv, hubspot contacts csv, import companies hubspot, hubspot data import
 ---
 

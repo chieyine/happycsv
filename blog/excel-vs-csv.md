@@ -2,7 +2,7 @@
 title: "Excel vs CSV: Which Should You Actually Use?"
 description: "Understand the real differences between Excel and CSV files. Learn when to use each format and how to convert between them without losing data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: excel vs csv, csv vs excel, difference between csv and excel, when to use csv
 ---
 

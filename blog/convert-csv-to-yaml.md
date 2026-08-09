@@ -2,7 +2,7 @@
 title: "Convert CSV to YAML (For Config Files)"
 description: "Convert CSV data to YAML format. Perfect for DevOps configuration files, Kubernetes manifests, and static site data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to yaml, convert csv yaml, csv yaml converter, devops data tools
 ---
 

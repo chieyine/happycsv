@@ -1,5 +1,3 @@
-'use client';
-
 import Link from 'next/link';
 
 export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
@@ -11,19 +9,19 @@ export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
         "@type": "ListItem",
         "position": 1,
         "name": "Home",
-        "item": "https://happycsv.com"
+        "item": "https://happycsv.com/"
       },
       {
         "@type": "ListItem",
         "position": 2,
         "name": "Blog",
-        "item": "https://happycsv.com/blog"
+        "item": "https://happycsv.com/blog/"
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": title,
-        "item": `https://happycsv.com/blog/${slug}`
+        "item": `https://happycsv.com/blog/${slug}/`
       }
     ]
   };

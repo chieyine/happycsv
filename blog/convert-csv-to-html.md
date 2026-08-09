@@ -2,7 +2,7 @@
 title: "Convert CSV to HTML Table"
 description: "Convert CSV files to HTML table code for websites. Free online tool with proper escaping and semantic markup."
 date: 2025-12-19
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to html, csv html table, csv table generator, embed csv in website
 ---
 

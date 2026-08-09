@@ -2,7 +2,7 @@
 title: "What is a CSV File? (Simple Explanation)"
 description: "Learn what CSV files are, why they're useful, and how they differ from Excel. Simple guide for beginners with real examples."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: what is csv, csv file format, csv meaning, csv file explained
 ---
 

@@ -7,6 +7,11 @@
 // File Size Limits (in bytes)
 export const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
 export const WARN_FILE_SIZE = 50 * 1024 * 1024; // 50MB
+export const MAX_BATCH_FILES = 50;
+// Keep multi-file jobs within a predictable browser-memory budget. Individual
+// files are capped separately; this protects merge/batch workflows from
+// allocating several gigabytes at once.
+export const MAX_BATCH_TOTAL_SIZE = 500 * 1024 * 1024; // 500MB
 
 // Default Values
 export const DEFAULT_ROWS_PER_FILE = 1000;
@@ -18,6 +23,8 @@ export const PROGRESS_REPORT_INTERVAL = 1000; // Report progress every N rows
 // SQL Validation
 export const VALID_TABLE_NAME_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
+export const isSafeFileSize = (size: number): boolean => size <= MAX_FILE_SIZE;
+
 // Error Messages
 export const ERROR_MESSAGES = {
   QUOTA_EXCEEDED: 'File is too large for your browser\'s memory. Try processing a smaller file or close other browser tabs to free up memory.',
@@ -28,4 +35,3 @@ export const ERROR_MESSAGES = {
   FILE_TOO_LARGE: (size: string, max: string) => `File is too large (${size}). Maximum size is ${max}.`,
   GENERIC_ERROR: (message: string) => `Processing error: ${message}. Please check your file format and try again. If the problem persists, try a different file.`,
 } as const;
-

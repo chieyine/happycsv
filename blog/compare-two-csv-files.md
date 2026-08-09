@@ -2,7 +2,7 @@
 title: "Compare Two CSV Files (Find Differences)"
 description: "How to compare two CSV files to find added, removed, or changed rows. Methods using Excel, command line, and diff tools."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: compare csv files, csv diff, find differences in csv, compare two excel sheets
 ---
 

@@ -2,7 +2,7 @@
 title: "How to Create a CSV File (3 Easy Methods)"
 description: "Learn how to create CSV files using Excel, text editors, or code. A step-by-step guide for beginners and developers."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: create csv file, make csv file, how to make a csv, create csv from excel
 ---
 

@@ -1,8 +1,8 @@
 ---
 title: "Merge CSV Files with Different Headers"
-description: "How to [combine CSV files](https://happycsv.com/blog/merge-multiple-csv-files) that have different columns. Learn about union, intersection, and schema mapping to merge mismatched data."
+description: "How to combine CSV files that have different columns. Learn about union, intersection, and schema mapping to merge mismatched data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: merge csv different columns, combine mismatched csv, union csv files, merge csv different headers
 ---
 

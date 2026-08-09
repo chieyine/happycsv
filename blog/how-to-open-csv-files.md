@@ -2,7 +2,7 @@
 title: "How to Open CSV Files (5 Easy Ways)"
 description: "Learn 5 ways to open CSV files - Excel, Google Sheets, text editors, and more. Fix common problems like wrong formatting and encoding issues."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: open csv file, how to open csv, open csv in excel, view csv file
 ---
 

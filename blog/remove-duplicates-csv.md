@@ -2,7 +2,7 @@
 title: "How to Remove Duplicates from CSV Files (3 Methods)"
 description: "Remove duplicate rows from CSV files using Excel, Google Sheets, or specialized tools. Learn when to use exact vs fuzzy matching."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: remove duplicates csv, deduplicate csv, csv remove duplicate rows, find duplicates csv
 ---
 

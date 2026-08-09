@@ -2,7 +2,7 @@
 title: "Convert Multi-Sheet Excel to Multiple CSVs"
 description: "How to export every sheet in an Excel workbook to separate CSV files. Use VBA macros, Python, or online tools to save time."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: convert multi-sheet excel to csv, export all sheets to csv, excel save all sheets as csv, batch export excel sheets
 ---
 

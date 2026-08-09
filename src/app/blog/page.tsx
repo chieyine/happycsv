@@ -5,6 +5,14 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
   description: 'Learn how to handle CSV files, fix encoding issues, convert formats, and automate your data workflows.',
+  alternates: { canonical: '/blog' },
+  openGraph: {
+    title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
+    description: 'Learn how to handle CSV files, fix encoding issues, convert formats, and automate your data workflows.',
+    type: 'website',
+    url: '/blog',
+    siteName: 'HappyCSV',
+  },
 };
 
 export default function BlogIndex() {
