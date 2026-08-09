@@ -1,11 +1,20 @@
 import { getTool, TOOLS } from '@/lib/registry';
-import { getLandingPage, LANDING_PAGES } from '@/lib/landing-pages';
+import { getLandingPage, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { notFound } from 'next/navigation';
-import ToolShell from '@/components/ToolShell';
+import dynamic from 'next/dynamic';
 import { Metadata } from 'next';
 import { getToolSEO } from '@/lib/seo-content';
 import Link from 'next/link';
 import { getPostBySlug } from '@/lib/blog';
+
+const ToolShell = dynamic(() => import('@/components/ToolShell'), {
+  ssr: false,
+  loading: () => (
+    <div className="mx-auto flex min-h-[520px] max-w-4xl items-center justify-center rounded-2xl border border-slate-100 bg-white shadow-xl" role="status" aria-live="polite">
+      <span className="text-sm font-medium text-slate-500">Preparing your private workspace…</span>
+    </div>
+  ),
+});
 
 function RelatedArticleCard({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -46,18 +55,54 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     if (landingPage) {
       tool = getTool(landingPage.toolSlug);
       seoContent = landingPage.seo;
+      if (!tool) return {};
+      const title = seoContent?.h1Title || tool.seoTitle;
+      const description = seoContent?.metaDescription || tool.description;
+      const canonicalPath = `/tool/${params.slug}/`;
+      return {
+        title,
+        description,
+        alternates: { canonical: canonicalPath },
+        robots: { index: isLandingPageIndexable(landingPage), follow: true },
+        openGraph: {
+          title,
+          description,
+          type: 'website',
+          url: canonicalPath,
+          siteName: 'HappyCSV',
+          locale: 'en_US',
+          images: [{ url: '/icon.png', width: 512, height: 512, alt: title }],
+        },
+        twitter: { card: 'summary_large_image', title, description, images: ['/icon.png'] },
+      };
     }
   }
   
   if (!tool) return {};
   
+  const title = seoContent?.h1Title || tool.seoTitle;
+  const description = seoContent?.metaDescription || tool.description;
+  const canonicalPath = `/tool/${params.slug}/`;
+
   return {
-    title: seoContent?.h1Title || tool.seoTitle,
-    description: seoContent?.metaDescription || tool.description,
+    title,
+    description,
+    alternates: { canonical: canonicalPath },
+    robots: { index: true, follow: true },
     openGraph: {
-      title: seoContent?.h1Title || tool.seoTitle,
-      description: seoContent?.metaDescription || tool.description,
+      title,
+      description,
       type: 'website',
+      url: canonicalPath,
+      siteName: 'HappyCSV',
+      locale: 'en_US',
+      images: [{ url: '/icon.png', width: 512, height: 512, alt: tool.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/icon.png'],
     },
   };
 }
@@ -78,8 +123,44 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
   
   if (!tool) notFound();
 
+  const canonicalUrl = `https://happycsv.com/tool/${params.slug}/`;
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://happycsv.com/' },
+      { '@type': 'ListItem', position: 2, name: tool.category },
+      { '@type': 'ListItem', position: 3, name: tool.title, item: canonicalUrl },
+    ],
+  };
+
+  const howToSchema = seoContent?.howToSteps?.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: `How to ${tool.title}`,
+        description: seoContent.metaDescription,
+        step: seoContent.howToSteps.map((step, index) => ({
+          '@type': 'HowToStep',
+          position: index + 1,
+          name: `Step ${index + 1}`,
+          text: step,
+        })),
+      }
+    : null;
+  const supportsCsv = Object.values(tool.accepts).some((extensions) => extensions.includes('.csv'));
+
   return (
     <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
+      <nav aria-label="Breadcrumb" className="max-w-4xl mx-auto mb-8 text-sm text-slate-500">
+        <ol className="flex flex-wrap items-center gap-2">
+          <li><Link href="/" className="hover:text-emerald-600">Home</Link></li>
+          <li aria-hidden="true">/</li>
+          <li>{tool.category}</li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="text-slate-700">{tool.title}</li>
+        </ol>
+      </nav>
       {/* H1 Title - SEO Optimized */}
       <div className="max-w-4xl mx-auto text-center mb-10">
         <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4 leading-tight">
@@ -88,6 +169,15 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         <p className="text-slate-600 text-lg md:text-xl max-w-3xl mx-auto">
           {seoContent?.metaDescription || tool.description}
         </p>
+        {supportsCsv && (
+          <a
+            href="/samples/sample.csv"
+            download="happycsv-sample.csv"
+            className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+          >
+            Download a sample CSV to try this tool
+          </a>
+        )}
       </div>
 
       {/* THE TOOL - Above the Fold */}
@@ -183,13 +273,13 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         )}
 
         {/* RELATED ARTICLES - Cross Linking */}
-        {seoContent?.relatedArticles && seoContent.relatedArticles.length > 0 && (
+        {seoContent?.relatedArticles && seoContent.relatedArticles.some(articleSlug => Boolean(getPostBySlug(articleSlug))) && (
           <article className="bg-white p-8 md:p-10 rounded-xl shadow-sm border border-slate-100">
             <h2 className="text-2xl font-bold text-slate-900 mb-6">
               Related Guides
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {seoContent.relatedArticles.map((articleSlug) => {
+              {seoContent.relatedArticles.filter(articleSlug => Boolean(getPostBySlug(articleSlug))).map((articleSlug) => {
                 // We need to get the article title. Since this is a server component, we can import from lib/blog
                 // But we need to make sure we can import it.
                 // Let's assume we can import getPostBySlug.
@@ -210,21 +300,32 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             "name": tool.title,
+            "url": canonicalUrl,
+            "description": seoContent?.metaDescription || tool.description,
             "applicationCategory": "BusinessApplication",
             "operatingSystem": "Web Browser",
+            "isAccessibleForFree": true,
+            "featureList": seoContent?.whyPoints || [],
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD"
-            },
-            "aggregateRating": {
-              "@type": "AggregateRating",
-              "ratingValue": "4.8",
-              "ratingCount": "1250"
             }
           })
         }}
       />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+
+      {howToSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+        />
+      )}
       
       {/* FAQ Schema for Rich Snippets */}
       {seoContent?.faqs && (

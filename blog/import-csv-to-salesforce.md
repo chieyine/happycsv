@@ -2,7 +2,7 @@
 title: "Import CSV to Salesforce (Step-by-Step Guide)"
 description: "Learn how to import CSV data into Salesforce using Data Import Wizard and Data Loader. Tips for mapping fields, handling IDs, and avoiding errors."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: salesforce csv import, data loader csv, import leads salesforce, salesforce data import wizard
 ---
 

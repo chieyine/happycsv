@@ -2,7 +2,7 @@
 title: "Anonymize CSV Data (GDPR/Testing)"
 description: "How to mask sensitive data in CSV files. Anonymize names, emails, and phones for testing or GDPR compliance."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: anonymize csv, mask csv data, fake data generator, gdpr csv cleaning
 ---
 

@@ -2,7 +2,7 @@
 title: "Generate SQL INSERT Statements from CSV"
 description: "Convert CSV data into SQL INSERT statements. A guide for developers to quickly populate databases from spreadsheet data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to sql insert, csv to database, generate sql from csv, import csv to sql
 ---
 

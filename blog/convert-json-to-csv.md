@@ -2,7 +2,7 @@
 title: "Convert JSON to CSV (Developer's Guide)"
 description: "Convert JSON files to CSV format easily. Handle nested objects, arrays, and complex structures. Perfect for developers and data analysts."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: json to csv, convert json to csv, json to csv converter, flatten json
 ---
 

@@ -23,6 +23,12 @@ function calculateReadTime(content: string): number {
   return Math.max(1, minutes); // Minimum 1 minute
 }
 
+function normalizeDate(value: unknown): string {
+  if (!value) return new Date(0).toISOString();
+  const date = new Date(String(value));
+  return Number.isNaN(date.getTime()) ? new Date(0).toISOString() : date.toISOString();
+}
+
 export function getAllPosts(): BlogPost[] {
   // Ensure blog directory exists
   if (!fs.existsSync(BLOG_DIR)) {
@@ -43,8 +49,9 @@ export function getAllPosts(): BlogPost[] {
         slug,
         title: data.title || 'Untitled',
         description: data.description || '',
-        date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
-        author: data.author || 'HappyCSV Team',
+        // Keep generated metadata deterministic when a post has no/invalid date.
+        date: normalizeDate(data.date),
+        author: data.author || 'Chieyine Nelson',
         keywords: data.keywords || '',
         content,
         readTime: calculateReadTime(content),
@@ -57,7 +64,10 @@ export function getAllPosts(): BlogPost[] {
 
 export function getPostBySlug(slug: string): BlogPost | null {
   try {
-    const fullPath = path.join(BLOG_DIR, `${slug}.md`);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(slug)) return null;
+    const fullPath = path.resolve(BLOG_DIR, `${slug}.md`);
+    const relative = path.relative(BLOG_DIR, fullPath);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) return null;
     
     if (!fs.existsSync(fullPath)) {
       return null;
@@ -70,8 +80,8 @@ export function getPostBySlug(slug: string): BlogPost | null {
       slug,
       title: data.title || 'Untitled',
       description: data.description || '',
-      date: data.date ? new Date(data.date).toISOString() : new Date().toISOString(),
-      author: data.author || 'HappyCSV Team',
+      date: normalizeDate(data.date),
+      author: data.author || 'Chieyine Nelson',
       keywords: data.keywords || '',
       content,
       readTime: calculateReadTime(content),

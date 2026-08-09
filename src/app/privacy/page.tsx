@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy - HappyCSV',
   description: 'Our commitment to your privacy. HappyCSV processes all data locally in your browser. No files are ever uploaded to our servers.',
+  alternates: { canonical: '/privacy' },
 };
 
 export default function PrivacyPage() {
@@ -38,9 +39,7 @@ export default function PrivacyPage() {
             <li>Referrer (where you came from)</li>
           </ul>
           <p>
-            We use <strong>Plausible Analytics</strong>, a privacy-focused analytics provider. 
-            Plausible does not use cookies and does not collect personal data. 
-            It is fully GDPR, CCPA, and PECR compliant.
+            We use Vercel Analytics for aggregate product metrics. It is configured without access to uploaded file contents; files are processed locally in your browser.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">3. Local Storage</h2>
@@ -51,11 +50,11 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">4. Contact Us</h2>
           <p>
-            If you have any questions about this policy, please contact us at hello@happycsv.com.
+            If you have any questions about this policy, please use the <a href="/contact" className="text-emerald-700 underline">contact page</a>.
           </p>
 
           <div className="mt-12 pt-8 border-t border-slate-200 text-sm text-slate-500">
-            Last updated: December 5, 2025
+            Last updated: August 9, 2026
           </div>
         </div>
       </article>

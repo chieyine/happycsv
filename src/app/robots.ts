@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/api/', '/private/'],
     },
+    host: 'https://happycsv.com',
     sitemap: 'https://happycsv.com/sitemap.xml',
   };
 }

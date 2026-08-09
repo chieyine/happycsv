@@ -2,7 +2,7 @@
 title: "Convert CSV to Markdown Table"
 description: "Convert CSV files to Markdown tables for GitHub README files, documentation, and blog posts. Free online tool."
 date: 2025-12-19
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to markdown, csv markdown table, github csv table, readme table generator
 ---
 

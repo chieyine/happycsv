@@ -2,7 +2,7 @@
 title: "How to Combine Facebook Lead Reports (The Fast Way)"
 description: "Merge multiple Facebook lead export files into one master list. Step-by-step guide for marketers dealing with monthly or campaign-based lead downloads."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: facebook leads export, combine facebook leads, merge facebook csv, facebook lead reports
 ---
 

@@ -2,7 +2,7 @@
 title: "Find and Replace in CSV Files (Bulk Edit Guide)"
 description: "How to find and replace text across large CSV files. Learn methods for Excel, text editors, and specialized tools to bulk edit your data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: find replace csv, bulk edit csv, replace text in csv, csv find and replace
 ---
 

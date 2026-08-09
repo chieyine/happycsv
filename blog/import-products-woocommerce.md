@@ -2,7 +2,7 @@
 title: "Import Products to WooCommerce via CSV"
 description: "Bulk upload products to WooCommerce using the built-in CSV importer. Handle images, variations, categories, and attributes correctly."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: woocommerce csv import, woocommerce product upload, import products woocommerce, woocommerce bulk edit
 ---
 

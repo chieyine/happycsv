@@ -2,7 +2,7 @@
 title: "Fix 'EndOfStreamException' and CSV Errors"
 description: "Troubleshoot common CSV parsing errors like 'Unexpected end of file', 'Invalid column count', and 'Unescaped quote'."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv unexpected end of file, csv parsing error, endofstream exception, malformed csv
 ---
 

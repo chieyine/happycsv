@@ -2,7 +2,7 @@
 title: "Merge Mailchimp Exports (Email Marketing Guide)"
 description: "How to combine multiple Mailchimp CSV exports into one master list. Clean duplicates, merge tags, and prepare for re-import."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: mailchimp csv, merge mailchimp lists, combine email lists, mailchimp export
 ---
 

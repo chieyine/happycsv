@@ -2,7 +2,7 @@
 title: "Remove Empty Rows and Columns from CSV"
 description: "Clean up your CSV by removing blank rows and empty columns. Fix messy exports that break your database imports."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: delete empty rows csv, clean blank lines csv, remove empty columns, clean csv
 ---
 

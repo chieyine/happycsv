@@ -2,7 +2,7 @@
 title: "How to Repair Broken CSV Files"
 description: "CSV file won't open? Lines shifting? Quotes broken? Learn how to diagnose and repair corrupted CSV files."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: repair csv, fix broken csv, csv corruption, recover csv data
 ---
 

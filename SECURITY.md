@@ -70,13 +70,13 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 1. Prototype pollution vulnerability in SheetJS
 2. Regular Expression Denial of Service
 
-**Risk Assessment:** ⚠️ **ACCEPTABLE RISK**
+**Risk Assessment:** ⚠️ **MITIGATED, MONITORED**
 
 **Rationale:**
 
 1. **Client-Side Only:** No server-side exposure
 2. **User's Own Data:** Users only process their own files
-3. **Isolated Processing:** Runs in Web Worker (separate context)
+3. **Isolated Processing:** Workbook parsing is confined to the processing worker; the React UI does not parse workbooks directly
 4. **No Alternative:** Industry-standard library, alternatives have similar issues
 5. **No Fix Available:** Maintainer has not released patch
 
@@ -92,7 +92,8 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 - Web Worker isolation limits impact
 - Monitor for updates regularly
 - Consider alternatives if patches become available
-- User education: "Process trusted files only"
+- Strict 100 MB per-file limit and worker-only workbook parsing
+- Monitor for updates and replace the dependency when a maintained, patched parser is available
 
 **Alternatives Considered:**
 
@@ -107,14 +108,14 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 ### 1. Content Security Policy (CSP)
 
 - Implemented via meta tags and deployment headers
-- Restricts inline scripts and unsafe evaluations
+- Restricts script execution and external resources
 - Allows only necessary CDN resources
 
 ### 2. Input Validation
 
 - File type validation via `accept` attributes
 - MIME type checking
-- Size limit warnings (planned)
+- 100 MB hard limit with large-file warning
 
 ### 3. Isolation
 
@@ -124,7 +125,7 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 
 ### 4. Privacy
 
-- No analytics or tracking
+- Aggregate Vercel Analytics only; uploaded file contents never leave the browser
 - No external API calls
 - No data persistence (except user-initiated downloads)
 
@@ -208,7 +209,7 @@ If you discover a security vulnerability:
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 ```
 
 **For Vercel (vercel.json):**
@@ -234,8 +235,8 @@ If you discover a security vulnerability:
 
 ### GDPR Compliance
 
-✅ **No data collection** - Full GDPR compliance by design  
-✅ **No cookies** - No tracking or analytics  
+✅ **No file-data collection** - Uploaded content is processed locally
+✅ **Aggregate analytics only** - No file contents or user-entered values are sent
 ✅ **Client-side only** - No data processing agreements needed
 
 ### Accessibility

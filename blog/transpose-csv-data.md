@@ -2,7 +2,7 @@
 title: "Transposing CSV Data (Rotate Rows to Columns)"
 description: "How to transpose CSV files—swapping rows and columns. Use Excel Paste Special, Python Pandas, or online tools to reshape your data."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: transpose csv, swap rows columns csv, rotate csv, pivot csv data
 ---
 

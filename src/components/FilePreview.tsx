@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
-import * as XLSX from "xlsx";
 import { Loader2, FileSpreadsheet, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -30,6 +29,7 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
         if (file.type === "text/csv" || file.name.endsWith(".csv")) {
           Papa.parse(file, {
             preview: maxRows + 1, // +1 for header
+            worker: true,
             complete: (results) => {
               if (results.errors.length > 0) {
                 console.warn("CSV Parse warnings:", results.errors);
@@ -53,26 +53,20 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
           file.name.endsWith(".xlsx") ||
           file.name.endsWith(".xls")
         ) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            try {
-              const data = e.target?.result;
-              const workbook = XLSX.read(data, { type: "array" });
-              const firstSheetName = workbook.SheetNames[0];
-              const worksheet = workbook.Sheets[firstSheetName];
-              const jsonData = (XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as string[][]).slice(0, maxRows + 1);
-              setData(jsonData);
+          const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+          worker.onmessage = (event) => {
+            if (event.data.status === 'INSPECTED') {
+              setData((event.data.preview || []).slice(0, maxRows + 1));
               setLoading(false);
-            } catch (err) {
-              setError("Failed to parse Excel file.");
+              worker.terminate();
+            } else if (event.data.status === 'ERROR') {
+              setError(event.data.message || 'Failed to parse Excel file.');
               setLoading(false);
+              worker.terminate();
             }
           };
-          reader.onerror = () => {
-            setError("Failed to read file.");
-            setLoading(false);
-          };
-          reader.readAsArrayBuffer(file);
+          worker.postMessage({ action: 'INSPECT_FILE', files: [file] });
+          return () => worker.terminate();
         } else {
           // Not a supported preview type
           setLoading(false);

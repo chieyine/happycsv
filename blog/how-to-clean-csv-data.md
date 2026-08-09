@@ -2,7 +2,7 @@
 title: "How to Clean CSV Data Without Losing Your Mind"
 description: "Learn practical techniques to clean messy CSV files. Remove duplicates, fix formatting, and standardize data without Excel crashes or complex scripts."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: clean csv data, csv data cleaning, remove duplicates csv, fix csv formatting
 ---
 

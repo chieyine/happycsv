@@ -1,4 +1,4 @@
-import { ToolConfig } from './registry';
+import { getTool, TOOLS, ToolConfig } from './registry';
 
 // SEO content generator for each tool
 export interface ToolSEO {
@@ -14,7 +14,7 @@ export interface ToolSEO {
 export const SEO_CONTENT: Record<string, ToolSEO> = {
   'merge-csv': {
     h1Title: 'Merge CSV Files Online - Combine Multiple CSV Files Free',
-    metaDescription: 'Merge multiple CSV files into one master file instantly. Free, secure, client-side processing. No upload limits, 100% private. Combine CSVs in seconds.',
+    metaDescription: 'Merge multiple CSV files into one master file instantly. Free, secure, client-side processing. Files up to 100MB each. Combine CSVs in seconds.',
     howToSteps: [
       'Upload your CSV or Excel files (drag & drop or click to browse)',
       'Files will be combined automatically, keeping all columns',
@@ -22,7 +22,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     ],
     whyPoints: [
       '100% Client-Side Processing - Your data never leaves your browser',
-      'No File Size Limits - Merge files up to 100MB each',
+      '100MB Per-File Limit - Clear limits for reliable browser processing',
       'Instant Results - Process thousands of rows in seconds',
       'Keep All Columns - Automatically combines different column structures',
       'Free Forever - No sign-up, no credit card required'
@@ -51,7 +51,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'split-large-file': {
     h1Title: 'Split Large CSV Files - Break CSV into Smaller Files Online',
-    metaDescription: 'Split large CSV files into smaller chunks instantly. Free CSV splitter tool. No upload limits. Choose rows per file. 100% private and secure.',
+    metaDescription: 'Split large CSV files into smaller chunks instantly. Free CSV splitter tool. Choose rows per file. 100% private and secure.',
     howToSteps: [
       'Upload your large CSV file',
       'Choose how many rows per file (default: 1000)',
@@ -84,7 +84,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'remove-duplicates': {
     h1Title: 'Remove Duplicate Rows from CSV - Free Deduplication Tool',
-    metaDescription: 'Remove duplicate rows from CSV files instantly. Free online deduplicator. Keeps unique rows only. No upload limits. 100% private client-side processing.',
+    metaDescription: 'Remove duplicate rows from CSV files instantly. Free online deduplicator. Keeps unique rows only. 100% private client-side processing.',
     howToSteps: [
       'Upload your CSV file with duplicate rows',
       'Tool automatically scans and removes exact duplicates',
@@ -94,7 +94,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Exact Duplicate Detection - Finds rows that match 100%',
       'Preserves First Occurrence - Keeps the first instance of each unique row',
       'Fast Processing - Handles thousands of rows per second',
-      'Memory Efficient - Uses streaming for large files',
+      'Worker Processing - Keeps the page responsive during larger jobs',
       'No Data Upload - Everything processed in your browser'
     ],
     faqs: [
@@ -116,7 +116,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'find-replace': {
     h1Title: 'Find and Replace in CSV Files - Bulk Text Replacement Tool',
-    metaDescription: 'Find and replace text across entire CSV files. Free bulk editor. Replace values in all columns simultaneously. No upload limits. 100% private.',
+    metaDescription: 'Find and replace text across entire CSV files. Free bulk editor. Replace values in all columns simultaneously. 100% private.',
     howToSteps: [
       'Upload your CSV file',
       'Enter the text to find and replacement text',
@@ -126,7 +126,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Bulk Replacement - Change text across thousands of rows instantly',
       'All Columns - Searches and replaces in every column',
       'Case-Sensitive - Exact matching for precision',
-      'Memory Efficient - Streaming processing for large files',
+      'Worker Processing - Keeps the page responsive during larger jobs',
       'Preview Available - See changes before downloading'
     ],
     faqs: [
@@ -220,7 +220,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Is this really free?',
-        answer: 'Yes! Completely free with no limits. All processing happens in your browser, so there are no server costs.'
+        answer: 'Yes! Free to use with a 100MB per-file limit. All processing happens in your browser, so there are no server costs.'
       }
     ],
     relatedTools: ['excel-to-csv', 'merge-csv', 'json-to-csv'],
@@ -272,7 +272,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Smart Detection - Finds rows that are completely empty or only whitespace',
       'Fast Processing - Clean thousands of rows in seconds',
       'Preserves Data - Only removes truly empty rows',
-      'Memory Efficient - Streaming processing for large files',
+      'Worker Processing - Keeps the page responsive during larger jobs',
       'Client-Side Only - Your data never leaves your browser'
     ],
     faqs: [
@@ -473,7 +473,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'All Columns - Converts text in every column',
       'Preserve Numbers - Only affects text, not numbers',
       'Fast Processing - Transform thousands of rows instantly',
-      'Memory Efficient - Streaming for large files'
+      'Worker Processing - Keeps the page responsive during larger jobs'
     ],
     faqs: [
       {
@@ -505,7 +505,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Fix Import Errors - Prevent database/Excel issues',
       'All Columns - Trims every cell automatically',
       'Preserve Internal Spaces - Only removes edges',
-      'Fast & Efficient - Streaming for large files'
+      'Fast & Efficient - Runs in a background worker'
     ],
     faqs: [
       {
@@ -562,8 +562,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     metaDescription: 'Select, reorder, or remove columns from CSV files. Free CSV column manager. Choose which columns to keep. 100% private client-side processing.',
     howToSteps: [
       'Upload your CSV file',
-      'Check/uncheck columns you want to keep',
-      'Download CSV with only selected columns'
+      'Select, rename, and reorder the columns you want to keep',
+      'Download the CSV with your chosen column structure'
     ],
     whyPoints: [
       'Visual Selection - Interactive checkboxes',
@@ -575,11 +575,11 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     faqs: [
       {
         question: 'Can I reorder columns?',
-        answer: 'Column reordering is planned for a future update. Currently, you can select which columns to keep, and they maintain their original order.'
+        answer: 'Yes. Use the column manager to select columns and set their output order before downloading.'
       },
       {
         question: 'Can I rename columns?',
-        answer: 'Column renaming is planned for future updates. Currently, use Find & Replace on the header row if needed.'
+        answer: 'Yes. Rename a column directly in the column manager before exporting the file.'
       }
     ],
     relatedTools: ['find-replace', 'case-converter'],
@@ -964,7 +964,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Convert Markdown Table to CSV - Extract MD Tables',
     metaDescription: 'Parse Markdown tables and convert to CSV spreadsheet format. Free Markdown to CSV converter. Perfect for docs.',
     howToSteps: ['Upload Markdown file with table', 'Table is parsed from markdown', 'Download as CSV'],
-    whyPoints: ['Parse MD Tables - Extract data', 'Documentation Ready - From wikis and READMEs', 'Fast & Free - No limits'],
+    whyPoints: ['Parse MD Tables - Extract data', 'Documentation Ready - From wikis and READMEs', 'Fast and free with a 100MB per-file limit'],
     faqs: [{ question: 'What format is supported?', answer: 'Standard GitHub-style markdown tables with | pipe separators.' }],
     relatedTools: ['csv-to-markdown', 'html-to-csv', 'json-to-csv']
   },
@@ -1346,8 +1346,48 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   }
 };
 
-// Helper to get SEO content for a tool
-export function getToolSEO(slug: string): ToolSEO | null {
-  return SEO_CONTENT[slug] || null;
+function createFallbackSEO(tool: ToolConfig): ToolSEO {
+  const relatedTools = TOOLS
+    .filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug)
+    .slice(0, 3)
+    .map((candidate) => candidate.slug);
+
+  return {
+    h1Title: `${tool.title} Online - Free ${tool.category} Tool | HappyCSV`,
+    metaDescription: `${tool.description} Process your data privately in your browser with HappyCSV. Free and no sign-up required.`,
+    howToSteps: [
+      `Upload a supported file for ${tool.title.toLowerCase()}.`,
+      `Review the available ${tool.category.toLowerCase()} options and configure the tool.`,
+      'Process the file locally and review the result before downloading.',
+      'Download the finished file in the format provided by the tool.',
+    ],
+    whyPoints: [
+      'Private browser processing: your selected files are not uploaded to HappyCSV servers.',
+      'Clear file limits and progress feedback help keep large jobs predictable.',
+      'Works in modern browsers without installing desktop software.',
+      'Free to use with no account or credit card required.',
+    ],
+    faqs: [
+      {
+        question: 'Is my data uploaded?',
+        answer: 'No. HappyCSV processes files locally in your browser. Your files are not sent to a HappyCSV server.',
+      },
+      {
+        question: 'Which files can I use?',
+        answer: `This tool accepts ${Object.values(tool.accepts).flat().join(', ')} files. The exact accepted formats are shown in the uploader.`,
+      },
+      {
+        question: 'Is there a file size limit?',
+        answer: 'Yes. Individual files are limited to 100MB so processing remains reliable in a browser. Very large files may also depend on your device memory.',
+      },
+    ],
+    relatedTools,
+  };
 }
 
+// Helper to get SEO content for every registered tool, including newly added tools.
+export function getToolSEO(slug: string): ToolSEO | null {
+  if (SEO_CONTENT[slug]) return SEO_CONTENT[slug];
+  const tool = getTool(slug);
+  return tool ? createFallbackSEO(tool) : null;
+}

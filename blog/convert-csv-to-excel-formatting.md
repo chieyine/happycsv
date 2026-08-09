@@ -2,7 +2,7 @@
 title: "Convert CSV to Excel with Formatting"
 description: "Turn a plain CSV into a professional Excel report. Learn how to auto-format as a Table, add filters, and adjust column widths automatically."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: convert csv to excel formatting, csv to xlsx table, format csv as table, excel auto format csv
 ---
 

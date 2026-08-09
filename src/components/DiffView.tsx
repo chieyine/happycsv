@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Papa from "papaparse";
 import { motion } from "framer-motion";
 import { 
@@ -31,6 +31,27 @@ export default function DiffView({ originalFile, modifiedData, headers, classNam
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState({ added: 0, removed: 0, modified: 0, unchanged: 0 });
 
+  const computeDiff = useCallback((
+    original: Record<string, string>[],
+    modified: Record<string, string>[],
+    cols: string[]
+  ): { rows: DiffRow[]; stats: typeof stats } => {
+    const rows: DiffRow[] = [];
+    const resultStats = { added: 0, removed: 0, modified: 0, unchanged: 0 };
+    const maxLen = Math.max(original.length, modified.length);
+    for (let i = 0; i < maxLen; i++) {
+      const origRow = original[i]; const modRow = modified[i];
+      if (!origRow && modRow) { rows.push({ type: 'added', modified: modRow, rowIndex: i }); resultStats.added++; }
+      else if (origRow && !modRow) { rows.push({ type: 'removed', original: origRow, rowIndex: i }); resultStats.removed++; }
+      else if (origRow && modRow) {
+        const changedCols = cols.filter(c => (origRow[c] || '') !== (modRow[c] || ''));
+        if (changedCols.length > 0) { rows.push({ type: 'modified', original: origRow, modified: modRow, rowIndex: i, changedColumns: changedCols }); resultStats.modified++; }
+        else { rows.push({ type: 'unchanged', original: origRow, modified: modRow, rowIndex: i }); resultStats.unchanged++; }
+      }
+    }
+    return { rows, stats: resultStats };
+  }, []);
+
   useEffect(() => {
     if (!originalFile || !modifiedData.length) return;
     setLoading(true);
@@ -47,46 +68,7 @@ export default function DiffView({ originalFile, modifiedData, headers, classNam
       },
       error: () => setLoading(false)
     });
-  }, [originalFile, modifiedData, headers]);
-
-  function computeDiff(
-    original: Record<string, string>[],
-    modified: Record<string, string>[],
-    cols: string[]
-  ): { rows: DiffRow[]; stats: typeof stats } {
-    const rows: DiffRow[] = [];
-    const resultStats = { added: 0, removed: 0, modified: 0, unchanged: 0 };
-    
-    const maxLen = Math.max(original.length, modified.length);
-    
-    for (let i = 0; i < maxLen; i++) {
-      const origRow = original[i];
-      const modRow = modified[i];
-      
-      if (!origRow && modRow) {
-        // Added
-        rows.push({ type: 'added', modified: modRow, rowIndex: i });
-        resultStats.added++;
-      } else if (origRow && !modRow) {
-        // Removed
-        rows.push({ type: 'removed', original: origRow, rowIndex: i });
-        resultStats.removed++;
-      } else if (origRow && modRow) {
-        // Check for modifications
-        const changedCols = cols.filter(c => (origRow[c] || '') !== (modRow[c] || ''));
-        
-        if (changedCols.length > 0) {
-          rows.push({ type: 'modified', original: origRow, modified: modRow, rowIndex: i, changedColumns: changedCols });
-          resultStats.modified++;
-        } else {
-          rows.push({ type: 'unchanged', original: origRow, modified: modRow, rowIndex: i });
-          resultStats.unchanged++;
-        }
-      }
-    }
-    
-    return { rows, stats: resultStats };
-  }
+  }, [originalFile, modifiedData, headers, computeDiff]);
 
   if (loading) {
     return <div className={cn("p-6 text-center text-slate-500", className)}>Computing diff...</div>;

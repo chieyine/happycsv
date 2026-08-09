@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Papa from "papaparse";
-import * as XLSX from "xlsx";
 import { motion } from "framer-motion";
 import { 
   BarChart2, 
@@ -256,43 +254,15 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
       setLoading(true);
       setError(null);
 
-      try {
-        let data: Record<string, unknown>[] = [];
-        let headers: string[] = [];
-
-        if (file.name.endsWith('.csv')) {
-          const text = await file.text();
-          const result = Papa.parse(text, { header: true, skipEmptyLines: true });
-          data = result.data as Record<string, unknown>[];
-          headers = result.meta.fields || [];
-        } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSX.read(buffer, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          data = XLSX.utils.sheet_to_json(firstSheet) as Record<string, unknown>[];
-          if (data.length > 0) {
-            headers = Object.keys(data[0]);
-          }
-        }
-
-        // Calculate stats for each column
-        const columns = headers.map(header => {
-          const values = data.map(row => String(row[header] ?? ''));
-          return calculateColumnStats(header, values);
-        });
-
-        setSummary({
-          rowCount: data.length,
-          columnCount: headers.length,
-          fileSize: file.size,
-          columns,
-        });
-      } catch (err) {
-        setError('Failed to analyze file');
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+      const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+      worker.onmessage = (event) => {
+        if (event.data.status === 'DONE_ANALYSIS') setSummary(event.data.summary);
+        if (event.data.status === 'ERROR') setError(event.data.message || 'Failed to analyze file');
+        setLoading(false); worker.terminate();
+      };
+      worker.onerror = () => { setError('Failed to analyze file'); setLoading(false); worker.terminate(); };
+      worker.postMessage({ action: 'ANALYZE_FILE', files: [file] });
+      return () => worker.terminate();
     };
 
     analyze();

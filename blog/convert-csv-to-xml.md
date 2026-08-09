@@ -2,7 +2,7 @@
 title: "Convert CSV to XML (For Legacy Systems)"
 description: "How to convert CSV files to XML format. Understand elements vs attributes, schema validation, and tools for conversion."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to xml, convert csv xml, csv to xml converter, xml data import
 ---
 

@@ -2,7 +2,7 @@
 title: "Best Free CSV Viewers for Mac & Windows"
 description: "Excel isn't the only way to open CSVs. Check out the best free CSV viewers like Tad, Miller, and online tools for large files."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv viewer, open large csv, free csv editor, best csv viewer mac windows
 ---
 

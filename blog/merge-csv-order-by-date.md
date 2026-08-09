@@ -1,8 +1,8 @@
 ---
 title: "Merge CSV Files in Order by Date"
-description: "How to [merge multiple CSV files](https://happycsv.com/blog/merge-multiple-csv-files) and ensure the final result is sorted chronologically. Avoid messy, unsorted data dumps."
+description: "How to merge multiple CSV files and ensure the final result is sorted chronologically. Avoid messy, unsorted data dumps."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: merge csv order by date, sort merged csv, combine csv chronological, sort csv by column
 ---
 

@@ -1152,4 +1152,16 @@ export const TOOLS: ToolConfig[] = [
   }
 ];
 
+// Batch processing is opt-in at runtime. Keep the registry honest for actions
+// that intentionally operate on one input or on a multi-file comparison.
+const WORKER_BATCH_ACTIONS = new Set<ToolAction>([
+  'DEDUPE','FUZZY_DEDUPE','EXCEL_TO_CSV','CSV_TO_EXCEL','JSON_TO_CSV','CSV_TO_JSON','CSV_TO_SQL',
+  'PDF_TO_CSV','IMAGE_TO_EXCEL','CSV_TO_MARKDOWN','CSV_TO_HTML','CSV_TO_YAML','TSV_TO_CSV',
+  'FIND_REPLACE','CASE_CONVERT','TRIM_WHITESPACE','TRANSPOSE','REMOVE_EMPTY_ROWS','STANDARDIZE_DATES',
+  'COLUMN_MANAGER','ANONYMIZE','HASH_DATA','SMART_SPLIT'
+]);
+TOOLS.forEach(tool => {
+  if (tool.supportsBatch && !WORKER_BATCH_ACTIONS.has(tool.action)) delete tool.supportsBatch;
+});
+
 export const getTool = (slug: string) => TOOLS.find(t => t.slug === slug);

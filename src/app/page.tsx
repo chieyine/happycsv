@@ -1,12 +1,15 @@
 "use client";
 
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { TOOLS, ToolCategory, ICON_MAP } from '@/lib/registry';
 import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Zap, ShieldCheck } from 'lucide-react';
+import { track } from '@vercel/analytics';
+const ProcessingHistory = dynamic(() => import('@/components/ProcessingHistory'), { ssr: false });
 
 export default function Home() {
-  const categories: ToolCategory[] = ["Organize", "Convert", "Edit & Clean", "Optimize & Repair", "Security"];
+  const categories: ToolCategory[] = ["Organize", "Convert", "Edit & Clean", "Optimize & Repair", "Data Analysis", "Developer", "Security", "Productivity"];
 
   const container = {
     hidden: { opacity: 0 },
@@ -36,7 +39,7 @@ export default function Home() {
       {/* HERO */}
       <section className="max-w-5xl mx-auto text-center mb-24 relative">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
@@ -74,11 +77,28 @@ export default function Home() {
               No Sign-up Required
             </div>
           </div>
+
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              href="/tool/merge-csv"
+              onClick={() => track('home_cta_clicked', { tool: 'merge-csv' })}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-4 text-base font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              aria-label="Start merging CSV and Excel files"
+            >
+              Start with Merge CSV <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              href="#tools"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white/80 px-7 py-4 text-base font-bold text-slate-700 transition hover:border-emerald-400 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            >
+              Browse all tools
+            </Link>
+          </div>
         </motion.div>
       </section>
 
       {/* TOOLS GRID */}
-      <div className="max-w-7xl mx-auto space-y-24">
+      <div id="tools" className="max-w-7xl mx-auto space-y-24 scroll-mt-28">
         {categories.map((category, catIndex) => {
           const categoryTools = TOOLS.filter(t => t.category === category);
           if (categoryTools.length === 0) return null;
@@ -86,7 +106,7 @@ export default function Home() {
           return (
             <motion.section 
               key={category}
-              initial={{ opacity: 0, y: 40 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.6, delay: catIndex * 0.1 }}
@@ -101,7 +121,7 @@ export default function Home() {
 
               <motion.div 
                 variants={container}
-                initial="hidden"
+                initial={false}
                 whileInView="show"
                 viewport={{ once: true }}
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
@@ -138,6 +158,10 @@ export default function Home() {
             </motion.section>
           );
         })}
+      </div>
+
+      <div className="max-w-2xl mx-auto mt-16">
+        <ProcessingHistory />
       </div>
 
     </main>

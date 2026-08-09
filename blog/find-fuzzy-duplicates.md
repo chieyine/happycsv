@@ -2,7 +2,7 @@
 title: "Find Fuzzy Duplicates in CSV Files"
 description: "Find near-duplicate rows using similarity matching. Catch typos like 'Jon Smith' vs 'John Smith'. Free online tool."
 date: 2025-12-19
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: fuzzy duplicate detection, find similar rows csv, catch typos csv, levenshtein csv
 ---
 

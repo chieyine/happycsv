@@ -2,7 +2,7 @@
 title: "How to Prepare CSV Files for Python Pandas"
 description: "Clean and format your CSV files for seamless import into Python Pandas. Avoid encoding errors, type mismatches, and parsing issues."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv for pandas, pandas read csv, python pandas csv, prepare data for pandas
 ---
 

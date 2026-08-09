@@ -2,7 +2,7 @@
 title: "Convert Excel to CSV (Without Losing Data)"
 description: "Learn how to convert Excel files to CSV format without losing formatting, formulas, or data. Step-by-step guide with common problem fixes."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: excel to csv, convert excel to csv, xlsx to csv, save excel as csv
 ---
 

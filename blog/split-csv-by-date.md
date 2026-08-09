@@ -1,8 +1,8 @@
 ---
-title: "[Split CSV](https://happycsv.com/blog/split-large-csv-files) by Date or Year"
+title: "Split CSV by Date or Year"
 description: "How to split a large CSV file into multiple files based on a date column. Separate data by year, month, or day."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: split csv by date, separate csv by year, split csv by column value, organize csv data
 ---
 

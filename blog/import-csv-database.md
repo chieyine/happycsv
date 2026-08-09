@@ -2,7 +2,7 @@
 title: "Import CSV to MySQL/PostgreSQL (Step-by-Step Guide)"
 description: "Learn how to import CSV files into MySQL and PostgreSQL databases. Command-line and GUI methods with error handling and best practices."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: csv to mysql, import csv database, csv to postgresql, load data mysql
 ---
 

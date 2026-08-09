@@ -2,7 +2,7 @@
 title: "Batch Convert Multiple Excel Files to CSV"
 description: "How to convert 100 Excel files to CSV at once. Use VBA macros, Python scripts, or batch converters to save hours of manual work."
 date: 2025-12-05
-author: HappyCSV Team
+author: Chieyine Nelson
 keywords: batch convert excel to csv, bulk convert xlsx to csv, convert multiple excel files, automate excel to csv
 ---
 
