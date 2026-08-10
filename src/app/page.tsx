@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Zap, ShieldCheck } from 'lucide-react';
 import { track } from '@vercel/analytics';
 const ProcessingHistory = dynamic(() => import('@/components/ProcessingHistory'), { ssr: false });
+import ToolFinder from '@/components/ToolFinder';
 
 export default function Home() {
   const categories: ToolCategory[] = ["Organize", "Convert", "Edit & Clean", "Optimize & Repair", "Data Analysis", "Developer", "Security", "Productivity"];
@@ -48,19 +49,19 @@ export default function Home() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            v2.0 Now Live: Client-Side Processing
+            Private data workspace · No sign-up required
           </div>
           
           <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-8 leading-[1.1]">
-            Master your data with <br className="hidden md:block"/>
+            Work with your data <br className="hidden md:block"/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-500 to-blue-500">
-              Superpowers
+              privately and faster
             </span>
           </h1>
           
           <p className="text-xl md:text-2xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-            The all-in-one toolkit for CSV & Excel files. 
-            <span className="font-semibold text-slate-800"> 100% Free. Private. Fast.</span>
+            Clean, convert, combine, and understand CSV and Excel files without uploading them.
+            <span className="font-semibold text-slate-800"> Free, private, and browser-based.</span>
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm font-medium text-slate-500">
@@ -85,7 +86,7 @@ export default function Home() {
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-4 text-base font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
               aria-label="Start merging CSV and Excel files"
             >
-              Start with Merge CSV <ArrowRight className="h-5 w-5" />
+              Start by merging files <ArrowRight className="h-5 w-5" />
             </Link>
             <Link
               href="#tools"
@@ -96,6 +97,14 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
+
+      <div className="mx-auto mb-16 max-w-5xl">
+        <ToolFinder tools={TOOLS} />
+      </div>
+
+      <div className="mx-auto mb-20 max-w-5xl">
+        <ProcessingHistory />
+      </div>
 
       {/* TOOLS GRID */}
       <div id="tools" className="max-w-7xl mx-auto space-y-24 scroll-mt-28">
@@ -110,11 +119,12 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.6, delay: catIndex * 0.1 }}
+              className="content-auto"
             >
               <div className="flex items-center gap-4 mb-10">
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
                 <h2 className="text-2xl font-bold text-slate-800 px-4 py-1 bg-white/50 backdrop-blur rounded-full border border-slate-100 shadow-sm">
-                  {category}
+                  {category} tools
                 </h2>
                 <div className="h-px flex-1 bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
               </div>
@@ -158,10 +168,6 @@ export default function Home() {
             </motion.section>
           );
         })}
-      </div>
-
-      <div className="max-w-2xl mx-auto mt-16">
-        <ProcessingHistory />
       </div>
 
     </main>

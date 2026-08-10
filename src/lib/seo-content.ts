@@ -23,7 +23,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: [
       '100% Client-Side Processing - Your data never leaves your browser',
       '100MB Per-File Limit - Clear limits for reliable browser processing',
-      'Instant Results - Process thousands of rows in seconds',
+      'Worker-backed processing - Keeps the interface responsive for larger jobs',
       'Keep All Columns - Automatically combines different column structures',
       'Free Forever - No sign-up, no credit card required'
     ],
@@ -93,8 +93,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: [
       'Exact Duplicate Detection - Finds rows that match 100%',
       'Preserves First Occurrence - Keeps the first instance of each unique row',
-      'Fast Processing - Handles thousands of rows per second',
-      'Worker Processing - Keeps the page responsive during larger jobs',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'No Data Upload - Everything processed in your browser'
     ],
     faqs: [
@@ -104,7 +103,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can it find similar (fuzzy) duplicates?',
-        answer: 'Currently, only exact duplicates are detected. For fuzzy matching (similar but not identical), this feature is planned for future updates.'
+        answer: 'This tool detects exact duplicates. For similar-but-not-identical records, use the separate Fuzzy Duplicates tool.'
       },
       {
         question: 'What if I have headers?',
@@ -123,7 +122,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Download your updated CSV with replacements made'
     ],
     whyPoints: [
-      'Bulk Replacement - Change text across thousands of rows instantly',
+      'Bulk Replacement - Change matching text across the full file',
       'All Columns - Searches and replaces in every column',
       'Case-Sensitive - Exact matching for precision',
       'Worker Processing - Keeps the page responsive during larger jobs',
@@ -136,7 +135,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I use regex patterns?',
-        answer: 'Currently, only literal text replacement is supported. Regex support is a planned feature.'
+        answer: 'This tool performs literal text replacement. For pattern-based replacements, use the Regex Replace tool.'
       },
       {
         question: 'What if the find text appears in headers?',
@@ -270,7 +269,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     ],
     whyPoints: [
       'Smart Detection - Finds rows that are completely empty or only whitespace',
-      'Fast Processing - Clean thousands of rows in seconds',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'Preserves Data - Only removes truly empty rows',
       'Worker Processing - Keeps the page responsive during larger jobs',
       'Client-Side Only - Your data never leaves your browser'
@@ -341,7 +340,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Side-by-Side Comparison - See differences clearly',
       'Find Missing Data - Identify rows in one file but not the other',
       'Data Validation - Verify file synchronization',
-      'Fast Processing - Compare thousands of rows instantly',
+      'Clear Results - See which rows are unique to each file',
       'Privacy First - All processing in your browser'
     ],
     faqs: [
@@ -355,7 +354,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can it show changed values?',
-        answer: 'Currently, it shows unique rows only. Value-level comparison (showing what changed in each cell) is planned for future updates.'
+        answer: 'The comparison identifies rows that are unique to each file. It does not provide a cell-by-cell change report.'
       }
     ],
     relatedTools: ['merge-csv', 'remove-duplicates', 'find-replace']
@@ -383,7 +382,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I customize the JSON structure?',
-        answer: 'Currently, it creates a standard array of objects. Custom nested structures are planned for future updates.'
+        answer: 'The tool creates a standard array of objects using the header row as object keys. Nested JSON structures are not generated.'
       },
       {
         question: 'Is the JSON validated?',
@@ -472,7 +471,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Three Case Options - Upper, lower, or title case',
       'All Columns - Converts text in every column',
       'Preserve Numbers - Only affects text, not numbers',
-      'Fast Processing - Transform thousands of rows instantly',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'Worker Processing - Keeps the page responsive during larger jobs'
     ],
     faqs: [
@@ -1343,6 +1342,30 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['URL Safe - No special characters', 'Lowercase - Consistent format', 'Dashes - Spaces become dashes'],
     faqs: [{ question: 'What is a slug?', answer: '"Hello World!" becomes "hello-world". Used in URLs.' }],
     relatedTools: ['case-converter', 'trim-whitespace', 'find-replace']
+  },
+  'pdf-to-csv': {
+    h1Title: 'Convert PDF to CSV - Extract Tables in Your Browser',
+    metaDescription: 'Extract selectable text from a PDF and save it as CSV. Free browser-based PDF to CSV converter with local processing.',
+    howToSteps: ['Upload a text-based PDF file', 'Review the extracted rows and columns', 'Download the CSV and check the result before importing it'],
+    whyPoints: ['Local Processing - The PDF stays in your browser', 'CSV Output - Continue cleaning in a spreadsheet', 'Clear Limitation - Scanned images may need OCR first', 'Review First - Extraction quality depends on PDF layout'],
+    faqs: [
+      { question: 'Can it read scanned PDFs?', answer: 'This tool works best with selectable text. Scanned image-only PDFs may need the Image to Excel OCR tool or another OCR workflow first.' },
+      { question: 'Will every table be perfectly aligned?', answer: 'PDF layouts vary. Always review the extracted CSV because columns may need manual cleanup when the source uses complex layouts.' },
+      { question: 'Is my PDF uploaded?', answer: 'No. Extraction runs in your browser and the file is not sent to a HappyCSV server.' },
+    ],
+    relatedTools: ['image-to-excel', 'repair-csv', 'validate-csv']
+  },
+  'image-to-excel': {
+    h1Title: 'Convert Image to Excel - OCR Table Extraction Online',
+    metaDescription: 'Extract text and table data from PNG, JPEG, and WebP images into an Excel workbook. Free browser-based OCR with local processing.',
+    howToSteps: ['Upload a clear PNG, JPEG, or WebP image', 'Wait for local OCR to recognize the visible text', 'Review the workbook and download it for cleanup'],
+    whyPoints: ['Browser OCR - Image processing happens on your device', 'Excel Output - Continue editing in a spreadsheet', 'Supported Images - PNG, JPEG, and WebP inputs', 'Review Required - OCR accuracy depends on image quality and layout'],
+    faqs: [
+      { question: 'What image formats are supported?', answer: 'PNG, JPEG/JPG, and WebP images are supported.' },
+      { question: 'Is OCR always accurate?', answer: 'No OCR system is perfect. Clear, high-resolution images with good contrast produce the best results; review the workbook before relying on it.' },
+      { question: 'Is my image uploaded?', answer: 'No. OCR runs in your browser and your image is not sent to a HappyCSV server.' },
+    ],
+    relatedTools: ['pdf-to-csv', 'csv-to-excel', 'validate-csv']
   }
 };
 

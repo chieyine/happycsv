@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { getPostBySlug } from '@/lib/blog';
 import ToolShellLoader from '@/components/ToolShellLoader';
 import { serializeJsonLd } from '@/lib/json-ld';
+import { getToolGuidance } from '@/lib/tool-guidance';
 
 function RelatedArticleCard({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -117,6 +118,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   if (!tool) notFound();
 
   const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
+  const guidance = getToolGuidance(slug);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -140,7 +142,6 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         })),
       }
     : null;
-  const supportsCsv = Object.values(tool.accepts).some((extensions) => extensions.includes('.csv'));
 
   return (
     <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
@@ -161,16 +162,28 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         <p className="text-slate-600 text-lg md:text-xl max-w-3xl mx-auto">
           {seoContent?.metaDescription || tool.description}
         </p>
-        {supportsCsv && (
-          <a
-            href="/samples/sample.csv"
-            download="happycsv-sample.csv"
-            className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
-          >
-            Download a sample CSV to try this tool
-          </a>
-        )}
       </div>
+
+      {guidance && (
+        <section aria-labelledby="quick-start-heading" className="mx-auto mb-10 max-w-4xl rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-left shadow-sm md:p-8">
+          <div className="grid gap-8 md:grid-cols-[1.05fr_1fr]">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Quick start</p>
+              <h2 id="quick-start-heading" className="text-2xl font-bold text-slate-900">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">Everything runs in your browser, so you can test the workflow with a sample file before using production data.</p>
+              <p className="mt-4 text-sm font-semibold text-emerald-800">Output: <span className="font-normal text-slate-600">{guidance.output}</span></p>
+            </div>
+            <ol className="space-y-3" aria-label="Quick start steps">
+              {guidance.workflow.map((step, index) => (
+                <li key={step} className="flex gap-3 text-sm text-slate-700">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">{index + 1}</span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
 
       {/* THE TOOL - Above the Fold */}
       <ToolShellLoader tool={tool} />

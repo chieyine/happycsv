@@ -133,7 +133,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
       <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div className="flex items-center gap-2 font-bold text-slate-700">
           <History className="w-4 h-4" />
-          Recent Activity
+          Recent workflows
         </div>
         <button
           onClick={handleClear}
