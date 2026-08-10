@@ -6,7 +6,7 @@ declare module 'parse-full-name' {
     last: string;
     nick: string;
     suffix: string;
-    error: any[];
+    error: unknown[];
   }
   export function parseFullName(nameToParse: string, partToReturn?: string, fixCase?: boolean, stopOnError?: boolean, useLongLists?: boolean): NameParts;
 }

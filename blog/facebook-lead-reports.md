@@ -260,7 +260,7 @@ Total time: Under 5 minutes.
 
 The key is automation. The same task that takes an hour manually takes seconds when you use the right tool.
 
-Got lead files to merge right now? The tool linked above handles everything - different column orders, missing fields, multiple files. Your data never leaves your browser, so there's zero privacy risk.
+Got lead files to merge right now? The tool aligns exact matching header names, preserves missing fields as empty values, and processes file contents locally. Local processing reduces server-upload exposure, but you still need to protect the device, browser, downloads, and any later sharing.
 
 Give it a try. Your future self (who would otherwise be copy-pasting in Excel) will thank you.
 

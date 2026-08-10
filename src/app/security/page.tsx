@@ -17,10 +17,10 @@ export default function SecurityPage() {
           <p>HappyCSV tools are designed for local, client-side processing. The selected file is read by your browser and the result is generated on your device; the source file is not uploaded to HappyCSV.</p>
           <p>Browser memory and device capacity still matter. Individual files are limited to 100MB, and a warning is shown for larger jobs that may be demanding for a device.</p>
           <p>Third-party services are limited to site analytics and do not receive the file contents processed by the tools. Do not use a tool for regulated data unless your own privacy and compliance review approves the workflow.</p>
-          <p>We welcome responsible reports about security issues. Please include the affected page, a minimal reproduction, and the impact in a private issue or discussion in the project repository.</p>
+          <p>We welcome responsible reports about security issues. Please include the affected page, a minimal reproduction, and the impact, but do not send real sensitive files. Contact the author privately through the contact page before sharing exploit details.</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-4">
-          <a href="https://github.com/chieyine/happycsv" rel="noreferrer" className="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Project repository</a>
+          <Link href="/contact" className="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Contact the author</Link>
           <Link href="/privacy" className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:border-emerald-500 hover:text-emerald-700">Privacy policy</Link>
           <Link href="/architecture" className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:border-emerald-500 hover:text-emerald-700">How processing works</Link>
         </div>

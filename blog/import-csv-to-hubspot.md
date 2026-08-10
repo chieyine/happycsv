@@ -109,4 +109,4 @@ HubSpot prefers `DD/MM/YYYY` or `MM/DD/YYYY` depending on your portal settings.
 
 ---
 
-**Clean your list first:** Use [HappyCSV](https://happycsv.com) to validate emails and format domains before uploading to HubSpot.
+**Clean your list first:** Use [HappyCSV](https://happycsv.com) to trim whitespace, normalize case, remove exact duplicate rows, and inspect the result before uploading to HubSpot.

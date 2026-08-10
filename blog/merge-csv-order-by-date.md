@@ -82,4 +82,4 @@ Merging isn't enough. You must **Sort** after merging to ensure data integrity.
 
 ---
 
-**Messy timeline?** [HappyCSV](https://happycsv.com) can merge your files and let you sort by any column before downloading.
+**Messy timeline?** [HappyCSV](https://happycsv.com) provides separate merge and sort tools. Merge first, then run the combined CSV through Sort CSV using a consistently formatted date column.

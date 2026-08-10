@@ -44,7 +44,7 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">3. Local Storage</h2>
           <p>
-            We may use your browser&apos;s Local Storage to save your preferences (like &quot;Dark Mode&quot; or recent tool settings). 
+            We use your browser&apos;s Local Storage only for features you use, such as saved tool templates and recent processing history.
             This data stays on your device and is not sent to us.
           </p>
 
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
           </p>
 
           <div className="mt-12 pt-8 border-t border-slate-200 text-sm text-slate-500">
-            Last updated: August 9, 2026
+            Last updated: August 10, 2026
           </div>
         </div>
       </article>

@@ -7,7 +7,6 @@ import {
   History, 
   Clock, 
   FileText, 
-  Download, 
   Trash2,
   ExternalLink,
   ChevronDown,
@@ -23,7 +22,6 @@ interface HistoryEntry {
   fileName: string;
   fileSize: number;
   resultFileName?: string;
-  resultBlob?: string; // Base64 encoded
 }
 
 interface ProcessingHistoryProps {
@@ -32,6 +30,25 @@ interface ProcessingHistoryProps {
 }
 
 const STORAGE_KEY = 'happycsv_history';
+const HISTORY_UPDATED_EVENT = 'happycsv:history-updated';
+
+function isHistoryEntry(value: unknown): value is HistoryEntry {
+  if (!value || typeof value !== 'object') return false;
+  const entry = value as Partial<HistoryEntry>;
+  return typeof entry.id === 'string' &&
+    Number.isFinite(entry.timestamp) &&
+    typeof entry.toolSlug === 'string' &&
+    typeof entry.toolTitle === 'string' &&
+    typeof entry.fileName === 'string' &&
+    Number.isFinite(entry.fileSize) &&
+    entry.fileSize! >= 0;
+}
+
+function createLocalId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
 
 // Utility to save result to history
 export function saveToHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'>) {
@@ -39,17 +56,14 @@ export function saveToHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'>) {
     const existing = getHistory();
     const newEntry: HistoryEntry = {
       ...entry,
-      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: createLocalId(),
       timestamp: Date.now()
     };
     
-    // Keep only last 20 entries (without blob to save space)
-    const historyToSave = [newEntry, ...existing].slice(0, 20).map(e => ({
-      ...e,
-      resultBlob: undefined // Don't save blobs to localStorage
-    }));
+    const historyToSave = [newEntry, ...existing].slice(0, 20);
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(historyToSave));
+    window.dispatchEvent(new Event(HISTORY_UPDATED_EVENT));
   } catch (err) {
     console.warn('Failed to save history:', err);
   }
@@ -58,14 +72,21 @@ export function saveToHistory(entry: Omit<HistoryEntry, 'id' | 'timestamp'>) {
 export function getHistory(): HistoryEntry[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    const parsed: unknown = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed.filter(isHistoryEntry).slice(0, 20) : [];
   } catch {
     return [];
   }
 }
 
 export function clearHistory() {
-  localStorage.removeItem(STORAGE_KEY);
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    window.dispatchEvent(new Event(HISTORY_UPDATED_EVENT));
+  } catch (err) {
+    console.warn('Failed to clear history:', err);
+  }
 }
 
 function formatTimeAgo(timestamp: number): string {
@@ -89,7 +110,11 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
     // Listen for storage changes
     const handleStorage = () => setHistory(getHistory());
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener(HISTORY_UPDATED_EVENT, handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener(HISTORY_UPDATED_EVENT, handleStorage);
+    };
   }, []);
 
   const handleClear = () => {
@@ -97,7 +122,8 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
     setHistory([]);
   };
 
-  const displayedHistory = expanded ? history : history.slice(0, maxItems);
+  const safeMaxItems = Math.max(1, Math.min(maxItems, 20));
+  const displayedHistory = expanded ? history : history.slice(0, safeMaxItems);
 
   if (history.length === 0) return null;
 
@@ -156,6 +182,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                   href={`/tool/${entry.toolSlug}`}
                   className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
                   title="Open tool"
+                  aria-label={`Open ${entry.toolTitle}`}
                 >
                   <ExternalLink className="w-4 h-4" />
                 </Link>
@@ -166,7 +193,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
       </div>
 
       {/* Show More */}
-      {history.length > maxItems && (
+      {history.length > safeMaxItems && (
         <button
           onClick={() => setExpanded(!expanded)}
           className="w-full px-4 py-2 text-sm text-slate-500 hover:text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1 border-t border-slate-100"
@@ -179,7 +206,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
           ) : (
             <>
               <ChevronDown className="w-4 h-4" />
-              Show {history.length - maxItems} More
+              Show {history.length - safeMaxItems} More
             </>
           )}
         </button>

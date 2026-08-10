@@ -42,10 +42,8 @@ Missing: ${missingActions.length}
 ${missingActions.length > 0 ? '❌ Missing implementations for: ' + missingActions.join(', ') : '✅ All actions appear to be implemented in worker.ts'}
 `;
 
-fs.writeFileSync('verify-tools-result.txt', output);
 console.log(output);
 
 if (missingActions.length > 0) {
   process.exit(1);
 }
-

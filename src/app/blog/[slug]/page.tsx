@@ -9,6 +9,15 @@ import { ArticleSchema } from '@/components/ArticleSchema';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TableOfContents } from '@/components/TableOfContents';
 import { RelatedArticles } from '@/components/RelatedArticles';
+import { createHeadingIdGenerator } from '@/lib/headings';
+import { Children, isValidElement, ReactNode } from 'react';
+
+function nodeText(node: ReactNode): string {
+  return Children.toArray(node).map((child) => {
+    if (typeof child === 'string' || typeof child === 'number') return String(child);
+    return isValidElement<{ children?: ReactNode }>(child) ? nodeText(child.props.children) : '';
+  }).join('');
+}
 
 export async function generateStaticParams() {
   const posts = getAllPosts();
@@ -17,12 +26,13 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = getPostBySlug(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
   
   if (!post) return {};
 
-  const url = `https://happycsv.com/blog/${params.slug}/`;
+  const url = `https://happycsv.com/blog/${slug}/`;
   const imageUrl = 'https://happycsv.com/icon.png';
 
   return {
@@ -57,20 +67,22 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default function BlogPost({ params }: { params: { slug: string } }) {
-  const post = getPostBySlug(params.slug);
+export default async function BlogPost({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
   const allPosts = getAllPosts();
 
   if (!post) notFound();
+  const nextHeadingId = createHeadingIdGenerator();
 
   return (
     <main className="min-h-screen bg-white pt-32 pb-24 px-6">
       {/* JSON-LD Schema Markup */}
-      <ArticleSchema post={post} slug={params.slug} />
+      <ArticleSchema post={post} slug={slug} />
       
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumbs */}
-        <Breadcrumbs title={post.title} slug={params.slug} />
+        <Breadcrumbs title={post.title} slug={slug} />
         
         <div className="grid lg:grid-cols-[1fr_280px] gap-12">
           {/* Main Content */}
@@ -118,23 +130,11 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
                 remarkPlugins={[remarkGfm]}
                 components={{
                   h2: ({ children, ...props }) => {
-                    const text = children?.toString() || '';
-                    const id = text
-                      .toLowerCase()
-                      .replace(/[^a-z0-9\s-]/g, '')
-                      .replace(/\s+/g, '-')
-                      .replace(/-+/g, '-')
-                      .replace(/^-|-$/g, '');
+                    const id = nextHeadingId(nodeText(children));
                     return <h2 id={id} {...props}>{children}</h2>;
                   },
                   h3: ({ children, ...props }) => {
-                    const text = children?.toString() || '';
-                    const id = text
-                      .toLowerCase()
-                      .replace(/[^a-z0-9\s-]/g, '')
-                      .replace(/\s+/g, '-')
-                      .replace(/-+/g, '-')
-                      .replace(/^-|-$/g, '');
+                    const id = nextHeadingId(nodeText(children));
                     return <h3 id={id} {...props}>{children}</h3>;
                   },
                 }}

@@ -166,7 +166,7 @@ At some point, you'll need to go back and forth.
 
 **Pro tip:** When opening CSV in Excel, import it as text first if you need to preserve exact formatting.
 
-→ [Convert Excel to CSV](https://happycsv.com/tool/excel-to-csv) (keeps your data exactly as-is)
+→ [Convert Excel to CSV](https://happycsv.com/tool/excel-to-csv) (exports cell values; formatting, formulas, charts, and workbook features are not preserved in CSV)
 
 ## The Encoding Headache
 

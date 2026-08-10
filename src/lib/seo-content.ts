@@ -685,63 +685,63 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'anonymize-data': {
     h1Title: 'Anonymize CSV Data - Remove Personal Information Online',
-    metaDescription: 'Anonymize sensitive data in CSV files. Replace names, emails, phone numbers with random values. Free data anonymizer. GDPR compliant. 100% private.',
+    metaDescription: 'Mask selected CSV values locally in your browser. Keep the first and last character where possible and review the result before sharing.',
     howToSteps: [
       'Upload your CSV file with sensitive data',
       'Select columns to anonymize',
-      'Download anonymized CSV with fake data'
+      'Download the CSV with selected values masked'
     ],
     whyPoints: [
-      'GDPR Compliance - Anonymize personal data',
-      'Testing & Development - Use realistic fake data',
-      'Privacy Protection - Remove identifying information',
+      'Privacy Support - Mask selected personal-data fields',
+      'Testing & Development - Reduce exposure of selected values',
+      'Visible Masking - Review exactly what remains',
       'Choose Columns - Select what to anonymize',
       'Client-Side Only - Your real data never leaves your browser'
     ],
     faqs: [
       {
         question: 'What data can be anonymized?',
-        answer: 'Names are replaced with random names, emails with fake emails, phone numbers with random numbers. The structure remains the same with realistic-looking data.'
+        answer: 'Any selected text column can be masked. Values keep the first and last character when possible, with the middle replaced by asterisks.'
       },
       {
         question: 'Is anonymization reversible?',
-        answer: 'No! Once anonymized, the original data cannot be recovered. Always keep a backup of your original file.'
+        answer: 'The output does not contain the complete original value, but short masks can still reveal information. Treat this as masking and review re-identification risk.'
       },
       {
         question: 'Why anonymize data?',
-        answer: 'For sharing datasets publicly, testing applications, demonstrations, or GDPR compliance when handling EU personal data.'
+        answer: 'For lower-risk test data and demonstrations after you review whether the masking is sufficient for your use case. It does not by itself establish legal compliance.'
       }
     ],
     relatedTools: ['hash-data', 'column-manager', 'remove-duplicates']
   },
 
   'hash-data': {
-    h1Title: 'Hash CSV Data - Generate MD5, SHA-256 Hashes Online',
-    metaDescription: 'Generate cryptographic hashes for CSV data. Create MD5, SHA-256, SHA-512 hashes. Free CSV hasher. Verify data integrity. 100% private.',
+    h1Title: 'Hash CSV Columns - SHA-256 and SHA-512 Online',
+    metaDescription: 'Replace selected CSV cell values with SHA-1, SHA-256, SHA-384, or SHA-512 hashes locally in your browser. Review pseudonymization risks.',
     howToSteps: [
       'Upload your CSV file',
       'Select columns to hash and hash algorithm',
       'Download CSV with hashed values'
     ],
     whyPoints: [
-      'Multiple Algorithms - MD5, SHA-1, SHA-256, SHA-512',
-      'Data Integrity - Verify files haven\'t changed',
-      'One-Way Encryption - Cannot be reversed',
-      'GDPR Tool - Hash personal identifiers',
+      'Multiple Algorithms - SHA-1, SHA-256, SHA-384, SHA-512',
+      'Deterministic Values - Matching inputs produce matching hashes',
+      'One-Way Hashing - Original text is not stored in the output',
+      'Pseudonymization Support - Hash personal identifiers',
       'Browser-Based - No server upload'
     ],
     faqs: [
       {
         question: 'What is hashing used for?',
-        answer: 'Hashing creates unique fingerprints for data. It\'s used for password storage, data integrity verification, and anonymizing identifiers while maintaining uniqueness.'
+        answer: 'This tool hashes selected cell values so matching inputs can be compared without retaining the original text in the output. Unsalted hashes may still be guessed with a dictionary.'
       },
       {
         question: 'Can hashes be reversed?',
-        answer: 'No! Cryptographic hashes are one-way functions. You cannot get the original value back from a hash.'
+        answer: 'Hashes are one-way, but predictable inputs such as common emails may be guessed by hashing candidate values. Hashing is pseudonymization, not guaranteed anonymization.'
       },
       {
         question: 'Which algorithm should I use?',
-        answer: 'SHA-256 is recommended for most uses. MD5 is faster but less secure. SHA-512 is most secure but slower.'
+        answer: 'SHA-256 is a practical default. SHA-1 is retained for compatibility and should not be used where collision resistance matters.'
       }
     ],
     relatedTools: ['anonymize-data', 'column-manager', 'find-replace']
@@ -820,7 +820,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Clean HTML - Semantic thead, tbody structure',
       'Website Ready - Copy and paste directly',
       'No JavaScript Needed - Pure HTML output',
-      'Properly Escaped - Safe for any content',
+      'Cell Text Escaped - Prevents HTML markup injection',
       'Free Forever - No sign-up required'
     ],
     faqs: [
@@ -938,9 +938,9 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'xml-to-csv': {
     h1Title: 'Convert XML to CSV - Extract XML Data to Spreadsheet',
-    metaDescription: 'Parse XML files and convert to CSV format. Free XML to CSV extractor. Handle nested data. 100% private browser processing.',
+    metaDescription: 'Convert XML documents containing repeated row elements and direct child fields to CSV. Free local extractor for simple tabular XML.',
     howToSteps: ['Upload your XML file', 'XML is parsed and converted', 'Download CSV file'],
-    whyPoints: ['Auto-Detection - Finds data structure', 'Flatten Nested - Handle complex XML', 'Excel Compatible - Open in spreadsheets', 'Private - No server upload'],
+    whyPoints: ['Row Elements - Reads repeated <row> records', 'Direct Fields - Uses child element names as columns', 'Excel Compatible - Open in spreadsheets', 'Private - No file upload'],
     faqs: [{ question: 'What XML structures work?', answer: 'Works best with repeated <row> elements. Each child element becomes a column.' }],
     relatedTools: ['csv-to-xml', 'json-to-csv', 'html-to-csv']
   },
@@ -948,8 +948,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Export CSV to PDF - Create Printable Tables',
     metaDescription: 'Export CSV data as a formatted document for printing or sharing. Free CSV to printable format converter.',
     howToSteps: ['Upload your CSV file', 'Data is formatted for printing', 'Download and print as PDF'],
-    whyPoints: ['Printable Format - Easy to share', 'Clean Tables - Professional layout', 'Large Files - Up to 1000 rows', 'Free - No watermarks'],
-    faqs: [{ question: 'How do I get a PDF?', answer: 'Open the downloaded file and use Print > Save as PDF in your browser.' }],
+    whyPoints: ['Printable PDF - Easy to share', 'Simple Monospace Layout - Predictable columns', 'Multi-Page Output - Continues long tables', 'Free - No watermarks'],
+    faqs: [{ question: 'How is the PDF formatted?', answer: 'It uses a compact monospace text table. Long values are shortened and unsupported font characters may appear as question marks.' }],
     relatedTools: ['csv-to-markdown', 'csv-to-html', 'csv-to-excel']
   },
   'csv-to-tsv': {
@@ -972,7 +972,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Extract HTML Table to CSV - Scrape Web Tables',
     metaDescription: 'Extract data from HTML tables and convert to CSV. Free HTML table extractor. Web scraping tool. 100% private.',
     howToSteps: ['Upload HTML file with table', 'Tables are extracted', 'Download as CSV'],
-    whyPoints: ['Extract Tables - From any HTML', 'Web Scraping - Save table data', 'Multiple Tables - Finds first table', 'Private - Processing in browser'],
+    whyPoints: ['First Table - Extracts the first standard HTML table', 'Local File Input - Save table data from an HTML file', 'Header Row - Uses the first row as columns', 'Private - Processing in browser'],
     faqs: [{ question: 'What if HTML has multiple tables?', answer: 'The first table found is converted. For multiple tables, split your HTML.' }],
     relatedTools: ['csv-to-html', 'xml-to-csv', 'json-to-csv']
   },
@@ -1016,7 +1016,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL CREATE TABLE - Schema from CSV',
     metaDescription: 'Generate SQL CREATE TABLE schema from CSV structure. Auto-detect column types. Free SQL generator.',
     howToSteps: ['Upload your CSV file', 'Enter table name', 'Download CREATE TABLE SQL'],
-    whyPoints: ['Auto-Type Detection - INT, VARCHAR, DATE', 'Multiple DB Support - MySQL, PostgreSQL', 'Time Saver - No manual schema'],
+    whyPoints: ['Auto-Type Detection - INTEGER, DECIMAL, DATE, VARCHAR', 'Quoted Identifiers - Standard SQL-style names', 'Review Required - Adjust types and syntax for your database'],
     faqs: [{ question: 'How are types detected?', answer: 'The tool samples values and detects integer, decimal, date, or string types.' }],
     relatedTools: ['csv-to-sql', 'sql-update', 'sql-delete']
   },
@@ -1024,7 +1024,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL UPDATE Statements - Bulk Updates',
     metaDescription: 'Generate SQL UPDATE statements from CSV data. Free SQL UPDATE generator. Bulk database updates.',
     howToSteps: ['Upload your CSV file', 'Select key column for WHERE', 'Download UPDATE statements'],
-    whyPoints: ['Bulk Updates - Update many rows', 'Key Column - Proper WHERE clause', 'SQL Ready - Run in database'],
+    whyPoints: ['Bulk Updates - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Test the dialect and statements before execution'],
     faqs: [{ question: 'How does it know what to update?', answer: 'Select a key column (like ID). Non-key columns become SET clauses.' }],
     relatedTools: ['sql-create-table', 'sql-delete', 'csv-to-sql']
   },
@@ -1032,7 +1032,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL DELETE Statements - Bulk Deletes',
     metaDescription: 'Generate SQL DELETE statements from CSV data. Free SQL DELETE generator. Bulk record removal.',
     howToSteps: ['Upload your CSV file', 'Select key column', 'Download DELETE statements'],
-    whyPoints: ['Bulk Deletes - Remove many rows', 'Safe WHERE - Based on key column', 'Database Ready - Execute SQL'],
+    whyPoints: ['Bulk Deletes - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Back up and test before execution'],
     faqs: [{ question: 'Is this safe?', answer: 'Always backup before running DELETE statements. Test in dev first.' }],
     relatedTools: ['sql-update', 'sql-create-table', 'csv-to-sql']
   },
@@ -1160,8 +1160,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Random Sample CSV Rows - Extract Subset',
     metaDescription: 'Extract a random subset of rows from your CSV. Free random sampler. Test data generation.',
     howToSteps: ['Upload your CSV file', 'Set sample size', 'Download random sample'],
-    whyPoints: ['Random Selection - True random', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
-    faqs: [{ question: 'Is it truly random?', answer: 'Uses Fisher-Yates shuffle for uniform random selection.' }],
+    whyPoints: ['Random Selection - Browser pseudo-random sample', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
+    faqs: [{ question: 'Is it cryptographically random?', answer: 'No. It uses a browser pseudo-random Fisher-Yates sample intended for ordinary analysis and test subsets.' }],
     relatedTools: ['head-tail', 'filter-rows', 'split-large-file']
   },
   'head-tail': {
@@ -1288,15 +1288,15 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Redact Sensitive Data - Mask SSN, Credit Cards',
     metaDescription: 'Automatically redact SSNs, credit card numbers, and phone numbers. Free data redaction. Privacy tool.',
     howToSteps: ['Upload CSV file', 'Sensitive patterns detected', 'Download redacted file'],
-    whyPoints: ['Auto Detection - SSN, CC, Phone patterns', 'Replace with [REDACTED]', 'Privacy Compliance - HIPAA, PCI'],
+    whyPoints: ['Pattern Matching - Common SSN, card, and US phone formats', 'Replace with [REDACTED]', 'Review Required - Other formats and indirect identifiers can remain'],
     faqs: [{ question: 'What patterns are detected?', answer: 'SSN (123-45-6789), credit cards (16 digits), US phone numbers.' }],
     relatedTools: ['anonymize-data', 'gdpr-remove', 'hash-data']
   },
   'gdpr-remove': {
-    h1Title: 'GDPR PII Removal - Remove Personal Data Columns',
-    metaDescription: 'Remove common PII columns for GDPR compliance. Automatic detection of name, email, phone, address columns.',
-    howToSteps: ['Upload CSV file', 'PII columns detected', 'Download compliant file'],
-    whyPoints: ['Auto Detection - Finds PII columns', 'GDPR Compliant - Remove personal data', 'Column Names - Matches common names'],
+    h1Title: 'Remove Common PII Columns from CSV',
+    metaDescription: 'Remove columns whose headers contain common personal-data terms such as name, email, phone, address, or date of birth. Review required.',
+    howToSteps: ['Upload a CSV file', 'Common PII header names are removed', 'Review every remaining column before using the output'],
+    whyPoints: ['Header Matching - Finds common PII terms', 'Local Processing - File contents stay in the browser', 'Review Required - Custom or indirect identifiers may remain'],
     faqs: [{ question: 'What columns are removed?', answer: 'Columns with "name", "email", "phone", "address", "ssn", "birth" in the header.' }],
     relatedTools: ['anonymize-data', 'redact-patterns', 'column-manager']
   },

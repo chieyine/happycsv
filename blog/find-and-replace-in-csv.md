@@ -82,12 +82,12 @@ If you want the safety of a text editor but the ease of a GUI, use a dedicated C
 
 **Features to look for:**
 
-- **Column targeting:** Only replace in "City" column.
-- **Case sensitivity:** Match "apple" but not "Apple".
-- **Whole word match:** Replace "cat" but not "catastrophe".
-- **Streaming:** Handles huge files without crashing.
+- **CSV-aware output:** Preserve quoting when updated values contain commas or line breaks.
+- **Case sensitivity:** The HappyCSV tool performs literal, case-sensitive matching.
+- **Whole-file replacement:** Review the preview because matching text in any column can be changed.
+- **Clear limits:** Use browser-sized files up to the published per-file limit.
 
--> [HappyCSV Find & Replace Tool](https://happycsv.com/tool/find-and-replace)
+-> [HappyCSV Find & Replace Tool](https://happycsv.com/tool/find-replace)
 
 ## Common Pitfalls
 
@@ -123,4 +123,4 @@ Saving in a text editor might change the encoding from UTF-8 to ANSI.
 
 ---
 
-**Need to bulk edit safely?** [HappyCSV](https://happycsv.com/tool/find-and-replace) lets you Find & Replace in specific columns without breaking your file structure.
+**Need to bulk edit a CSV?** [HappyCSV](https://happycsv.com/tool/find-replace) performs literal replacement across the file and rebuilds valid CSV output. Review the preview before downloading.

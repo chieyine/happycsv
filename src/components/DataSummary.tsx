@@ -43,100 +43,6 @@ interface SummaryData {
   columns: ColumnStats[];
 }
 
-// Type detection helpers
-function detectType(values: string[]): 'text' | 'number' | 'date' | 'email' | 'phone' | 'boolean' | 'mixed' {
-  const nonEmpty = values.filter(v => v && v.trim());
-  if (nonEmpty.length === 0) return 'text';
-  
-  let numberCount = 0;
-  let dateCount = 0;
-  let emailCount = 0;
-  let phoneCount = 0;
-  let boolCount = 0;
-  
-  const emailRegex = /^[\w.-]+@[\w.-]+\.\w+$/;
-  const phoneRegex = /^[\d\s\-+().]{7,20}$/;
-  const dateRegex = /^(\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4}|\w+\s+\d+,?\s+\d{4})$/;
-  
-  for (const v of nonEmpty) {
-    const trimmed = v.trim();
-    if (!isNaN(Number(trimmed)) && trimmed !== '') {
-      numberCount++;
-    } else if (dateRegex.test(trimmed) || !isNaN(Date.parse(trimmed))) {
-      dateCount++;
-    } else if (emailRegex.test(trimmed)) {
-      emailCount++;
-    } else if (phoneRegex.test(trimmed)) {
-      phoneCount++;
-    } else if (/^(true|false|yes|no|0|1)$/i.test(trimmed)) {
-      boolCount++;
-    }
-  }
-  
-  const total = nonEmpty.length;
-  const threshold = 0.7; // 70% of values should match a type
-  
-  if (numberCount / total > threshold) return 'number';
-  if (dateCount / total > threshold) return 'date';
-  if (emailCount / total > threshold) return 'email';
-  if (phoneCount / total > threshold) return 'phone';
-  if (boolCount / total > threshold) return 'boolean';
-  
-  // If we have a good mix of detected types, call it mixed
-  if ((numberCount + dateCount) / total > 0.5) return 'mixed';
-  
-  return 'text';
-}
-
-function calculateColumnStats(name: string, values: string[]): ColumnStats {
-  const type = detectType(values);
-  const nonEmpty = values.filter(v => v && v.trim());
-  const uniqueSet = new Set(nonEmpty);
-  const emptyCount = values.length - nonEmpty.length;
-  
-  // Count frequency
-  const frequency: Record<string, number> = {};
-  for (const v of nonEmpty) {
-    frequency[v] = (frequency[v] || 0) + 1;
-  }
-  
-  const topValues = Object.entries(frequency)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([value, count]) => ({ value, count }));
-  
-  const stats: ColumnStats = {
-    name,
-    type,
-    totalCount: values.length,
-    uniqueCount: uniqueSet.size,
-    emptyCount,
-    emptyPercent: Math.round((emptyCount / values.length) * 100),
-    topValues,
-  };
-  
-  // Calculate numeric stats
-  if (type === 'number') {
-    const numbers = nonEmpty.map(v => parseFloat(v)).filter(n => !isNaN(n));
-    if (numbers.length > 0) {
-      stats.min = Math.min(...numbers);
-      stats.max = Math.max(...numbers);
-      stats.avg = numbers.reduce((a, b) => a + b, 0) / numbers.length;
-    }
-  }
-  
-  // Calculate text stats
-  if (type === 'text' || type === 'email' || type === 'phone') {
-    const lengths = nonEmpty.map(v => v.length);
-    if (lengths.length > 0) {
-      stats.minLength = Math.min(...lengths);
-      stats.maxLength = Math.max(...lengths);
-    }
-  }
-  
-  return stats;
-}
-
 const typeIcons: Record<string, React.ReactNode> = {
   text: <Type className="w-4 h-4" />,
   number: <Hash className="w-4 h-4" />,
@@ -249,23 +155,31 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
 
   useEffect(() => {
     if (!file) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    setSummary(null);
 
-    const analyze = async () => {
-      setLoading(true);
-      setError(null);
-
-      const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
-      worker.onmessage = (event) => {
+    const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+    worker.onmessage = (event) => {
+        if (cancelled) return;
         if (event.data.status === 'DONE_ANALYSIS') setSummary(event.data.summary);
         if (event.data.status === 'ERROR') setError(event.data.message || 'Failed to analyze file');
         setLoading(false); worker.terminate();
-      };
-      worker.onerror = () => { setError('Failed to analyze file'); setLoading(false); worker.terminate(); };
-      worker.postMessage({ action: 'ANALYZE_FILE', files: [file] });
-      return () => worker.terminate();
     };
+    worker.onerror = () => {
+      if (!cancelled) {
+        setError('Failed to analyze file');
+        setLoading(false);
+      }
+      worker.terminate();
+    };
+    worker.postMessage({ action: 'ANALYZE_FILE', files: [file] });
 
-    analyze();
+    return () => {
+      cancelled = true;
+      worker.terminate();
+    };
   }, [file]);
 
   if (!file) return null;

@@ -68,17 +68,13 @@ try {
   console.log("Actual Headers:  ", result.finalHeaders);
   assert.deepStrictEqual(result.finalHeaders, options.newColumnOrder, "Headers should match the new order");
   
-  const fs = require('fs');
   const output = `
 Expected Headers: ${options.newColumnOrder.join(', ')}
 Actual Headers:   ${result.finalHeaders.join(', ')}
 ✅ Test Passed: Column Reordering works as expected.
 `;
-  fs.writeFileSync('reorder-result.txt', output);
   console.log(output);
 } catch (e) {
-  const fs = require('fs');
-  fs.writeFileSync('reorder-result.txt', `❌ Test Failed: ${e.message}`);
   console.error("❌ Test Failed:", e.message);
   process.exit(1);
 }

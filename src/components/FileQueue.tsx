@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import {
   DndContext,
   closestCenter,
@@ -68,6 +67,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
         {...attributes}
         {...listeners}
         className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-1"
+        aria-label={`Reorder ${file.name}`}
       >
         <GripVertical className="w-5 h-5" />
       </div>
@@ -100,6 +100,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
         }}
         className="p-1.5 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors"
         title="Remove file"
+        aria-label={`Remove ${file.name}`}
       >
         <X className="w-4 h-4" />
       </button>
@@ -115,12 +116,6 @@ export default function FileQueue({
   showOrder = false,
   className 
 }: FileQueueProps) {
-  const [items, setItems] = useState<File[]>(files);
-
-  useEffect(() => {
-    setItems(files);
-  }, [files]);
-
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
@@ -136,28 +131,25 @@ export default function FileQueue({
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const activeIndex = items.findIndex((_, i) => `file-${i}-${items[i].name}` === active.id);
-      const overIndex = items.findIndex((_, i) => `file-${i}-${items[i].name}` === over.id);
+      const activeIndex = files.findIndex((_, i) => `file-${i}-${files[i].name}` === active.id);
+      const overIndex = files.findIndex((_, i) => `file-${i}-${files[i].name}` === over.id);
       
       if (activeIndex !== -1 && overIndex !== -1) {
-        const newOrder = arrayMove(items, activeIndex, overIndex);
-        setItems(newOrder);
+        const newOrder = arrayMove(files, activeIndex, overIndex);
         onFilesChange(newOrder);
       }
     }
   }
 
   function handleRemove(index: number) {
-    const newFiles = items.filter((_, i) => i !== index);
-    setItems(newFiles);
+    const newFiles = files.filter((_, i) => i !== index);
     onFilesChange(newFiles);
   }
 
   function handleAddFiles(newFiles: File[]) {
-    const combined = [...items, ...newFiles];
+    const combined = [...files, ...newFiles];
     // Limit to maxFiles
     const limited = combined.slice(0, maxFiles);
-    setItems(limited);
     onFilesChange(limited);
   }
 
@@ -165,15 +157,16 @@ export default function FileQueue({
     onDrop: handleAddFiles,
     accept: accepts,
     multiple: true,
+    maxFiles: Math.max(0, maxFiles - files.length),
     noClick: false,
     noDrag: false,
   });
 
-  if (items.length === 0) {
+  if (files.length === 0) {
     return null;
   }
 
-  const canAddMore = items.length < maxFiles;
+  const canAddMore = files.length < maxFiles;
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -183,7 +176,7 @@ export default function FileQueue({
           {showOrder ? "Files (Drag to Reorder)" : "Uploaded Files"}
         </h4>
         <span className="text-xs text-slate-400">
-          {items.length} of {maxFiles} files
+          {files.length} of {maxFiles} files
         </span>
       </div>
 
@@ -195,11 +188,11 @@ export default function FileQueue({
           onDragEnd={handleDragEnd}
         >
           <SortableContext
-            items={items.map((f, i) => `file-${i}-${f.name}`)}
+            items={files.map((f, i) => `file-${i}-${f.name}`)}
             strategy={verticalListSortingStrategy}
           >
             <div className="max-h-[250px] overflow-y-auto pr-1">
-              {items.map((file, index) => (
+              {files.map((file, index) => (
                 <SortableFileItem
                   key={`file-${index}-${file.name}`}
                   file={file}
@@ -231,7 +224,7 @@ export default function FileQueue({
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              {maxFiles - items.length} more file(s) allowed
+              {maxFiles - files.length} more file(s) allowed
             </p>
           </div>
         )}

@@ -1,20 +1,20 @@
 ---
-title: "Anonymize CSV Data (GDPR/Testing)"
-description: "How to mask sensitive data in CSV files. Anonymize names, emails, and phones for testing or GDPR compliance."
+title: "Mask Sensitive CSV Data for Safer Testing"
+description: "How to mask sensitive values in CSV files for lower-risk testing, while understanding the limits of masking and pseudonymization."
 date: 2025-12-05
 author: Chieyine Nelson
 keywords: anonymize csv, mask csv data, fake data generator, gdpr csv cleaning
 ---
 
-# Anonymize CSV Data (GDPR/Testing)
+# Mask Sensitive CSV Data for Safer Testing
 
 You have a production database export. You want to send it to a developer to fix a bug.
 **STOP.**
 Does it contain real customer names? Emails? Phone numbers?
 
-Sending PII (Personally Identifiable Information) via email or Slack is a security risk and often a GDPR/CCPA violation.
+Sending personal data through email or chat can create serious security and compliance risk.
 
-You need to **Anonymize** (mask) the data first.
+You should minimize the dataset and apply appropriate masking or anonymization before sharing. Simple masking alone may not make data anonymous.
 
 ## What to Anonymize
 
@@ -93,4 +93,4 @@ Protect your users. Mask your data.
 
 ---
 
-**Need test data?** [HappyCSV](https://happycsv.com/tool/anonymize-data) can mask or hash sensitive columns instantly in your browser.
+**Need lower-risk test data?** [HappyCSV](https://happycsv.com/tool/anonymize-data) can mask selected text columns in your browser. Use the separate hash tool for deterministic pseudonyms, and review re-identification risk before sharing.

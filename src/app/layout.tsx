@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Analytics from "@/components/Analytics";
 import WebVitals from "@/components/WebVitals";
+import { serializeJsonLd } from "@/lib/json-ld";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
@@ -40,15 +42,6 @@ export const metadata: Metadata = {
     icon: '/icon.png',
     apple: '/icon.png',
   },
-  other: {
-    // Content Security Policy
-    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
-    // Additional Security Headers
-    'X-Frame-Options': 'DENY',
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -61,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         name: 'HappyCSV',
         url: 'https://happycsv.com',
         logo: 'https://happycsv.com/icon.png',
-        sameAs: ['https://github.com/chieyine/happycsv'],
+        sameAs: ['https://github.com/chieyine', 'https://ng.linkedin.com/in/chieyine-nelson'],
         founder: { '@id': 'https://happycsv.com/authors/chieyine-nelson/#person' },
       },
       {
@@ -90,21 +83,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WebVitals />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
         />
         <footer className="w-full py-8 text-center text-slate-400 text-sm border-t mt-20 bg-slate-50">
           <p>© {new Date().getFullYear()} HappyCSV. Built for Privacy.</p>
           <div className="mt-2 space-x-4">
-            <a href="/privacy" className="hover:text-emerald-600 transition-colors">Privacy Policy</a>
-            <a href="/about" className="hover:text-emerald-600 transition-colors">About</a>
-            <a href="/authors/chieyine-nelson" className="hover:text-emerald-600 transition-colors">Author</a>
-            <a href="/security" className="hover:text-emerald-600 transition-colors">Security</a>
-            <a href="/architecture" className="hover:text-emerald-600 transition-colors">How it works</a>
-            <a href="/supported-browsers" className="hover:text-emerald-600 transition-colors">Browser support</a>
-            <a href="/contact" className="hover:text-emerald-600 transition-colors">Contact</a>
-            <a href="/changelog" className="hover:text-emerald-600 transition-colors">Changelog</a>
-            <a href="/guides" className="hover:text-emerald-600 transition-colors">Guides</a>
-            <a href="/blog" className="hover:text-emerald-600 transition-colors">Blog</a>
+            <Link href="/privacy" className="hover:text-emerald-600 transition-colors">Privacy Policy</Link>
+            <Link href="/about" className="hover:text-emerald-600 transition-colors">About</Link>
+            <Link href="/authors/chieyine-nelson" className="hover:text-emerald-600 transition-colors">Author</Link>
+            <Link href="/security" className="hover:text-emerald-600 transition-colors">Security</Link>
+            <Link href="/architecture" className="hover:text-emerald-600 transition-colors">How it works</Link>
+            <Link href="/supported-browsers" className="hover:text-emerald-600 transition-colors">Browser support</Link>
+            <Link href="/contact" className="hover:text-emerald-600 transition-colors">Contact</Link>
+            <Link href="/changelog" className="hover:text-emerald-600 transition-colors">Changelog</Link>
+            <Link href="/guides" className="hover:text-emerald-600 transition-colors">Guides</Link>
+            <Link href="/blog" className="hover:text-emerald-600 transition-colors">Blog</Link>
           </div>
         </footer>
       </body>

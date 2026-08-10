@@ -12,6 +12,8 @@ export const MAX_BATCH_FILES = 50;
 // files are capped separately; this protects merge/batch workflows from
 // allocating several gigabytes at once.
 export const MAX_BATCH_TOTAL_SIZE = 500 * 1024 * 1024; // 500MB
+export const MAX_EDITABLE_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+export const VALIDATION_SAMPLE_ROWS = 10_000;
 
 // Default Values
 export const DEFAULT_ROWS_PER_FILE = 1000;
@@ -23,7 +25,8 @@ export const PROGRESS_REPORT_INTERVAL = 1000; // Report progress every N rows
 // SQL Validation
 export const VALID_TABLE_NAME_REGEX = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
 
-export const isSafeFileSize = (size: number): boolean => size <= MAX_FILE_SIZE;
+export const isSafeFileSize = (size: number): boolean =>
+  Number.isFinite(size) && size >= 0 && size <= MAX_FILE_SIZE;
 
 // Error Messages
 export const ERROR_MESSAGES = {

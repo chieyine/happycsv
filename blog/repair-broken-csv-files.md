@@ -106,4 +106,4 @@ If the file is truncated (ends abruptly in the middle of a row):
 
 ---
 
-**File won't open?** [HappyCSV's Repair Tool](https://happycsv.com/tool/repair-csv) uses advanced algorithms to fix structure, close quotes, and recover your data.
+**File won't open?** [HappyCSV's Repair Tool](https://happycsv.com/tool/repair-csv) attempts a permissive parse and rewrites the rows it can read. Keep the original and verify row counts and values; severely malformed input may need manual repair.

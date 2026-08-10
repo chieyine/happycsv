@@ -56,6 +56,7 @@ function SortableItem({ id }: { id: string }) {
         {...attributes}
         {...listeners}
         className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-1"
+        aria-label={`Reorder ${id}`}
       >
         <GripVertical className="w-5 h-5" />
       </div>

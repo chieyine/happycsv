@@ -82,4 +82,4 @@ Stop struggling with Notepad. Get a real viewer.
 
 ---
 
-**View CSVs online:** [HappyCSV](https://happycsv.com) lets you view, sort, and filter CSV files instantly in your browser.
+**Inspect and transform CSVs online:** [HappyCSV](https://happycsv.com) shows a small preview and provides separate sort and filter tools that run in your browser.

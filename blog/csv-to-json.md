@@ -453,4 +453,4 @@ Most of the time, a simple converter handles 90% of use cases. The other 10% nee
 
 ---
 
-**Convert CSV to JSON:** [HappyCSV's converter](https://happycsv.com/tool/csv-to-json) handles type detection, encoding, and large files automatically. Browser-based, your data stays private.
+**Convert CSV to JSON:** [HappyCSV's converter](https://happycsv.com/tool/csv-to-json) creates a readable array of objects from CSV headers and values. Values remain text unless you transform them separately, and large files can require substantial browser memory.

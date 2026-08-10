@@ -3,12 +3,14 @@ import { TOOLS } from '@/lib/registry';
 import { isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { getAllPosts } from '@/lib/blog';
 
+export const dynamic = 'force-static';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://happycsv.com';
   const pageUrl = (path: string) => `${baseUrl}${path === '/' ? '/' : `${path}/`}`;
   // Keep generated timestamps stable. A changing timestamp on every build makes
   // crawlers repeatedly re-evaluate unchanged pages.
-  const siteLastModified = new Date('2026-08-09T00:00:00.000Z');
+  const siteLastModified = new Date('2026-08-10T00:00:00.000Z');
   const routes = new Map<string, MetadataRoute.Sitemap[number]>();
   const add = (entry: MetadataRoute.Sitemap[number]) => routes.set(entry.url, entry);
 

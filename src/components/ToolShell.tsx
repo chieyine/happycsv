@@ -37,7 +37,6 @@ const RELATED_TOOL_SLUGS: Record<string, string[]> = {
   CSV_TO_SQL: ['sql-create-table', 'sql-update', 'sql-delete'],
 };
 
-// ... (Keep Preview Components as they are, just styling tweaks if needed)
 const EncodingPreview = ({ file, encoding }: { file: File; encoding: string }) => {
   const [preview, setPreview] = useState<string>("");
 
@@ -67,9 +66,12 @@ const FindReplacePreview = ({ file, findText, replaceText }: { file: File; findT
 
   useEffect(() => {
     if (!file) return;
+    let cancelled = false;
     Papa.parse(file, {
       preview: 3,
+      worker: true,
       complete: (results) => {
+        if (cancelled) return;
         const rows = results.data as any[];
         const processed = rows.map(row => {
           const line = Object.values(row).join(',');
@@ -79,6 +81,9 @@ const FindReplacePreview = ({ file, findText, replaceText }: { file: File; findT
         setPreview(processed.join('\n'));
       }
     });
+    return () => {
+      cancelled = true;
+    };
   }, [file, findText, replaceText]);
 
   return <pre>{preview}</pre>;
@@ -90,6 +95,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [batchMode, setBatchMode] = useState<boolean>(false); // NEW: Track if in batch mode
   const [progress, setProgress] = useState<number>(0);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [result, setResult] = useState<ToolResult>(null);
   const [options, setOptions] = useState<any>({});
   const [headers, setHeaders] = useState<string[]>([]);
@@ -122,6 +128,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           setProgress(workerProgress);
         } else if (workerStatus === 'DONE') {
           setResult({ blob, fileName });
+          setNotice(message || null);
           setStatus("SUCCESS");
           const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
           processingStartedAtRef.current = null;
@@ -163,6 +170,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           track('tool_error', { tool: tool.slug, duration_ms: durationMs, error_type: 'worker' });
         }
       };
+      worker.onerror = () => {
+        setError('The processing engine stopped unexpectedly. Please try again with a smaller or valid file.');
+        setStatus('ERROR');
+        processingStartedAtRef.current = null;
+        worker.terminate();
+      };
       return worker;
     };
 
@@ -176,6 +189,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   }, [tool.slug, tool.title]);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    setError(null);
+    setNotice(null);
+    setResult(null);
+    setHeaders([]);
+    if (acceptedFiles.length === 0) return;
     const oversized = acceptedFiles.find(file => file.size > MAX_FILE_SIZE);
     if (oversized) {
       setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
@@ -183,7 +201,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       return;
     }
     if (acceptedFiles.some(file => file.size > WARN_FILE_SIZE)) {
-      setError(`Large files may use significant browser memory (limit ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB).`);
+      setNotice(`Large files may use significant browser memory (limit ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB).`);
     }
     // Determine max files based on batch support
     const batchSupported = Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action));
@@ -214,7 +232,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setOptions(tool.action === 'CASE_CONVERT' ? { caseType: 'title' } : tool.action === 'CURRENCY_CONVERT' ? { rate: 0.85, fromCurrency: 'USD', toCurrency: 'EUR' } : {});
     
     // For single file or batch, try to parse headers from the first file for column-aware tools
-    if (acceptedFiles.length > 0 && acceptedFiles[0].name.endsWith('.csv')) {
+    if (acceptedFiles.length > 0 && /\.csv$/i.test(acceptedFiles[0].name)) {
       Papa.parse(acceptedFiles[0], {
         header: true,
         preview: 1,
@@ -237,8 +255,17 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
+    onDropRejected: (rejections) => {
+      const firstError = rejections[0]?.errors[0];
+      setError(firstError?.code === 'file-invalid-type'
+        ? 'That file type is not supported by this tool.'
+        : firstError?.message || 'The selected file could not be accepted.');
+      setStatus('ERROR');
+    },
     accept: tool.accepts,
-    multiple: tool.maxFiles > 1 || Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action))
+    multiple: tool.maxFiles > 1 || Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action)),
+    maxFiles: tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) ? MAX_BATCH_FILES : tool.maxFiles,
+    maxSize: MAX_FILE_SIZE,
   });
 
   // Determine max files considering batch support
@@ -249,6 +276,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   
   // Handler for FileQueue changes
   const handleFilesChange = useCallback((newFiles: File[]) => {
+    setError(null);
+    setNotice(null);
     if (newFiles.some(file => file.size > MAX_FILE_SIZE)) {
       setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
       return;
@@ -261,9 +290,14 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setFiles(newFiles);
     filesRef.current = newFiles;
     setBatchMode(Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) && newFiles.length > 1));
+    if (newFiles.length === 0) {
+      setHeaders([]);
+      setStatus(tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
+      return;
+    }
     
     // Re-parse headers from first file if changed
-    if (newFiles.length > 0 && newFiles[0].name.endsWith('.csv')) {
+    if (newFiles.length > 0 && /\.csv$/i.test(newFiles[0].name)) {
       Papa.parse(newFiles[0], {
         header: true,
         preview: 1,
@@ -280,19 +314,54 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
   const handleProcess = async () => {
     if (files.length === 0 && tool.action !== 'MOCK_DATA') return;
+    const processingOptions = tool.action === 'FILTER'
+      ? { ...options, column: options.column || headers[0], operator: options.operator || 'contains' }
+      : options;
+    const requiredOptions: Partial<Record<typeof tool.action, Array<[string, string]>>> = {
+      SPLIT_COLUMN: [['column', 'Choose the column to split.']],
+      SMART_SPLIT: [['columnToSplit', 'Choose the name column to split.']],
+      PIVOT: [['rowField', 'Choose a row field.'], ['columnField', 'Choose a column field.'], ['valueField', 'Choose a value field.']],
+      CALCULATE: [['formula', 'Enter a formula.']],
+      FIND_REPLACE: [['findText', 'Enter the text to find.']],
+      REGEX_REPLACE: [['pattern', 'Enter a regular-expression pattern.']],
+      ENCRYPT: [['password', 'Enter a password with at least 8 characters.']],
+      DECRYPT: [['password', 'Enter the password used to encrypt this file.']],
+      FILTER: [['column', 'Choose the column to filter.']],
+    };
+    const missing = requiredOptions[tool.action]?.find(([key]) => !processingOptions[key]);
+    if (missing) {
+      setError(missing[1]);
+      return;
+    }
+    if (tool.action === 'ENCRYPT' && String(options.password || '').length < 8) {
+      setError('Use a password with at least 8 characters.');
+      return;
+    }
+    if (
+      tool.action === 'FILTER' &&
+      !['empty', 'notempty'].includes(String(processingOptions.operator)) &&
+      !String(processingOptions.value ?? '').trim()
+    ) {
+      setError('Enter a filter value, or choose “Is empty” or “Is not empty”.');
+      return;
+    }
     setStatus('PROCESSING');
     setProgress(0);
     setError(null);
     processingStartedAtRef.current = Date.now();
     track('tool_started', { tool: tool.slug, file_count: files.length });
-    if (workerRef.current) {
-      workerRef.current.postMessage({ 
+    if (!workerRef.current) {
+      setError('The processing engine is unavailable. Reload the page and try again.');
+      setStatus('ERROR');
+      processingStartedAtRef.current = null;
+      return;
+    }
+    workerRef.current.postMessage({
         action: tool.action, 
         files, 
-        options,
+        options: processingOptions,
         batchMode
-      });
-    }
+    });
   };
 
   const handleReset = () => {
@@ -301,6 +370,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     filesRef.current = [];
     setResult(null);
     setError(null);
+    setNotice(null);
     setOptions({});
     setHeaders([]);
     setProgress(0);
@@ -499,14 +569,25 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 
                 {/* Tab Content */}
                 {analysisTab === 'preview' && <FilePreview file={files[0]} />}
-                {analysisTab === 'edit' && files[0].name.endsWith('.csv') && <EditablePreview file={files[0]} />}
-                {analysisTab === 'edit' && !files[0].name.endsWith('.csv') && (
+                {analysisTab === 'edit' && /\.csv$/i.test(files[0].name) && <EditablePreview file={files[0]} />}
+                {analysisTab === 'edit' && !/\.csv$/i.test(files[0].name) && (
                   <div className="p-6 text-center text-slate-500 bg-slate-50 rounded-xl">
                     Editing is only available for CSV files
                   </div>
                 )}
                 {analysisTab === 'summary' && <DataSummary file={files[0]} />}
                 {analysisTab === 'validation' && <ValidationReport file={files[0]} />}
+              </div>
+            )}
+
+            {notice && (
+              <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800" role="status">
+                {notice}
+              </div>
+            )}
+            {error && (
+              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+                {error}
               </div>
             )}
             
@@ -579,6 +660,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                       onChange={(e) => setOptions({ ...options, column: e.target.value })}
                       value={options.column || ''}
                     >
+                      <option value="" disabled>Select a column</option>
                       {headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
@@ -586,9 +668,6 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </div>
               )}
 
-              {/* ... (Other inputs follow same pattern) ... */}
-              {/* For brevity, I'm including the most complex ones to ensure they work */}
-              
               {tool.action === 'FIND_REPLACE' && (
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
@@ -827,6 +906,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                       onChange={(e) => setOptions({ ...options, columnToSplit: e.target.value })}
                       value={options.columnToSplit || ''}
                     >
+                      <option value="" disabled>Select a column</option>
                       {headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
@@ -1221,7 +1301,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                       placeholder="[Price] * [Quantity]"
                       onChange={(e) => setOptions({ ...options, formula: e.target.value })}
                     />
-                    <p className="text-xs text-slate-500 mt-2">Use [ColumnName] to reference columns. Supports: + - * / Math.pow() etc.</p>
+                    <p className="text-xs text-slate-500 mt-2">Use [ColumnName] to reference columns. Supports +, −, ×, ÷, and parentheses.</p>
                   </div>
                 </div>
               )}
@@ -1391,6 +1471,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </div>
             <h3 className="text-3xl font-bold text-slate-900 mb-2">All Done!</h3>
             <p className="text-slate-500 mb-10 text-lg">Your file has been processed successfully.</p>
+            {notice && <p className="mb-6 max-w-xl rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">{notice}</p>}
             <p className="text-sm text-slate-500 mb-6">Download filename: <span className="font-mono text-slate-700">{result.fileName}</span></p>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
@@ -1402,9 +1483,10 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               </button>
               <a
                 href={downloadUrl || undefined}
+                aria-disabled={!downloadUrl}
                 download={result.fileName}
                 onClick={() => track('file_downloaded', { tool: tool.slug, output_bytes: result.blob.size })}
-                className="flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2"
+                className={cn("flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2", !downloadUrl && "pointer-events-none opacity-60")}
               >
                 <Download className="w-5 h-5" />
                 Download File

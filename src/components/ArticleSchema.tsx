@@ -1,4 +1,5 @@
 import { BlogPost } from '@/lib/blog';
+import { serializeJsonLd } from '@/lib/json-ld';
 
 export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) {
   const schema = {
@@ -34,7 +35,7 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
     />
   );
 }

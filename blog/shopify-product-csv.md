@@ -427,4 +427,4 @@ Check Shopify's documentation for your specific source platform.
 
 ---
 
-**Prepare your Shopify CSV:** Use [HappyCSV's tools](https://happycsv.com/tool/column-manager) to organize columns, validate data, and ensure your import succeeds on the first try.
+**Prepare your Shopify CSV:** Use [HappyCSV's tools](https://happycsv.com/tool/column-manager) to organize columns, then compare the result with Shopify's current template and test a small import first.

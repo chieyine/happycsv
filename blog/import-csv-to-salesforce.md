@@ -130,4 +130,4 @@ For heavy lifting, use the desktop Data Loader application.
 
 ---
 
-**Need to clean your data before Salesforce?** [HappyCSV](https://happycsv.com) can format dates, remove duplicates, and validate emails to ensure a 100% success rate on import.
+**Need to clean your data before Salesforce?** [HappyCSV](https://happycsv.com) can standardize recognized dates, remove exact duplicate rows, and help inspect the file. Always test a small Salesforce import first; no preprocessing tool can guarantee acceptance.

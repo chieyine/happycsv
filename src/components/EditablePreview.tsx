@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Papa from "papaparse";
 import { motion } from "framer-motion";
 import { 
@@ -12,6 +12,8 @@ import {
   CheckCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { MAX_EDITABLE_FILE_SIZE } from "@/lib/constants";
+import { sanitizeTabularData } from "@/lib/export-safety";
 
 interface EditablePreviewProps {
   file: File;
@@ -34,9 +36,25 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
   const [editValue, setEditValue] = useState("");
   const [edits, setEdits] = useState<CellEdit[]>([]);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!file) return;
+    let cancelled = false;
+    setError(null);
+    setData([]);
+    setHeaders([]);
+    setEdits([]);
+    setSaved(false);
+
+    if (!/\.csv$/i.test(file.name)) {
+      setError("The editor currently supports CSV files only.");
+      return;
+    }
+    if (file.size > MAX_EDITABLE_FILE_SIZE) {
+      setError("This file is too large for safe in-browser editing. Use a processing tool instead.");
+      return;
+    }
     setLoading(true);
     
     Papa.parse(file, {
@@ -44,14 +62,24 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
       header: true,
       skipEmptyLines: true,
       complete: (result) => {
+        if (cancelled) return;
         setData(result.data as Record<string, string>[]);
         setHeaders(result.meta.fields || []);
         setLoading(false);
         setEdits([]);
         setSaved(false);
       },
-      error: () => setLoading(false)
+      error: () => {
+        if (!cancelled) {
+          setError("The CSV file could not be opened for editing.");
+          setLoading(false);
+        }
+      }
     });
+
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
   const handleCellClick = (row: number, col: string) => {
@@ -73,7 +101,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
       setData(newData);
       
       // Track edit
-      setEdits([...edits, { row, col, oldValue, newValue }]);
+      setEdits((current) => [...current, { row, col, oldValue, newValue }]);
       setSaved(false);
     }
     
@@ -98,19 +126,24 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
   };
 
   const handleSaveFile = () => {
-    const csv = Papa.unparse(data, { columns: headers });
+    const csv = Papa.unparse(sanitizeTabularData(data) as Record<string, string>[], { columns: headers });
     const blob = new Blob([csv], { type: 'text/csv' });
+    const outputName = /\.csv$/i.test(file.name)
+      ? file.name.replace(/\.csv$/i, '_edited.csv')
+      : `${file.name}_edited.csv`;
     
     if (onSave) {
-      onSave(blob, file.name.replace('.csv', '_edited.csv'));
+      onSave(blob, outputName);
     } else {
       // Download directly
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = file.name.replace('.csv', '_edited.csv');
+      a.download = outputName;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
     }
     
     setSaved(true);
@@ -123,6 +156,10 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
 
   if (loading) {
     return <div className={cn("p-6 text-center text-slate-500", className)}>Loading...</div>;
+  }
+
+  if (error) {
+    return <div className={cn("p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl", className)}>{error}</div>;
   }
 
   if (data.length === 0) return null;
@@ -211,10 +248,10 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
                             autoFocus
                             className="w-full px-2 py-1 text-sm border border-emerald-300 rounded focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                           />
-                          <button onClick={handleCellSave} className="p-1 text-emerald-600 hover:bg-emerald-100 rounded">
+                          <button onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-600 hover:bg-emerald-100 rounded">
                             <Save className="w-4 h-4" />
                           </button>
-                          <button onClick={handleCellCancel} className="p-1 text-slate-400 hover:bg-slate-100 rounded">
+                          <button onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-400 hover:bg-slate-100 rounded">
                             <X className="w-4 h-4" />
                           </button>
                         </div>

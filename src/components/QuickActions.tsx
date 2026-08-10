@@ -10,8 +10,6 @@ import {
   Copy, 
   Type, 
   Calendar,
-  Hash,
-  FileText,
   Sparkles,
   ArrowRight
 } from "lucide-react";
@@ -36,14 +34,18 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!file) return;
+    if (!file) {
+      setActions([]);
+      return;
+    }
+    let cancelled = false;
 
     const analyze = async () => {
       setLoading(true);
       const suggested: SuggestedAction[] = [];
 
       try {
-        if (file.name.endsWith('.csv')) {
+        if (/\.csv$/i.test(file.name)) {
           const result = await new Promise<Papa.ParseResult<Record<string, unknown>>>((resolve, reject) => {
             Papa.parse<Record<string, unknown>>(file, {
               header: true,
@@ -64,7 +66,7 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
             suggested.push({
               slug: 'remove-duplicates',
               title: 'Remove Duplicates',
-              description: `Found ${data.length - uniqueRows.size} duplicate rows`,
+              description: `Found ${data.length - uniqueRows.size} duplicate rows in the sample`,
               icon: <Copy className="w-4 h-4" />,
               priority: 'high'
             });
@@ -158,18 +160,21 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
           return order[a.priority] - order[b.priority];
         });
 
-        setActions(suggested.slice(0, 4)); // Max 4 actions
+        if (!cancelled) setActions(suggested.slice(0, 4)); // Max 4 actions
       } catch (err) {
         console.error('Quick action analysis error:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     analyze();
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
-  if (!file || actions.length === 0) return null;
+  if (!file || (!loading && actions.length === 0)) return null;
 
   return (
     <div className={cn("space-y-3", className)}>
@@ -178,7 +183,9 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
         Quick Actions
       </div>
       
-      <div className="flex flex-wrap gap-2">
+      {loading ? (
+        <p className="text-xs text-slate-500">Analyzing a small sample…</p>
+      ) : <div className="flex flex-wrap gap-2">
         <AnimatePresence mode="popLayout">
           {actions.map((action, index) => (
             <motion.div
@@ -207,7 +214,7 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
             </motion.div>
           ))}
         </AnimatePresence>
-      </div>
+      </div>}
     </div>
   );
 }
