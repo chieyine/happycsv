@@ -25,12 +25,12 @@ export default function GuidesPage() {
   const posts = getAllPosts();
 
   return (
-    <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
-      <div className="max-w-5xl mx-auto">
+    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px]">
         <header className="max-w-3xl mb-14">
-          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">CSV knowledge base</p>
-          <h1 className="mt-3 text-4xl md:text-5xl font-bold text-slate-900">Guides that solve real data problems</h1>
-          <p className="mt-5 text-xl leading-relaxed text-slate-600">Use these practical workflows to clean messy exports, move data between formats, and prepare files for spreadsheets, CRMs, and databases.</p>
+          <p className="content-kicker">CSV knowledge base</p>
+          <h1 className="content-title">Guides that solve real data problems</h1>
+          <p className="mt-5 text-xl leading-relaxed text-[#60716d]">Use these practical workflows to clean messy exports, move data between formats, and prepare files for spreadsheets, CRMs, and databases.</p>
         </header>
 
         <div className="grid gap-8 md:grid-cols-3">
@@ -40,13 +40,13 @@ export default function GuidesPage() {
               return group.terms.some((term) => haystack.includes(term));
             }).slice(0, 6);
             return (
-              <section key={group.title} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                <h2 className="text-2xl font-bold text-slate-900">{group.title}</h2>
+              <section key={group.title} className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7">
+                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">{group.title}</h2>
                 <ul className="mt-5 space-y-4">
                   {matches.map((post) => (
                     <li key={post.slug}>
-                      <Link href={`/blog/${post.slug}`} className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline">{post.title}</Link>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-600">{post.description}</p>
+                      <Link href={`/blog/${post.slug}`} className="font-semibold text-[#2f7d57] hover:underline">{post.title}</Link>
+                      <p className="mt-1 text-sm leading-relaxed text-[#60716d]">{post.description}</p>
                     </li>
                   ))}
                 </ul>
@@ -55,10 +55,10 @@ export default function GuidesPage() {
           })}
         </div>
 
-        <div className="mt-12 rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-blue-50 p-8">
-          <h2 className="text-2xl font-bold text-slate-900">Ready to work on a file?</h2>
-          <p className="mt-2 text-lg text-slate-700">Open a focused tool and process a browser-sized CSV locally on your device.</p>
-          <Link href="/" className="mt-5 inline-flex rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Browse all tools</Link>
+        <div className="mt-12 rounded-[1.75rem] bg-[#dff2bd] p-8">
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Ready to work on a file?</h2>
+          <p className="mt-2 text-lg text-[#51715a]">Open a focused tool and process a browser-sized CSV locally on your device.</p>
+          <Link href="/" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
         </div>
       </div>
     </main>

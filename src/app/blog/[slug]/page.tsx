@@ -76,20 +76,20 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const nextHeadingId = createHeadingIdGenerator();
 
   return (
-    <main className="min-h-screen bg-white pt-32 pb-24 px-6">
+    <main className="min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
       {/* JSON-LD Schema Markup */}
       <ArticleSchema post={post} slug={slug} />
       
-      <div className="max-w-7xl mx-auto">
+      <div className="mx-auto max-w-[1440px]">
         {/* Breadcrumbs */}
         <Breadcrumbs title={post.title} slug={slug} />
         
-        <div className="grid lg:grid-cols-[1fr_280px] gap-12">
+        <div className="grid gap-12 lg:grid-cols-[1fr_280px]">
           {/* Main Content */}
           <article className="min-w-0">
             {/* Header */}
-            <header className="mb-12">
-              <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600 mb-5">
+            <header className="mb-12 max-w-4xl">
+              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-[#60716d]">
 
                 {post.readTime && (
                   <>
@@ -100,12 +100,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     <span className="text-slate-400">•</span>
                   </>
                 )}
-                <span>By <Link href="/authors/chieyine-nelson" className="text-emerald-700 hover:underline">{post.author}</Link></span>
+                <span>By <Link href="/authors/chieyine-nelson" className="text-[#2f7d57] hover:underline">{post.author}</Link></span>
               </div>
-              <h1 className="text-3xl md:text-5xl font-bold text-slate-900 mb-6 leading-tight">
+              <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-[#10211f] md:text-6xl">
                 {post.title}
               </h1>
-              <p className="text-xl text-slate-600 leading-relaxed">
+              <p className="mt-6 text-xl leading-8 text-[#60716d]">
                 {post.description}
               </p>
             </header>
@@ -115,9 +115,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               prose-headings:font-bold prose-headings:scroll-mt-24
               prose-h1:text-3xl prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4
               prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-              prose-a:text-emerald-600 hover:prose-a:text-emerald-500
+              prose-a:text-[#2f7d57] hover:prose-a:text-[#24433d]
               prose-a:no-underline hover:prose-a:underline
-              prose-code:text-emerald-600 prose-code:bg-emerald-50 
+              prose-code:text-[#2f7d57] prose-code:bg-[#e6f3dc]
               prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
               prose-code:before:content-none prose-code:after:content-none
               prose-pre:bg-slate-900 prose-pre:text-slate-50
@@ -148,23 +148,23 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {/* Footer / CTA */}
             <div className="mt-16 pt-10 border-t border-slate-200">
-              <div className="bg-gradient-to-br from-emerald-50 to-blue-50 rounded-2xl p-8 md:p-10 text-center border border-emerald-100">
-                <h3 className="text-2xl font-bold text-slate-900 mb-4">
+              <div className="rounded-[1.75rem] bg-[#dff2bd] p-8 text-center md:p-10">
+                <h3 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">
                   Need to handle CSV files?
                 </h3>
-                <p className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+                <p className="mx-auto mb-8 max-w-2xl text-lg text-[#51715a]">
                   HappyCSV is the free, secure way to merge, split, and clean your data — all in your browser.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Link 
                     href="/"
-                    className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                    className="content-button-primary inline-flex items-center justify-center px-8 py-4"
                   >
                     Try HappyCSV Tools
                   </Link>
                   <Link 
                     href="/blog"
-                    className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-slate-700 bg-white border-2 border-slate-300 hover:border-emerald-500 hover:text-emerald-600 rounded-xl transition-all"
+                    className="content-button-secondary inline-flex items-center justify-center px-8 py-4"
                   >
                     Back to Blog
                   </Link>

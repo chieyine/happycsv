@@ -8,13 +8,14 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
-      <article className="max-w-3xl mx-auto bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-slate-100">
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-8">
+    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
+      <article className="content-article prose-slate mx-auto max-w-4xl">
+        <p className="content-kicker">Your data, your device</p>
+        <h1 className="content-title mb-8">
           Privacy Policy
         </h1>
         
-        <div className="prose prose-slate max-w-none">
+        <div className="content-copy prose prose-slate max-w-none">
           <p className="lead text-xl text-slate-600 mb-8">
             At HappyCSV, we take a radical approach to privacy: <strong>We don&apos;t want your data.</strong>
           </p>

@@ -128,16 +128,17 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
   if (history.length === 0) return null;
 
   return (
-    <div className={cn("bg-white rounded-xl border border-slate-200 overflow-hidden", className)}>
+    <div className={cn("overflow-hidden rounded-[1.5rem] border border-[#dfe7e2] bg-white/80", className)}>
       {/* Header */}
-      <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <div className="flex items-center gap-2 font-bold text-slate-700">
-          <History className="w-4 h-4" />
-          Recent workflows
+      <div className="flex items-center justify-between border-b border-[#dfe7e2] bg-[#f7f9f6] px-5 py-4">
+        <div className="flex items-center gap-2 text-sm font-bold text-[#263b37]">
+          <History className="h-4 w-4 text-[#2f7d57]" />
+          Recent work
         </div>
         <button
+          type="button"
           onClick={handleClear}
-          className="text-xs text-slate-400 hover:text-red-500 transition-colors"
+          className="text-xs font-semibold text-slate-400 transition-colors hover:text-red-500"
         >
           Clear All
         </button>
@@ -152,16 +153,16 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="px-4 py-3 hover:bg-slate-50 transition-colors"
+              className="px-5 py-4 transition-colors hover:bg-[#f7f9f6]"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-                  <FileText className="w-4 h-4 text-emerald-600" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e6f3dc]">
+                  <FileText className="h-4 w-4 text-[#2f7d57]" />
                 </div>
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-slate-800 truncate">
+                    <span className="truncate text-sm font-semibold text-[#263b37]">
                       {entry.fileName}
                     </span>
                     <span className="text-xs text-slate-400">
@@ -180,7 +181,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                 
                 <Link
                   href={`/tool/${entry.toolSlug}`}
-                  className="p-2 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors"
+                  className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#2f7d57]"
                   title="Open tool"
                   aria-label={`Open ${entry.toolTitle}`}
                 >
@@ -195,8 +196,9 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
       {/* Show More */}
       {history.length > safeMaxItems && (
         <button
+          type="button"
           onClick={() => setExpanded(!expanded)}
-          className="w-full px-4 py-2 text-sm text-slate-500 hover:text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1 border-t border-slate-100"
+          className="flex w-full items-center justify-center gap-1 border-t border-[#dfe7e2] px-4 py-3 text-sm text-slate-500 transition hover:bg-[#f7f9f6] hover:text-[#2f7d57]"
         >
           {expanded ? (
             <>

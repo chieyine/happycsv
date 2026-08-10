@@ -85,19 +85,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
         />
-        <footer className="w-full py-8 text-center text-slate-400 text-sm border-t mt-20 bg-slate-50">
-          <p>© {new Date().getFullYear()} HappyCSV. Built for Privacy.</p>
-          <div className="mt-2 space-x-4">
-            <Link href="/privacy" className="hover:text-emerald-600 transition-colors">Privacy Policy</Link>
-            <Link href="/about" className="hover:text-emerald-600 transition-colors">About</Link>
-            <Link href="/authors/chieyine-nelson" className="hover:text-emerald-600 transition-colors">Author</Link>
-            <Link href="/security" className="hover:text-emerald-600 transition-colors">Security</Link>
-            <Link href="/architecture" className="hover:text-emerald-600 transition-colors">How it works</Link>
-            <Link href="/supported-browsers" className="hover:text-emerald-600 transition-colors">Browser support</Link>
-            <Link href="/contact" className="hover:text-emerald-600 transition-colors">Contact</Link>
-            <Link href="/changelog" className="hover:text-emerald-600 transition-colors">Changelog</Link>
-            <Link href="/guides" className="hover:text-emerald-600 transition-colors">Guides</Link>
-            <Link href="/blog" className="hover:text-emerald-600 transition-colors">Blog</Link>
+        <footer className="mt-20 border-t border-[#dfe7e2] bg-[#10211f] text-slate-300">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
+            <div><p className="text-lg font-semibold tracking-[-0.04em] text-white">Happy<span className="text-[#b6ed76]">CSV</span></p><p className="mt-2 max-w-xs text-sm leading-6 text-slate-400">A private, browser-first workspace for better data work.</p><p className="mt-6 text-xs text-slate-500">© {new Date().getFullYear()} HappyCSV</p></div>
+            <div className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm">
+              <Link href="/privacy" className="transition hover:text-[#b6ed76]">Privacy</Link>
+              <Link href="/about" className="transition hover:text-[#b6ed76]">About</Link>
+              <Link href="/authors/chieyine-nelson" className="transition hover:text-[#b6ed76]">Author</Link>
+              <Link href="/security" className="transition hover:text-[#b6ed76]">Security</Link>
+              <Link href="/architecture" className="transition hover:text-[#b6ed76]">How it works</Link>
+              <Link href="/supported-browsers" className="transition hover:text-[#b6ed76]">Browser support</Link>
+              <Link href="/contact" className="transition hover:text-[#b6ed76]">Contact</Link>
+              <Link href="/changelog" className="transition hover:text-[#b6ed76]">Changelog</Link>
+              <Link href="/guides" className="transition hover:text-[#b6ed76]">Guides</Link>
+              <Link href="/blog" className="transition hover:text-[#b6ed76]">Journal</Link>
+            </div>
           </div>
         </footer>
       </body>

@@ -2,22 +2,18 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Search, Sparkles } from 'lucide-react';
 import { track } from '@vercel/analytics';
 import { ICON_MAP } from '@/lib/registry';
 import type { ToolConfig } from '@/lib/registry';
 
-type Workflow = {
-  label: string;
-  description: string;
-  categories: ToolConfig['category'][];
-};
+type Workflow = { label: string; description: string; categories: ToolConfig['category'][] };
 
 const WORKFLOWS: Workflow[] = [
-  { label: 'Clean data', description: 'Remove duplicates, fix values, and improve quality.', categories: ['Edit & Clean', 'Optimize & Repair'] },
-  { label: 'Convert files', description: 'Move between CSV, Excel, JSON, SQL, PDF, and more.', categories: ['Convert'] },
-  { label: 'Combine files', description: 'Merge, compare, split, and reorganize files.', categories: ['Organize'] },
-  { label: 'Analyze data', description: 'Profile columns, find patterns, and inspect quality.', categories: ['Data Analysis'] },
+  { label: 'Clean', description: 'Fix, dedupe, validate', categories: ['Edit & Clean', 'Optimize & Repair'] },
+  { label: 'Convert', description: 'Change file formats', categories: ['Convert'] },
+  { label: 'Combine', description: 'Merge, split, compare', categories: ['Organize'] },
+  { label: 'Understand', description: 'Profile and analyze', categories: ['Data Analysis'] },
 ];
 
 const POPULAR_SLUGS = ['merge-csv', 'excel-to-csv', 'remove-duplicates', 'csv-to-json', 'find-replace', 'split-large-file'];
@@ -25,102 +21,55 @@ const POPULAR_SLUGS = ['merge-csv', 'excel-to-csv', 'remove-duplicates', 'csv-to
 export default function ToolFinder({ tools }: { tools: ToolConfig[] }) {
   const [query, setQuery] = useState('');
   const [activeWorkflow, setActiveWorkflow] = useState<string | null>(null);
-
-  const popularTools = useMemo(
-    () => POPULAR_SLUGS.map((slug) => tools.find((tool) => tool.slug === slug)).filter(Boolean) as ToolConfig[],
-    [tools]
-  );
-  const filteredTools = useMemo(() => {
+  const workflow = WORKFLOWS.find((item) => item.label === activeWorkflow);
+  const popularTools = useMemo(() => POPULAR_SLUGS.map((slug) => tools.find((tool) => tool.slug === slug)).filter(Boolean) as ToolConfig[], [tools]);
+  const results = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    const workflow = WORKFLOWS.find((item) => item.label === activeWorkflow);
+    if (!normalized && !workflow) return popularTools;
     return tools.filter((tool) => {
-      const matchesWorkflow = !workflow || workflow.categories.includes(tool.category);
       const haystack = `${tool.title} ${tool.description} ${tool.category}`.toLowerCase();
-      return matchesWorkflow && (!normalized || haystack.includes(normalized));
-    }).slice(0, 8);
-  }, [activeWorkflow, query, tools]);
+      return (!workflow || workflow.categories.includes(tool.category)) && (!normalized || haystack.includes(normalized));
+    }).slice(0, 6);
+  }, [popularTools, query, tools, workflow]);
 
-  const showingResults = Boolean(query.trim() || activeWorkflow);
-  const results = showingResults ? filteredTools : popularTools;
+  const isSearching = Boolean(query.trim() || workflow);
 
   return (
-    <section aria-labelledby="tool-finder-title" className="mx-auto max-w-5xl rounded-3xl border border-slate-200 bg-white/90 p-5 shadow-xl shadow-slate-200/40 backdrop-blur sm:p-7">
-      <div className="text-center">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-700">
-          <Sparkles className="h-3.5 w-3.5" />
-          Start with your goal
-        </div>
-        <h2 id="tool-finder-title" className="text-2xl font-bold text-slate-900 sm:text-3xl">What do you want to do with your data?</h2>
-        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">Choose a workflow or search for a specific tool. Your files stay in your browser from upload to download.</p>
-      </div>
-
-      <label className="relative mx-auto mt-6 block max-w-2xl">
-        <span className="sr-only">Search data tools</span>
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search tools, file types, or tasks…"
-          className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-base text-slate-900 outline-none transition focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-100"
-        />
-      </label>
-
-      <div className="mt-5 flex gap-2 overflow-x-auto pb-1" role="list" aria-label="Data workflows">
-        {WORKFLOWS.map((workflow) => {
-          const selected = activeWorkflow === workflow.label;
-          return (
-            <button
-              key={workflow.label}
-              type="button"
-              onClick={() => {
-                setActiveWorkflow(selected ? null : workflow.label);
-                track('workflow_selected', { workflow: workflow.label });
-              }}
-              aria-pressed={selected}
-              className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${selected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-400 hover:text-emerald-700'}`}
-            >
-              {workflow.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-7">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div>
-            <h3 className="font-bold text-slate-800">{showingResults ? `${filteredTools.length} matching tools` : 'Popular tools'}</h3>
-            <p className="text-xs text-slate-500">{showingResults ? 'Pick the closest match to your task.' : 'Fast starting points for common data jobs.'}</p>
-          </div>
-          {showingResults && (query || activeWorkflow) && (
-            <button type="button" onClick={() => { setQuery(''); setActiveWorkflow(null); }} className="text-xs font-semibold text-emerald-700 hover:underline">Clear search</button>
-          )}
-        </div>
-        {results.length > 0 ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((tool) => {
-              const Icon = ICON_MAP[tool.icon];
-              return (
-                <Link
-                  key={tool.slug}
-                  href={`/tool/${tool.slug}`}
-                  onClick={() => track('tool_finder_clicked', { tool: tool.slug })}
-                  className="group flex min-h-24 items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 transition hover:border-emerald-300 hover:bg-emerald-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                >
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tool.color} text-white shadow-sm`}>
-                    {Icon && <Icon className="h-5 w-5" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-bold text-slate-800 group-hover:text-emerald-700">{tool.title}</span>
-                    <span className="mt-0.5 block line-clamp-2 text-xs leading-relaxed text-slate-500">{tool.description}</span>
-                  </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600" />
-                </Link>
-              );
+    <section id="tool-finder" aria-labelledby="tool-finder-title" className="overflow-hidden rounded-[2rem] bg-[#10211f] text-white shadow-[0_30px_80px_-38px_rgba(16,33,31,0.8)]">
+      <div className="grid gap-0 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="border-b border-white/10 p-6 sm:p-8 lg:border-b-0 lg:border-r lg:p-10">
+          <div className="mb-8 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#b6ed76]"><Sparkles className="h-4 w-4" /> Find your workflow</div>
+          <h2 id="tool-finder-title" className="max-w-md text-3xl font-semibold tracking-[-0.04em] text-balance sm:text-4xl">Start with the job, not the file type.</h2>
+          <p className="mt-4 max-w-md text-sm leading-7 text-slate-300">Pick a workflow or search the full toolkit. Every operation runs locally, from upload to download.</p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {WORKFLOWS.map((item) => {
+              const selected = activeWorkflow === item.label;
+              return <button key={item.label} type="button" aria-pressed={selected} onClick={() => { setActiveWorkflow(selected ? null : item.label); track('workflow_selected', { workflow: item.label }); }} className={`rounded-full border px-3.5 py-2 text-left transition ${selected ? 'border-[#b6ed76] bg-[#b6ed76] text-[#10211f]' : 'border-white/15 text-slate-300 hover:border-white/40 hover:text-white'}`}><span className="block text-sm font-semibold">{item.label}</span><span className={`block text-[11px] ${selected ? 'text-[#31533d]' : 'text-slate-400'}`}>{item.description}</span></button>;
             })}
           </div>
-        ) : (
-          <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">No tool matches that search yet. Try “merge”, “Excel”, or “clean”.</p>
-        )}
+        </div>
+        <div className="bg-white p-6 text-[#10211f] sm:p-8 lg:p-10">
+          <label className="relative block">
+            <span className="sr-only">Search HappyCSV tools</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search for a task, format, or tool…" className="h-14 w-full rounded-2xl border border-slate-200 bg-[#f7f9f6] pl-12 pr-4 text-base outline-none transition placeholder:text-slate-400 focus:border-[#2f7d57] focus:bg-white focus:ring-4 focus:ring-emerald-100" />
+          </label>
+          <div className="mt-8 flex items-end justify-between gap-4">
+            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2f7d57]">{isSearching ? 'Matches' : 'Popular starting points'}</p><p className="mt-1 text-sm text-slate-500">{isSearching ? 'Choose the closest workflow.' : 'The fastest way in.'}</p></div>
+            {isSearching && <button type="button" onClick={() => { setQuery(''); setActiveWorkflow(null); }} className="text-xs font-semibold text-[#2f7d57] hover:underline">Clear</button>}
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {results.map((tool) => {
+              const Icon = ICON_MAP[tool.icon];
+              return <Link key={tool.slug} href={`/tool/${tool.slug}`} onClick={() => track('tool_finder_clicked', { tool: tool.slug })} className="group flex items-center gap-3 rounded-2xl border border-slate-200 p-3.5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:bg-[#f4faf4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f7d57]">
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tool.color} text-white`}><Icon className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#10211f]">{tool.title}</span><span className="mt-0.5 block truncate text-xs text-slate-500">{tool.description}</span></span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#2f7d57]" />
+              </Link>;
+            })}
+          </div>
+          {results.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No match yet. Try “merge”, “Excel”, or “clean”.</p>}
+        </div>
       </div>
     </section>
   );
