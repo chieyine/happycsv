@@ -12,7 +12,7 @@ const STEPS = [
 
 export default function WorkflowStepper({ currentStep }: WorkflowStepperProps) {
   return (
-    <ol aria-label="Workflow progress" className="mx-auto mb-8 flex max-w-2xl items-center justify-between gap-2">
+    <ol aria-label="Workflow progress" className="mx-auto mb-7 flex max-w-3xl items-center gap-2 rounded-2xl border border-[#dfe7e2] bg-white/70 p-2">
       {STEPS.map(([label, description], index) => {
         const step = index + 1;
         const active = currentStep >= step;
@@ -21,16 +21,16 @@ export default function WorkflowStepper({ currentStep }: WorkflowStepperProps) {
         return (
           <li key={label} className="flex min-w-0 flex-1 items-center gap-2">
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${active ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-500"}`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${active ? "bg-[#10211f] text-[#b6ed76]" : "bg-slate-100 text-slate-400"}`}
               aria-current={currentStep === step ? "step" : undefined}
             >
               {complete ? <Check className="h-4 w-4" aria-hidden="true" /> : step}
             </div>
             <div className="hidden min-w-0 sm:block">
-              <p className={`truncate text-sm font-bold ${active ? "text-slate-800" : "text-slate-400"}`}>{label}</p>
-              <p className="truncate text-xs text-slate-400">{description}</p>
+              <p className={`truncate text-xs font-bold uppercase tracking-[0.12em] ${active ? "text-[#263b37]" : "text-slate-400"}`}>{label}</p>
+              <p className="truncate text-[11px] text-slate-400">{description}</p>
             </div>
-            {step < STEPS.length && <div className={`h-px flex-1 ${complete ? "bg-emerald-400" : "bg-slate-200"}`} aria-hidden="true" />}
+            {step < STEPS.length && <div className={`h-px flex-1 ${complete ? "bg-[#9acfb0]" : "bg-slate-200"}`} aria-hidden="true" />}
           </li>
         );
       })}

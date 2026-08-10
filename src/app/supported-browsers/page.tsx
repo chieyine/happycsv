@@ -8,11 +8,11 @@ export const metadata: Metadata = {
 
 export default function SupportedBrowsersPage() {
   return (
-    <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
-      <article className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">Compatibility</p>
-        <h1 className="mt-3 text-4xl font-bold text-slate-900">Supported browsers</h1>
-        <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate-700">
+    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
+      <article className="content-article mx-auto max-w-4xl">
+        <p className="content-kicker">Compatibility</p>
+        <h1 className="content-title">Supported browsers</h1>
+        <div className="content-copy mt-8 max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>HappyCSV works best in current versions of Chrome, Edge, Firefox, and Safari on desktop and modern mobile devices.</p>
           <p>JavaScript, Web Workers, Blob downloads, and sufficient device memory are required. PDF and image tools may require additional browser capabilities.</p>
           <p>For reliable processing, use an up-to-date browser and keep individual files below the displayed 100MB limit. Older browsers may not support every conversion.</p>

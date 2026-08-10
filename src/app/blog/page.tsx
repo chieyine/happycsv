@@ -19,14 +19,13 @@ export default function BlogIndex() {
   const posts = getAllPosts();
 
   return (
-    <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-            The HappyCSV Blog
-          </h1>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Tutorials, guides, and tips to help you master your data.
+    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-14 max-w-3xl">
+          <p className="content-kicker">The HappyCSV journal</p>
+          <h1 className="content-title">Useful answers for messy data.</h1>
+          <p className="mt-5 max-w-2xl text-xl leading-8 text-[#60716d]">
+            Tutorials, guides, and practical workflows to help you move data with confidence.
           </p>
         </div>
 
@@ -35,18 +34,18 @@ export default function BlogIndex() {
             <Link 
               key={post.slug} 
               href={`/blog/${post.slug}`}
-              className="group bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-all hover:border-emerald-400"
+              className="group overflow-hidden rounded-[1.5rem] border border-[#dfe7e2] bg-white transition hover:-translate-y-1 hover:border-[#9acfb0] hover:shadow-xl"
             >
-              <div className="p-8">
+              <div className="p-7">
 
-                <h2 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-emerald-600 transition-colors">
+                <h2 className="mb-3 text-2xl font-semibold tracking-[-0.04em] text-[#10211f] transition-colors group-hover:text-[#2f7d57]">
                   {post.title}
                 </h2>
-                <p className="text-slate-600 mb-4 line-clamp-3">
+                <p className="mb-5 line-clamp-3 leading-7 text-[#60716d]">
                   {post.description}
                 </p>
-                <div className="text-sm font-medium text-slate-500 group-hover:text-emerald-600 flex items-center gap-1">
-                  Read Article 
+                <div className="flex items-center gap-1 text-sm font-semibold text-[#2f7d57]">
+                  Read article
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
               </div>

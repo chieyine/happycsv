@@ -31,20 +31,20 @@ export default function ChieyineNelsonPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
+    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }} />
-      <article className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">Author profile</p>
-        <h1 className="mt-3 text-4xl font-bold text-slate-900">Chieyine Nelson</h1>
-        <p className="mt-4 text-xl font-medium text-slate-700">Physician · Full-stack software engineer · AI and machine learning practitioner</p>
-        <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate-700">
+      <article className="content-article mx-auto max-w-4xl">
+        <p className="content-kicker">Author profile</p>
+        <h1 className="content-title">Chieyine Nelson</h1>
+        <p className="mt-5 text-xl font-medium text-[#425752]">Physician · Full-stack software engineer · AI and machine learning practitioner</p>
+        <div className="content-copy mt-8 max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>Chieyine Nelson is a medical doctor and full-stack software engineer who builds practical, privacy-conscious technology for working with real-world data.</p>
           <p>Chieyine’s work sits at the intersection of clinical practice, public health, software engineering, artificial intelligence, and machine learning. That perspective informs HappyCSV’s focus on clear workflows, reliable data transformations, and local-first processing for sensitive files.</p>
           <p>Chieyine writes and reviews HappyCSV guides with attention to implementation details: supported formats, browser limits, import behavior, data quality, and the risks of moving personal information between tools.</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-4">
-          <a href="https://ng.linkedin.com/in/chieyine-nelson" rel="me noreferrer" className="rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">LinkedIn profile</a>
-          <Link href="/guides" className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-700 hover:border-emerald-500 hover:text-emerald-700">Read the guides</Link>
+          <a href="https://ng.linkedin.com/in/chieyine-nelson" rel="me noreferrer" className="content-button-primary">LinkedIn profile</a>
+          <Link href="/guides" className="content-button-secondary">Read the guides</Link>
         </div>
       </article>
     </main>

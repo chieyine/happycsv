@@ -1143,7 +1143,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Sort CSV by Column - Order Data Ascending/Descending',
     metaDescription: 'Sort CSV rows by one or more columns, ascending or descending. Free CSV sorter. Numbers and text.',
     howToSteps: ['Upload your CSV file', 'Select column and order', 'Download sorted file'],
-    whyPoints: ['Asc/Desc - Both directions', 'Smart Sort - Numbers vs text', 'Multiple Columns - Coming soon'],
+    whyPoints: ['Asc/Desc - Both directions', 'Smart Sort - Numbers vs text', 'Clear column selection before processing'],
     faqs: [{ question: 'How are numbers sorted?', answer: 'Numbers are sorted numerically. Text is sorted alphabetically.' }],
     relatedTools: ['filter-rows', 'reverse-rows', 'remove-duplicates']
   },

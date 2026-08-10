@@ -456,26 +456,30 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto pt-32 pb-20 px-6">
+    <div className="workspace-shell mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
       {/* HEADER */}
       <motion.div 
         initial={false}
         animate={{ opacity: 1, y: 0 }}
-        className="mb-12 text-center"
+        className="mb-10 text-left"
       >
-        <Link href="/" className="inline-flex items-center text-slate-500 hover:text-emerald-600 mb-6 transition-colors font-medium">
+        <Link href="/" className="mb-6 inline-flex items-center text-sm font-semibold text-[#60716d] transition-colors hover:text-[#2f7d57]">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Tools
         </Link>
         
-        <div className="flex flex-col items-center gap-4">
-          <div className={`w-16 h-16 ${tool.color} rounded-2xl flex items-center justify-center text-white shadow-xl shadow-emerald-900/10`}>
-            {IconComponent && <IconComponent className="w-10 h-10" />}
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div className={`workspace-tool-icon ${tool.color}`}>
+              {IconComponent && <IconComponent className="h-7 w-7" />}
+            </div>
+            <div>
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Private workspace</p>
+              <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{tool.title}</h1>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">Your file stays in this browser while you work. No account or upload required.</p>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-emerald-700">Private workspace</p>
-            <p className="mt-2 text-base text-slate-500 max-w-2xl mx-auto leading-relaxed">Your files stay in this browser while you use {tool.title.toLowerCase()}.</p>
-          </div>
+          <div className="workspace-privacy-badge"><ShieldCheck className="h-4 w-4" /> Processed on your device</div>
         </div>
       </motion.div>
 
@@ -486,12 +490,10 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         initial={false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden relative"
+        className="workspace-card relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.28)]"
       >
         {/* Background Gradients */}
-        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 via-teal-500 to-blue-500"></div>
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-emerald-100/50 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-blue-100/50 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500"></div>
 
         {/* STATE: IDLE (Upload) */}
         {status === 'IDLE' && (
@@ -501,27 +503,27 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               'aria-label': `Upload files for ${tool.title}`,
             })}
             className={cn(
-              "h-full flex flex-col items-center justify-center p-12 transition-all duration-300 cursor-pointer group",
-              isDragActive ? "bg-emerald-50/50" : "hover:bg-slate-50/50"
+              "workspace-upload m-4 flex min-h-[31rem] flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed p-8 text-center transition-all duration-300 cursor-pointer group sm:p-12",
+              isDragActive ? "is-dragging" : "hover:border-[#7fbd8d] hover:bg-[#fbfdf9]"
             )}
           >
             <input {...getInputProps()} />
             
             <div className={cn(
-              "w-24 h-24 rounded-full flex items-center justify-center mb-8 transition-all duration-300",
-              isDragActive ? "bg-emerald-100 scale-110" : "bg-slate-100 group-hover:scale-110 group-hover:bg-emerald-50"
+              "flex h-16 w-16 rounded-2xl items-center justify-center mb-7 transition-all duration-300",
+              isDragActive ? "bg-[#10211f] scale-105" : "bg-[#e6f3dc] group-hover:scale-105 group-hover:bg-[#dff2bd]"
             )}>
               <Upload className={cn(
-                "w-10 h-10 transition-colors",
-                isDragActive ? "text-emerald-600" : "text-slate-400 group-hover:text-emerald-500"
+                "h-8 w-8 transition-colors",
+                isDragActive ? "text-[#b6ed76]" : "text-[#2f7d57]"
               )} />
             </div>
             
-            <h3 className="text-2xl font-bold text-slate-800 mb-3">
+            <h3 className="text-3xl font-semibold tracking-[-0.05em] text-[#10211f] mb-3">
               {isDragActive ? "Drop files now!" : "Upload your files"}
             </h3>
-            <p className="text-slate-500 text-lg mb-8">
-              Drag & drop or click to browse
+            <p className="max-w-md text-base leading-7 text-slate-500 mb-8">
+              Drag and drop here, or choose a file from your device. Your data never leaves this browser.
             </p>
 
             <PrivacyTrustPanel />
