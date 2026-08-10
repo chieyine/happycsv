@@ -13,10 +13,10 @@ export default function ContactPage() {
         <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">Contact</p>
         <h1 className="mt-3 text-4xl font-bold text-slate-900">Help us make HappyCSV better</h1>
         <div className="mt-6 space-y-5 text-lg leading-relaxed text-slate-700">
-          <p>For product feedback, reproducible bugs, and feature ideas, open an issue in the public project repository. Include your browser, operating system, tool name, and a small example file with sensitive values removed.</p>
-          <p>For security reports, avoid posting private data or a working exploit publicly. Follow the reporting guidance on the security page and provide enough detail for us to reproduce the issue safely.</p>
+          <p>For product feedback, reproducible bugs, and feature ideas, contact Chieyine Nelson on LinkedIn. Include your browser, operating system, tool name, and a small example with all sensitive values removed.</p>
+          <p>For security reports, do not post private data or working exploit details publicly. Start with a concise private message so a safe reporting channel can be arranged.</p>
         </div>
-        <a href="https://github.com/chieyine/happycsv/issues" rel="noreferrer" className="mt-8 inline-flex rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Open an issue</a>
+        <a href="https://ng.linkedin.com/in/chieyine-nelson" target="_blank" rel="noreferrer" className="mt-8 inline-flex rounded-lg bg-emerald-600 px-5 py-3 font-semibold text-white hover:bg-emerald-700">Contact Chieyine Nelson</a>
       </article>
     </main>
   );

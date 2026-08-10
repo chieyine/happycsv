@@ -18,15 +18,41 @@ export interface BlogPost {
 // Calculate estimated reading time based on word count
 function calculateReadTime(content: string): number {
   const wordsPerMinute = 200; // Average reading speed
-  const words = content.trim().split(/\s+/).length;
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const minutes = Math.ceil(words / wordsPerMinute);
   return Math.max(1, minutes); // Minimum 1 minute
 }
 
 function normalizeDate(value: unknown): string {
-  if (!value) return new Date(0).toISOString();
+  if (!value) throw new Error('Missing publication date');
   const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? new Date(0).toISOString() : date.toISOString();
+  if (Number.isNaN(date.getTime())) throw new Error(`Invalid publication date: ${String(value)}`);
+  return date.toISOString();
+}
+
+function requiredFrontmatter(value: unknown, field: string, slug: string): string {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new Error(`Blog post "${slug}" is missing required ${field} frontmatter.`);
+  }
+  return value.trim();
+}
+
+function parsePost(slug: string, fileContents: string): BlogPost {
+  const { data, content } = matter(fileContents);
+  const title = requiredFrontmatter(data.title, 'title', slug);
+  // The page template renders the frontmatter title as its single H1. Blog
+  // source files historically repeat a shorter H1 at the start of the body.
+  const body = content.replace(/^\s*#\s+.+?\r?\n+/, '');
+  return {
+    slug,
+    title,
+    description: requiredFrontmatter(data.description, 'description', slug),
+    date: normalizeDate(data.date),
+    author: requiredFrontmatter(data.author, 'author', slug),
+    keywords: typeof data.keywords === 'string' ? data.keywords.trim() : '',
+    content: body,
+    readTime: calculateReadTime(body),
+  };
 }
 
 export function getAllPosts(): BlogPost[] {
@@ -43,19 +69,7 @@ export function getAllPosts(): BlogPost[] {
       const slug = file.replace('.md', '');
       const fullPath = path.join(BLOG_DIR, file);
       const fileContents = fs.readFileSync(fullPath, 'utf8');
-      const { data, content } = matter(fileContents);
-
-      return {
-        slug,
-        title: data.title || 'Untitled',
-        description: data.description || '',
-        // Keep generated metadata deterministic when a post has no/invalid date.
-        date: normalizeDate(data.date),
-        author: data.author || 'Chieyine Nelson',
-        keywords: data.keywords || '',
-        content,
-        readTime: calculateReadTime(content),
-      };
+      return parsePost(slug, fileContents);
     });
 
   // Sort by date descending
@@ -74,19 +88,8 @@ export function getPostBySlug(slug: string): BlogPost | null {
     }
 
     const fileContents = fs.readFileSync(fullPath, 'utf8');
-    const { data, content } = matter(fileContents);
-
-    return {
-      slug,
-      title: data.title || 'Untitled',
-      description: data.description || '',
-      date: normalizeDate(data.date),
-      author: data.author || 'Chieyine Nelson',
-      keywords: data.keywords || '',
-      content,
-      readTime: calculateReadTime(content),
-    };
-  } catch (error) {
+    return parsePost(slug, fileContents);
+  } catch {
     return null;
   }
 }

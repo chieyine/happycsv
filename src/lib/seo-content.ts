@@ -23,7 +23,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: [
       '100% Client-Side Processing - Your data never leaves your browser',
       '100MB Per-File Limit - Clear limits for reliable browser processing',
-      'Instant Results - Process thousands of rows in seconds',
+      'Worker-backed processing - Keeps the interface responsive for larger jobs',
       'Keep All Columns - Automatically combines different column structures',
       'Free Forever - No sign-up, no credit card required'
     ],
@@ -93,8 +93,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: [
       'Exact Duplicate Detection - Finds rows that match 100%',
       'Preserves First Occurrence - Keeps the first instance of each unique row',
-      'Fast Processing - Handles thousands of rows per second',
-      'Worker Processing - Keeps the page responsive during larger jobs',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'No Data Upload - Everything processed in your browser'
     ],
     faqs: [
@@ -104,7 +103,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can it find similar (fuzzy) duplicates?',
-        answer: 'Currently, only exact duplicates are detected. For fuzzy matching (similar but not identical), this feature is planned for future updates.'
+        answer: 'This tool detects exact duplicates. For similar-but-not-identical records, use the separate Fuzzy Duplicates tool.'
       },
       {
         question: 'What if I have headers?',
@@ -123,7 +122,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Download your updated CSV with replacements made'
     ],
     whyPoints: [
-      'Bulk Replacement - Change text across thousands of rows instantly',
+      'Bulk Replacement - Change matching text across the full file',
       'All Columns - Searches and replaces in every column',
       'Case-Sensitive - Exact matching for precision',
       'Worker Processing - Keeps the page responsive during larger jobs',
@@ -136,7 +135,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I use regex patterns?',
-        answer: 'Currently, only literal text replacement is supported. Regex support is a planned feature.'
+        answer: 'This tool performs literal text replacement. For pattern-based replacements, use the Regex Replace tool.'
       },
       {
         question: 'What if the find text appears in headers?',
@@ -270,7 +269,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     ],
     whyPoints: [
       'Smart Detection - Finds rows that are completely empty or only whitespace',
-      'Fast Processing - Clean thousands of rows in seconds',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'Preserves Data - Only removes truly empty rows',
       'Worker Processing - Keeps the page responsive during larger jobs',
       'Client-Side Only - Your data never leaves your browser'
@@ -341,7 +340,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Side-by-Side Comparison - See differences clearly',
       'Find Missing Data - Identify rows in one file but not the other',
       'Data Validation - Verify file synchronization',
-      'Fast Processing - Compare thousands of rows instantly',
+      'Clear Results - See which rows are unique to each file',
       'Privacy First - All processing in your browser'
     ],
     faqs: [
@@ -355,7 +354,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can it show changed values?',
-        answer: 'Currently, it shows unique rows only. Value-level comparison (showing what changed in each cell) is planned for future updates.'
+        answer: 'The comparison identifies rows that are unique to each file. It does not provide a cell-by-cell change report.'
       }
     ],
     relatedTools: ['merge-csv', 'remove-duplicates', 'find-replace']
@@ -383,7 +382,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I customize the JSON structure?',
-        answer: 'Currently, it creates a standard array of objects. Custom nested structures are planned for future updates.'
+        answer: 'The tool creates a standard array of objects using the header row as object keys. Nested JSON structures are not generated.'
       },
       {
         question: 'Is the JSON validated?',
@@ -472,7 +471,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Three Case Options - Upper, lower, or title case',
       'All Columns - Converts text in every column',
       'Preserve Numbers - Only affects text, not numbers',
-      'Fast Processing - Transform thousands of rows instantly',
+      'Worker Processing - Keeps the interface responsive during larger jobs',
       'Worker Processing - Keeps the page responsive during larger jobs'
     ],
     faqs: [
@@ -685,63 +684,63 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'anonymize-data': {
     h1Title: 'Anonymize CSV Data - Remove Personal Information Online',
-    metaDescription: 'Anonymize sensitive data in CSV files. Replace names, emails, phone numbers with random values. Free data anonymizer. GDPR compliant. 100% private.',
+    metaDescription: 'Mask selected CSV values locally in your browser. Keep the first and last character where possible and review the result before sharing.',
     howToSteps: [
       'Upload your CSV file with sensitive data',
       'Select columns to anonymize',
-      'Download anonymized CSV with fake data'
+      'Download the CSV with selected values masked'
     ],
     whyPoints: [
-      'GDPR Compliance - Anonymize personal data',
-      'Testing & Development - Use realistic fake data',
-      'Privacy Protection - Remove identifying information',
+      'Privacy Support - Mask selected personal-data fields',
+      'Testing & Development - Reduce exposure of selected values',
+      'Visible Masking - Review exactly what remains',
       'Choose Columns - Select what to anonymize',
       'Client-Side Only - Your real data never leaves your browser'
     ],
     faqs: [
       {
         question: 'What data can be anonymized?',
-        answer: 'Names are replaced with random names, emails with fake emails, phone numbers with random numbers. The structure remains the same with realistic-looking data.'
+        answer: 'Any selected text column can be masked. Values keep the first and last character when possible, with the middle replaced by asterisks.'
       },
       {
         question: 'Is anonymization reversible?',
-        answer: 'No! Once anonymized, the original data cannot be recovered. Always keep a backup of your original file.'
+        answer: 'The output does not contain the complete original value, but short masks can still reveal information. Treat this as masking and review re-identification risk.'
       },
       {
         question: 'Why anonymize data?',
-        answer: 'For sharing datasets publicly, testing applications, demonstrations, or GDPR compliance when handling EU personal data.'
+        answer: 'For lower-risk test data and demonstrations after you review whether the masking is sufficient for your use case. It does not by itself establish legal compliance.'
       }
     ],
     relatedTools: ['hash-data', 'column-manager', 'remove-duplicates']
   },
 
   'hash-data': {
-    h1Title: 'Hash CSV Data - Generate MD5, SHA-256 Hashes Online',
-    metaDescription: 'Generate cryptographic hashes for CSV data. Create MD5, SHA-256, SHA-512 hashes. Free CSV hasher. Verify data integrity. 100% private.',
+    h1Title: 'Hash CSV Columns - SHA-256 and SHA-512 Online',
+    metaDescription: 'Replace selected CSV cell values with SHA-1, SHA-256, SHA-384, or SHA-512 hashes locally in your browser. Review pseudonymization risks.',
     howToSteps: [
       'Upload your CSV file',
       'Select columns to hash and hash algorithm',
       'Download CSV with hashed values'
     ],
     whyPoints: [
-      'Multiple Algorithms - MD5, SHA-1, SHA-256, SHA-512',
-      'Data Integrity - Verify files haven\'t changed',
-      'One-Way Encryption - Cannot be reversed',
-      'GDPR Tool - Hash personal identifiers',
+      'Multiple Algorithms - SHA-1, SHA-256, SHA-384, SHA-512',
+      'Deterministic Values - Matching inputs produce matching hashes',
+      'One-Way Hashing - Original text is not stored in the output',
+      'Pseudonymization Support - Hash personal identifiers',
       'Browser-Based - No server upload'
     ],
     faqs: [
       {
         question: 'What is hashing used for?',
-        answer: 'Hashing creates unique fingerprints for data. It\'s used for password storage, data integrity verification, and anonymizing identifiers while maintaining uniqueness.'
+        answer: 'This tool hashes selected cell values so matching inputs can be compared without retaining the original text in the output. Unsalted hashes may still be guessed with a dictionary.'
       },
       {
         question: 'Can hashes be reversed?',
-        answer: 'No! Cryptographic hashes are one-way functions. You cannot get the original value back from a hash.'
+        answer: 'Hashes are one-way, but predictable inputs such as common emails may be guessed by hashing candidate values. Hashing is pseudonymization, not guaranteed anonymization.'
       },
       {
         question: 'Which algorithm should I use?',
-        answer: 'SHA-256 is recommended for most uses. MD5 is faster but less secure. SHA-512 is most secure but slower.'
+        answer: 'SHA-256 is a practical default. SHA-1 is retained for compatibility and should not be used where collision resistance matters.'
       }
     ],
     relatedTools: ['anonymize-data', 'column-manager', 'find-replace']
@@ -820,7 +819,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Clean HTML - Semantic thead, tbody structure',
       'Website Ready - Copy and paste directly',
       'No JavaScript Needed - Pure HTML output',
-      'Properly Escaped - Safe for any content',
+      'Cell Text Escaped - Prevents HTML markup injection',
       'Free Forever - No sign-up required'
     ],
     faqs: [
@@ -938,9 +937,9 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'xml-to-csv': {
     h1Title: 'Convert XML to CSV - Extract XML Data to Spreadsheet',
-    metaDescription: 'Parse XML files and convert to CSV format. Free XML to CSV extractor. Handle nested data. 100% private browser processing.',
+    metaDescription: 'Convert XML documents containing repeated row elements and direct child fields to CSV. Free local extractor for simple tabular XML.',
     howToSteps: ['Upload your XML file', 'XML is parsed and converted', 'Download CSV file'],
-    whyPoints: ['Auto-Detection - Finds data structure', 'Flatten Nested - Handle complex XML', 'Excel Compatible - Open in spreadsheets', 'Private - No server upload'],
+    whyPoints: ['Row Elements - Reads repeated <row> records', 'Direct Fields - Uses child element names as columns', 'Excel Compatible - Open in spreadsheets', 'Private - No file upload'],
     faqs: [{ question: 'What XML structures work?', answer: 'Works best with repeated <row> elements. Each child element becomes a column.' }],
     relatedTools: ['csv-to-xml', 'json-to-csv', 'html-to-csv']
   },
@@ -948,8 +947,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Export CSV to PDF - Create Printable Tables',
     metaDescription: 'Export CSV data as a formatted document for printing or sharing. Free CSV to printable format converter.',
     howToSteps: ['Upload your CSV file', 'Data is formatted for printing', 'Download and print as PDF'],
-    whyPoints: ['Printable Format - Easy to share', 'Clean Tables - Professional layout', 'Large Files - Up to 1000 rows', 'Free - No watermarks'],
-    faqs: [{ question: 'How do I get a PDF?', answer: 'Open the downloaded file and use Print > Save as PDF in your browser.' }],
+    whyPoints: ['Printable PDF - Easy to share', 'Simple Monospace Layout - Predictable columns', 'Multi-Page Output - Continues long tables', 'Free - No watermarks'],
+    faqs: [{ question: 'How is the PDF formatted?', answer: 'It uses a compact monospace text table. Long values are shortened and unsupported font characters may appear as question marks.' }],
     relatedTools: ['csv-to-markdown', 'csv-to-html', 'csv-to-excel']
   },
   'csv-to-tsv': {
@@ -972,7 +971,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Extract HTML Table to CSV - Scrape Web Tables',
     metaDescription: 'Extract data from HTML tables and convert to CSV. Free HTML table extractor. Web scraping tool. 100% private.',
     howToSteps: ['Upload HTML file with table', 'Tables are extracted', 'Download as CSV'],
-    whyPoints: ['Extract Tables - From any HTML', 'Web Scraping - Save table data', 'Multiple Tables - Finds first table', 'Private - Processing in browser'],
+    whyPoints: ['First Table - Extracts the first standard HTML table', 'Local File Input - Save table data from an HTML file', 'Header Row - Uses the first row as columns', 'Private - Processing in browser'],
     faqs: [{ question: 'What if HTML has multiple tables?', answer: 'The first table found is converted. For multiple tables, split your HTML.' }],
     relatedTools: ['csv-to-html', 'xml-to-csv', 'json-to-csv']
   },
@@ -1016,7 +1015,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL CREATE TABLE - Schema from CSV',
     metaDescription: 'Generate SQL CREATE TABLE schema from CSV structure. Auto-detect column types. Free SQL generator.',
     howToSteps: ['Upload your CSV file', 'Enter table name', 'Download CREATE TABLE SQL'],
-    whyPoints: ['Auto-Type Detection - INT, VARCHAR, DATE', 'Multiple DB Support - MySQL, PostgreSQL', 'Time Saver - No manual schema'],
+    whyPoints: ['Auto-Type Detection - INTEGER, DECIMAL, DATE, VARCHAR', 'Quoted Identifiers - Standard SQL-style names', 'Review Required - Adjust types and syntax for your database'],
     faqs: [{ question: 'How are types detected?', answer: 'The tool samples values and detects integer, decimal, date, or string types.' }],
     relatedTools: ['csv-to-sql', 'sql-update', 'sql-delete']
   },
@@ -1024,7 +1023,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL UPDATE Statements - Bulk Updates',
     metaDescription: 'Generate SQL UPDATE statements from CSV data. Free SQL UPDATE generator. Bulk database updates.',
     howToSteps: ['Upload your CSV file', 'Select key column for WHERE', 'Download UPDATE statements'],
-    whyPoints: ['Bulk Updates - Update many rows', 'Key Column - Proper WHERE clause', 'SQL Ready - Run in database'],
+    whyPoints: ['Bulk Updates - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Test the dialect and statements before execution'],
     faqs: [{ question: 'How does it know what to update?', answer: 'Select a key column (like ID). Non-key columns become SET clauses.' }],
     relatedTools: ['sql-create-table', 'sql-delete', 'csv-to-sql']
   },
@@ -1032,7 +1031,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Generate SQL DELETE Statements - Bulk Deletes',
     metaDescription: 'Generate SQL DELETE statements from CSV data. Free SQL DELETE generator. Bulk record removal.',
     howToSteps: ['Upload your CSV file', 'Select key column', 'Download DELETE statements'],
-    whyPoints: ['Bulk Deletes - Remove many rows', 'Safe WHERE - Based on key column', 'Database Ready - Execute SQL'],
+    whyPoints: ['Bulk Deletes - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Back up and test before execution'],
     faqs: [{ question: 'Is this safe?', answer: 'Always backup before running DELETE statements. Test in dev first.' }],
     relatedTools: ['sql-update', 'sql-create-table', 'csv-to-sql']
   },
@@ -1160,8 +1159,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Random Sample CSV Rows - Extract Subset',
     metaDescription: 'Extract a random subset of rows from your CSV. Free random sampler. Test data generation.',
     howToSteps: ['Upload your CSV file', 'Set sample size', 'Download random sample'],
-    whyPoints: ['Random Selection - True random', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
-    faqs: [{ question: 'Is it truly random?', answer: 'Uses Fisher-Yates shuffle for uniform random selection.' }],
+    whyPoints: ['Random Selection - Browser pseudo-random sample', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
+    faqs: [{ question: 'Is it cryptographically random?', answer: 'No. It uses a browser pseudo-random Fisher-Yates sample intended for ordinary analysis and test subsets.' }],
     relatedTools: ['head-tail', 'filter-rows', 'split-large-file']
   },
   'head-tail': {
@@ -1288,15 +1287,15 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     h1Title: 'Redact Sensitive Data - Mask SSN, Credit Cards',
     metaDescription: 'Automatically redact SSNs, credit card numbers, and phone numbers. Free data redaction. Privacy tool.',
     howToSteps: ['Upload CSV file', 'Sensitive patterns detected', 'Download redacted file'],
-    whyPoints: ['Auto Detection - SSN, CC, Phone patterns', 'Replace with [REDACTED]', 'Privacy Compliance - HIPAA, PCI'],
+    whyPoints: ['Pattern Matching - Common SSN, card, and US phone formats', 'Replace with [REDACTED]', 'Review Required - Other formats and indirect identifiers can remain'],
     faqs: [{ question: 'What patterns are detected?', answer: 'SSN (123-45-6789), credit cards (16 digits), US phone numbers.' }],
     relatedTools: ['anonymize-data', 'gdpr-remove', 'hash-data']
   },
   'gdpr-remove': {
-    h1Title: 'GDPR PII Removal - Remove Personal Data Columns',
-    metaDescription: 'Remove common PII columns for GDPR compliance. Automatic detection of name, email, phone, address columns.',
-    howToSteps: ['Upload CSV file', 'PII columns detected', 'Download compliant file'],
-    whyPoints: ['Auto Detection - Finds PII columns', 'GDPR Compliant - Remove personal data', 'Column Names - Matches common names'],
+    h1Title: 'Remove Common PII Columns from CSV',
+    metaDescription: 'Remove columns whose headers contain common personal-data terms such as name, email, phone, address, or date of birth. Review required.',
+    howToSteps: ['Upload a CSV file', 'Common PII header names are removed', 'Review every remaining column before using the output'],
+    whyPoints: ['Header Matching - Finds common PII terms', 'Local Processing - File contents stay in the browser', 'Review Required - Custom or indirect identifiers may remain'],
     faqs: [{ question: 'What columns are removed?', answer: 'Columns with "name", "email", "phone", "address", "ssn", "birth" in the header.' }],
     relatedTools: ['anonymize-data', 'redact-patterns', 'column-manager']
   },
@@ -1343,6 +1342,30 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['URL Safe - No special characters', 'Lowercase - Consistent format', 'Dashes - Spaces become dashes'],
     faqs: [{ question: 'What is a slug?', answer: '"Hello World!" becomes "hello-world". Used in URLs.' }],
     relatedTools: ['case-converter', 'trim-whitespace', 'find-replace']
+  },
+  'pdf-to-csv': {
+    h1Title: 'Convert PDF to CSV - Extract Tables in Your Browser',
+    metaDescription: 'Extract selectable text from a PDF and save it as CSV. Free browser-based PDF to CSV converter with local processing.',
+    howToSteps: ['Upload a text-based PDF file', 'Review the extracted rows and columns', 'Download the CSV and check the result before importing it'],
+    whyPoints: ['Local Processing - The PDF stays in your browser', 'CSV Output - Continue cleaning in a spreadsheet', 'Clear Limitation - Scanned images may need OCR first', 'Review First - Extraction quality depends on PDF layout'],
+    faqs: [
+      { question: 'Can it read scanned PDFs?', answer: 'This tool works best with selectable text. Scanned image-only PDFs may need the Image to Excel OCR tool or another OCR workflow first.' },
+      { question: 'Will every table be perfectly aligned?', answer: 'PDF layouts vary. Always review the extracted CSV because columns may need manual cleanup when the source uses complex layouts.' },
+      { question: 'Is my PDF uploaded?', answer: 'No. Extraction runs in your browser and the file is not sent to a HappyCSV server.' },
+    ],
+    relatedTools: ['image-to-excel', 'repair-csv', 'validate-csv']
+  },
+  'image-to-excel': {
+    h1Title: 'Convert Image to Excel - OCR Table Extraction Online',
+    metaDescription: 'Extract text and table data from PNG, JPEG, and WebP images into an Excel workbook. Free browser-based OCR with local processing.',
+    howToSteps: ['Upload a clear PNG, JPEG, or WebP image', 'Wait for local OCR to recognize the visible text', 'Review the workbook and download it for cleanup'],
+    whyPoints: ['Browser OCR - Image processing happens on your device', 'Excel Output - Continue editing in a spreadsheet', 'Supported Images - PNG, JPEG, and WebP inputs', 'Review Required - OCR accuracy depends on image quality and layout'],
+    faqs: [
+      { question: 'What image formats are supported?', answer: 'PNG, JPEG/JPG, and WebP images are supported.' },
+      { question: 'Is OCR always accurate?', answer: 'No OCR system is perfect. Clear, high-resolution images with good contrast produce the best results; review the workbook before relying on it.' },
+      { question: 'Is my image uploaded?', answer: 'No. OCR runs in your browser and your image is not sent to a HappyCSV server.' },
+    ],
+    relatedTools: ['pdf-to-csv', 'csv-to-excel', 'validate-csv']
   }
 };
 

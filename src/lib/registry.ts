@@ -1074,7 +1074,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "gdpr-remove",
     title: "GDPR Data Removal",
     seoTitle: "GDPR PII Removal | HappyCSV",
-    description: "Remove common PII columns (name, email, phone, address) for GDPR compliance.",
+    description: "Remove columns whose headers match common PII terms. Review the result before sharing or reuse.",
     icon: 'Shield',
     accepts: { 'text/csv': ['.csv'] },
     action: "GDPR_REMOVE",

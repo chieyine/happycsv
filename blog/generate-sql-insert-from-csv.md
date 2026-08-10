@@ -141,4 +141,4 @@ Generating INSERT statements is a robust way to move data when bulk import tools
 
 ---
 
-**Need to generate SQL quickly?** [HappyCSV's SQL tool](https://happycsv.com/tool/csv-to-sql) handles escaping, batching, and NULLs automatically.
+**Need to generate SQL quickly?** [HappyCSV's SQL tool](https://happycsv.com/tool/csv-to-sql) quotes identifiers and string literals and emits one INSERT per row. Review the SQL dialect, inferred empty values, and every statement before execution.

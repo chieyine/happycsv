@@ -106,4 +106,4 @@ In Excel's Save As menu, these are traps. Just use **CSV (Comma delimited)** or 
 
 ---
 
-**Encoding still broken?** [HappyCSV](https://happycsv.com/tool/fix-encoding) can detect and repair encoding issues instantly.
+**Encoding still broken?** [HappyCSV](https://happycsv.com/tool/fix-encoding) lets you choose a likely source encoding, preview a sample, and convert the text to UTF-8. Verify accented and non-Latin characters before using the output.

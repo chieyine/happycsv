@@ -17,7 +17,7 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 
 ### Technologies Used
 
-- Next.js 14.2.33 (Static Export)
+- Next.js 16.3 (Static Export)
 - Web Workers for isolated processing
 - Modern browser APIs (FileReader, Blob, TextEncoder/Decoder)
 - Crypto.subtle API for hashing operations
@@ -28,78 +28,17 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 
 ### Current Status
 
-**Last Updated:** December 5, 2025  
-**Total Vulnerabilities:** 4 (High Severity)
+**Last Updated:** August 10, 2026
+**Known package vulnerabilities:** 0 (`npm audit`, August 10, 2026)
 
-### 1. glob (Dev Dependency)
+The project uses SheetJS Community Edition 0.20.3 from SheetJS's official
+distribution URL because the public npm registry package is frozen at the
+vulnerable 0.18.5 release. PDF.js is pinned to the fixed 6.2.108 release.
 
-**Package:** `glob@10.2.0-10.4.5`  
-**Severity:** High  
-**CVE:** GHSA-5j98-mcp5-4vw2
-
-**Issue:** Command injection via CLI with `shell:true`
-
-**Risk Assessment:** ✅ **LOW RISK - ACCEPTED**
-
-**Rationale:**
-
-- Only used during development and build process
-- Not included in production bundle
-- Not exposed to user input
-- No runtime security implications
-
-**Mitigation:**
-
-- Monitor for updates
-- Locked to specific version in package-lock.json
-- Build environment is controlled
-
----
-
-### 2. xlsx Library
-
-**Package:** `xlsx@*`  
-**Severity:** High  
-**CVEs:**
-
-- GHSA-4r6h-8v6p-xvw6 (Prototype Pollution)
-- GHSA-5pgg-2g8v-p4x9 (ReDoS)
-
-**Issue:**
-
-1. Prototype pollution vulnerability in SheetJS
-2. Regular Expression Denial of Service
-
-**Risk Assessment:** ⚠️ **MITIGATED, MONITORED**
-
-**Rationale:**
-
-1. **Client-Side Only:** No server-side exposure
-2. **User's Own Data:** Users only process their own files
-3. **Isolated Processing:** Workbook parsing is confined to the processing worker; the React UI does not parse workbooks directly
-4. **No Alternative:** Industry-standard library, alternatives have similar issues
-5. **No Fix Available:** Maintainer has not released patch
-
-**Impact If Exploited:**
-
-- Worst case: Browser tab crash or slowdown
-- User data remains on their device
-- No data exfiltration possible
-- No impact on other users
-
-**Mitigation:**
-
-- Web Worker isolation limits impact
-- Monitor for updates regularly
-- Consider alternatives if patches become available
-- Strict 100 MB per-file limit and worker-only workbook parsing
-- Monitor for updates and replace the dependency when a maintained, patched parser is available
-
-**Alternatives Considered:**
-
-- `exceljs`: Similar vulnerabilities, larger bundle
-- `js-xlsx`: Unmaintained
-- Custom implementation: Not practical for Excel support complexity
+File parsers still process untrusted, complex formats. Workbook and PDF parsing
+therefore remains isolated in a Web Worker and subject to the 100 MB per-file
+limit. A deliberately oversized or malformed document may still consume enough
+memory or CPU to slow or terminate its browser tab.
 
 ---
 
@@ -107,9 +46,9 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 
 ### 1. Content Security Policy (CSP)
 
-- Implemented via meta tags and deployment headers
+- Implemented via deployment headers
 - Restricts script execution and external resources
-- Allows only necessary CDN resources
+- Allows only the analytics endpoints and browser capabilities the site uses
 
 ### 2. Input Validation
 
@@ -126,8 +65,8 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 ### 4. Privacy
 
 - Aggregate Vercel Analytics only; uploaded file contents never leave the browser
-- No external API calls
-- No data persistence (except user-initiated downloads)
+- No file-processing API calls; aggregate analytics may contact Vercel
+- No uploaded file-content persistence; optional templates and activity metadata use browser local storage
 
 ### 5. Modern APIs
 
@@ -155,7 +94,7 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 
 ### Browser Security
 
-- Use modern, updated browsers (Chrome 90+, Firefox 88+, Safari 14+)
+- Use a current, supported release of Chrome, Edge, Firefox, or Safari
 - Enable automatic browser updates
 - Use HTTPS when accessing the site
 
@@ -168,8 +107,8 @@ HappyCSV is a privacy-first, client-side data processing platform. All file proc
 If you discover a security vulnerability:
 
 1. **Do NOT** create a public GitHub issue
-2. Email: security@happycsv.com (if applicable)
-3. Include: Description, steps to reproduce, potential impact
+2. Use the HappyCSV contact page to request a private reporting channel
+3. Include: description, minimal steps to reproduce, and potential impact—never real sensitive data
 
 ### Vulnerability Disclosure Timeline
 
@@ -233,11 +172,11 @@ If you discover a security vulnerability:
 
 ## Compliance
 
-### GDPR Compliance
+### Privacy and Regulatory Use
 
-✅ **No file-data collection** - Uploaded content is processed locally
-✅ **Aggregate analytics only** - No file contents or user-entered values are sent
-✅ **Client-side only** - No data processing agreements needed
+- Uploaded file content is processed locally by the browser.
+- Aggregate analytics events exclude file contents and user-entered cell values.
+- Local processing alone does not establish GDPR, HIPAA, PCI DSS, or other regulatory compliance. Users must assess their own legal, organizational, and device-security requirements.
 
 ### Accessibility
 
@@ -249,18 +188,17 @@ If you discover a security vulnerability:
 
 ## Changelog
 
-### December 5, 2025
+### August 10, 2026
 
-- Updated Next.js from 14.1.0 to 14.2.33
-- Reduced vulnerabilities from 5 to 4
-- Documented known xlsx vulnerabilities
-- Assessed and accepted glob vulnerability risk
+- Updated Next.js to 16.3 and React to 19.2
+- Moved all workbook parsing behind a Web Worker boundary
+- Updated SheetJS to 0.20.3 and PDF.js to 6.2.108
+- Reached zero known package vulnerabilities in `npm audit`
 
 ---
 
 ## Contact
 
-For security inquiries: [Create GitHub Issue or Contact Form]
+For security inquiries, use the contact form and request a private reporting channel.
 
-**Last Security Audit:** December 5, 2025  
-**Next Scheduled Audit:** March 5, 2026
+**Last Security Audit:** August 10, 2026

@@ -377,4 +377,4 @@ Fair question: Is Excel's behavior ever useful?
 
 ---
 
-**Working with CSV files?** [HappyCSV's tools](https://happycsv.com) process your data without changing it - no auto-formatting, no data loss, keeps everything exactly as is.
+**Working with CSV files?** [HappyCSV's tools](https://happycsv.com) avoid Excel's display auto-formatting and leave the source file untouched. Converted or cleaned downloads can still differ by design, so verify identifiers, dates, and formula-like text.

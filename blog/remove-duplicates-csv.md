@@ -124,11 +124,10 @@ For large files or more control, use specialized tools.
 
 **Advantages:**
 
-- Handle 100K+ rows without crashing
-- Case-insensitive matching option
-- Trim whitespace automatically
-- Memory-efficient streaming
-- Process faster than Excel
+- Work with browser-sized files under the published limit
+- Preserve the first copy of each completely identical row
+- Produce a new download without changing the source file
+- Run locally without sending file contents to HappyCSV
 
 **Steps:**
 
@@ -352,4 +351,4 @@ Got duplicates to remove? Start with standardization (lowercase + trim whitespac
 
 ---
 
-**Remove duplicates from your CSV:** [HappyCSV's deduplication tool](https://happycsv.com/tool/remove-duplicates) handles large files, case-insensitive matching, and automatic whitespace trimming.
+**Remove exact duplicate rows from your CSV:** [HappyCSV's deduplication tool](https://happycsv.com/tool/remove-duplicates) keeps the first completely identical row. Standardize case and trim whitespace first if those differences should be ignored.

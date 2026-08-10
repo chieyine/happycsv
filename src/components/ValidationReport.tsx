@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { VALIDATION_SAMPLE_ROWS } from "@/lib/constants";
 
 interface ValidationReportProps {
   file: File;
@@ -42,7 +43,8 @@ export default function ValidationReport({ file, className }: ValidationReportPr
 
   useEffect(() => {
     if (!file) return;
-    if (!file.name.endsWith('.csv')) return;
+    if (!/\.csv$/i.test(file.name)) return;
+    let cancelled = false;
 
     const validate = async () => {
       setLoading(true);
@@ -55,6 +57,7 @@ export default function ValidationReport({ file, className }: ValidationReportPr
             header: true,
             skipEmptyLines: true,
             worker: true,
+            preview: VALIDATION_SAMPLE_ROWS,
             complete: resolve,
             error: reject,
           });
@@ -99,7 +102,7 @@ export default function ValidationReport({ file, className }: ValidationReportPr
         for (const header of headers) {
           const values = data.map(row => String(row[header] ?? '').trim());
           const emptyCount = values.filter(v => v === '').length;
-          const emptyPercent = (emptyCount / values.length) * 100;
+          const emptyPercent = values.length === 0 ? 0 : (emptyCount / values.length) * 100;
           if (emptyPercent > 20 && emptyPercent < 100) {
             columnsWithGaps.push({ name: header, percent: Math.round(emptyPercent) });
           }
@@ -211,7 +214,7 @@ export default function ValidationReport({ file, className }: ValidationReportPr
           });
         }
 
-        setResult({ issues, score });
+        if (!cancelled) setResult({ issues, score });
       } catch (err) {
         console.error('Validation error:', err);
         issues.push({
@@ -220,16 +223,19 @@ export default function ValidationReport({ file, className }: ValidationReportPr
           description: 'Could not analyze the file. It may be corrupt or in an unsupported format.',
           suggestedTool: { slug: 'repair-csv', title: 'Repair CSV' }
         });
-        setResult({ issues, score: 0 });
+        if (!cancelled) setResult({ issues, score: 0 });
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
 
     validate();
+    return () => {
+      cancelled = true;
+    };
   }, [file]);
 
-  if (!file || !file.name.endsWith('.csv')) return null;
+  if (!file || !/\.csv$/i.test(file.name)) return null;
 
   if (loading) {
     return (
@@ -272,6 +278,9 @@ export default function ValidationReport({ file, className }: ValidationReportPr
         </div>
         <div className="text-4xl font-bold">{result.score}</div>
       </div>
+      <p className="text-xs text-slate-500">
+        This score is a quick diagnostic based on the first {VALIDATION_SAMPLE_ROWS.toLocaleString()} rows at most.
+      </p>
 
       {/* Issues List */}
       <div className="space-y-2">

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { serializeJsonLd } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Chieyine Nelson | HappyCSV Author',
@@ -31,7 +32,7 @@ export default function ChieyineNelsonPage() {
 
   return (
     <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personSchema) }} />
       <article className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-8 md:p-12">
         <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">Author profile</p>
         <h1 className="mt-3 text-4xl font-bold text-slate-900">Chieyine Nelson</h1>

@@ -13,9 +13,16 @@ export default function WebVitals() {
 
     const observe = (type: string, callback: (entries: PerformanceEntryList) => void) => {
       if (!PerformanceObserver.supportedEntryTypes?.includes(type)) return;
-      const observer = new PerformanceObserver((list) => callback(list.getEntries()));
-      observer.observe({ type, buffered: true } as PerformanceObserverInit);
-      observers.push(observer);
+      try {
+        const observer = new PerformanceObserver((list) => callback(list.getEntries()));
+        const options = type === 'event'
+          ? { type, buffered: true, durationThreshold: 40 }
+          : { type, buffered: true };
+        observer.observe(options as PerformanceObserverInit);
+        observers.push(observer);
+      } catch {
+        // Unsupported performance entry options must not break the page.
+      }
     };
 
     observe('largest-contentful-paint', (entries) => {
@@ -38,11 +45,13 @@ export default function WebVitals() {
     const send = () => {
       if (sent) return;
       sent = true;
-      track('web_vitals', {
-        lcp_ms: Math.round(lcp),
-        cls: Number(cls.toFixed(3)),
-        inp_ms: Math.round(inp),
-      });
+      if (lcp || cls || inp) {
+        track('web_vitals', {
+          lcp_ms: Math.round(lcp),
+          cls: Number(cls.toFixed(3)),
+          inp_ms: Math.round(inp),
+        });
+      }
       observers.forEach((observer) => observer.disconnect());
     };
 

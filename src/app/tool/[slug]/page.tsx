@@ -1,20 +1,13 @@
 import { getTool, TOOLS } from '@/lib/registry';
 import { getLandingPage, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { notFound } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { Metadata } from 'next';
 import { getToolSEO } from '@/lib/seo-content';
 import Link from 'next/link';
 import { getPostBySlug } from '@/lib/blog';
-
-const ToolShell = dynamic(() => import('@/components/ToolShell'), {
-  ssr: false,
-  loading: () => (
-    <div className="mx-auto flex min-h-[520px] max-w-4xl items-center justify-center rounded-2xl border border-slate-100 bg-white shadow-xl" role="status" aria-live="polite">
-      <span className="text-sm font-medium text-slate-500">Preparing your private workspace…</span>
-    </div>
-  ),
-});
+import ToolShellLoader from '@/components/ToolShellLoader';
+import { serializeJsonLd } from '@/lib/json-ld';
+import { getToolGuidance } from '@/lib/tool-guidance';
 
 function RelatedArticleCard({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -39,26 +32,26 @@ function RelatedArticleCard({ slug }: { slug: string }) {
 }
 
 export async function generateStaticParams() {
-  const toolSlugs = TOOLS.map((tool) => ({ slug: tool.slug }));
-  const landingSlugs = LANDING_PAGES.map((page) => ({ slug: page.slug }));
-  return [...toolSlugs, ...landingSlugs];
+  return Array.from(new Set([...TOOLS.map((tool) => tool.slug), ...LANDING_PAGES.map((page) => page.slug)]))
+    .map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
   // Check if it's a regular tool
-  let tool = getTool(params.slug);
-  let seoContent = getToolSEO(params.slug);
+  let tool = getTool(slug);
+  let seoContent = getToolSEO(slug);
 
   // If not, check if it's a landing page
   if (!tool) {
-    const landingPage = getLandingPage(params.slug);
+    const landingPage = getLandingPage(slug);
     if (landingPage) {
       tool = getTool(landingPage.toolSlug);
       seoContent = landingPage.seo;
       if (!tool) return {};
       const title = seoContent?.h1Title || tool.seoTitle;
       const description = seoContent?.metaDescription || tool.description;
-      const canonicalPath = `/tool/${params.slug}/`;
+      const canonicalPath = `/tool/${slug}/`;
       return {
         title,
         description,
@@ -82,7 +75,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   
   const title = seoContent?.h1Title || tool.seoTitle;
   const description = seoContent?.metaDescription || tool.description;
-  const canonicalPath = `/tool/${params.slug}/`;
+  const canonicalPath = `/tool/${slug}/`;
 
   return {
     title,
@@ -107,14 +100,15 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default function ToolPage({ params }: { params: { slug: string } }) {
+export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   // Check if it's a regular tool
-  let tool = getTool(params.slug);
-  let seoContent = getToolSEO(params.slug);
+  let tool = getTool(slug);
+  let seoContent = getToolSEO(slug);
 
   // If not, check if it's a landing page
   if (!tool) {
-    const landingPage = getLandingPage(params.slug);
+    const landingPage = getLandingPage(slug);
     if (landingPage) {
       tool = getTool(landingPage.toolSlug);
       seoContent = landingPage.seo;
@@ -123,14 +117,14 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
   
   if (!tool) notFound();
 
-  const canonicalUrl = `https://happycsv.com/tool/${params.slug}/`;
+  const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
+  const guidance = getToolGuidance(slug);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://happycsv.com/' },
-      { '@type': 'ListItem', position: 2, name: tool.category },
-      { '@type': 'ListItem', position: 3, name: tool.title, item: canonicalUrl },
+      { '@type': 'ListItem', position: 2, name: tool.title, item: canonicalUrl },
     ],
   };
 
@@ -148,7 +142,6 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         })),
       }
     : null;
-  const supportsCsv = Object.values(tool.accepts).some((extensions) => extensions.includes('.csv'));
 
   return (
     <main className="min-h-screen bg-slate-50 pt-32 pb-24 px-6">
@@ -169,19 +162,31 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         <p className="text-slate-600 text-lg md:text-xl max-w-3xl mx-auto">
           {seoContent?.metaDescription || tool.description}
         </p>
-        {supportsCsv && (
-          <a
-            href="/samples/sample.csv"
-            download="happycsv-sample.csv"
-            className="mt-5 inline-flex text-sm font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
-          >
-            Download a sample CSV to try this tool
-          </a>
-        )}
       </div>
 
+      {guidance && (
+        <section aria-labelledby="quick-start-heading" className="mx-auto mb-10 max-w-4xl rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6 text-left shadow-sm md:p-8">
+          <div className="grid gap-8 md:grid-cols-[1.05fr_1fr]">
+            <div>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Quick start</p>
+              <h2 id="quick-start-heading" className="text-2xl font-bold text-slate-900">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">Everything runs in your browser, so you can test the workflow with a sample file before using production data.</p>
+              <p className="mt-4 text-sm font-semibold text-emerald-800">Output: <span className="font-normal text-slate-600">{guidance.output}</span></p>
+            </div>
+            <ol className="space-y-3" aria-label="Quick start steps">
+              {guidance.workflow.map((step, index) => (
+                <li key={step} className="flex gap-3 text-sm text-slate-700">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">{index + 1}</span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       {/* THE TOOL - Above the Fold */}
-      <ToolShell tool={tool} />
+      <ToolShellLoader tool={tool} />
 
       {/* SEO CONTENT SECTIONS */}
       <div className="max-w-4xl mx-auto mt-20 space-y-12">
@@ -280,11 +285,6 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {seoContent.relatedArticles.filter(articleSlug => Boolean(getPostBySlug(articleSlug))).map((articleSlug) => {
-                // We need to get the article title. Since this is a server component, we can import from lib/blog
-                // But we need to make sure we can import it.
-                // Let's assume we can import getPostBySlug.
-                // If not, we might need to store titles in seo-content.ts as well.
-                // For now, let's try to import.
                 return <RelatedArticleCard key={articleSlug} slug={articleSlug} />;
               })}
             </div>
@@ -296,7 +296,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
             "name": tool.title,
@@ -317,13 +317,13 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
       {howToSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(howToSchema) }}
         />
       )}
       
@@ -332,7 +332,7 @@ export default function ToolPage({ params }: { params: { slug: string } }) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: serializeJsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               "mainEntity": seoContent.faqs.map(faq => ({

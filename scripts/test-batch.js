@@ -59,17 +59,13 @@ console.log("Running Batch Processing Test...");
     assert.ok(zip.file('processed_file1.csv'), "ZIP should contain file1");
     assert.ok(zip.file('processed_file2.csv'), "ZIP should contain file2");
     
-    const fs = require('fs');
     const output = `
 ✅ Batch Success Test Passed
 ✅ Batch Partial Failure Test Passed
 `;
-    fs.writeFileSync('scripts/batch-result.txt', output);
     console.log(output);
     
   } catch (e) {
-    const fs = require('fs');
-    fs.writeFileSync('scripts/batch-result.txt', `❌ Test Failed: ${e.message}`);
     console.error("❌ Test Failed:", e);
     process.exit(1);
   }

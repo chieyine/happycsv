@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { serializeJsonLd } from '@/lib/json-ld';
 
 export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
   const breadcrumbSchema = {
@@ -30,7 +31,7 @@ export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <nav className="text-sm text-slate-600 mb-6" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-emerald-600 transition-colors">Home</Link>

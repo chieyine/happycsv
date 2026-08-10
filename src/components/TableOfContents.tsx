@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { extractMarkdownHeadings } from '@/lib/headings';
 
 interface Heading {
   id: string;
@@ -14,28 +14,7 @@ export function TableOfContents({ content }: { content: string }) {
   const [activeId, setActiveId] = useState<string>('');
 
   useEffect(() => {
-    // Extract h2 and h3 headings from markdown
-    const headingRegex = /^(#{2,3})\s+(.+)$/gm;
-    const matches = Array.from(content.matchAll(headingRegex));
-    
-    const extractedHeadings = matches.map((match) => {
-      const text = match[2].trim();
-      // Create ID from heading text (lowercase, replace spaces/special chars with hyphens)
-      const id = text
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
-      
-      return {
-        level: match[1].length,
-        text,
-        id,
-      };
-    });
-    
-    setHeadings(extractedHeadings);
+    setHeadings(extractMarkdownHeadings(content));
   }, [content]);
 
   useEffect(() => {
@@ -52,7 +31,7 @@ export function TableOfContents({ content }: { content: string }) {
       },
       { 
         rootMargin: '0% 0% -80% 0%',
-        threshold: 1.0
+        threshold: 0
       }
     );
 
@@ -90,7 +69,7 @@ export function TableOfContents({ content }: { content: string }) {
                   if (element) {
                     element.scrollIntoView({ behavior: 'smooth' });
                     // Update URL without triggering navigation
-                    window.history.pushState(null, '', `#${heading.id}`);
+                    window.history.pushState(null, '', `#${encodeURIComponent(heading.id)}`);
                   }
                 }}
               >

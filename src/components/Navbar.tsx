@@ -33,6 +33,7 @@ export default function Navbar() {
           <div className="flex items-center gap-1 md:gap-2">
             <NavLink href="/" active={pathname === '/'}>Tools</NavLink>
             <NavLink href="/blog" active={pathname?.startsWith('/blog')}>Blog</NavLink>
+            <NavLink href="/guides" active={pathname?.startsWith('/guides')} className="hidden sm:inline-flex">Guides</NavLink>
             
             <div className="w-px h-6 bg-slate-200 mx-2 hidden md:block"></div>
             
@@ -47,15 +48,17 @@ export default function Navbar() {
   );
 }
 
-function NavLink({ href, children, active }: { href: string, children: React.ReactNode, active: boolean }) {
+function NavLink({ href, children, active, className }: { href: string, children: React.ReactNode, active: boolean; className?: string }) {
   return (
     <Link 
       href={href} 
+      aria-current={active ? 'page' : undefined}
       className={cn(
         "px-4 py-2 rounded-full text-sm font-medium transition-all duration-200",
         active 
           ? "bg-emerald-50 text-emerald-700" 
-          : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50",
+        className
       )}
     >
       {children}

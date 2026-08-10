@@ -58,7 +58,7 @@ Keep the 2024 entry (more recent, might have updated info).
 
 How? Sort by date descending before deduplicating. First occurrence = most recent.
 
-→ [Remove duplicate emails](https://happycsv.com/tool/remove-duplicates)
+→ [Remove completely identical rows](https://happycsv.com/tool/remove-duplicates). To deduplicate by email alone, first keep only the email column or use a key-aware workflow.
 
 ### Quick Check
 
@@ -448,4 +448,4 @@ Skip it, and you're gambling with your email marketing's entire future. Not wort
 
 ---
 
-**Clean your email list now:** Use [HappyCSV's tools](https://happycsv.com/tool/remove-duplicates) to deduplicate, trim whitespace, and standardize formatting - all free, all browser-based, your data stays private.
+**Clean your email list now:** Use [HappyCSV's tools](https://happycsv.com/tool/remove-duplicates) to remove identical rows, then use the separate whitespace and case tools as needed. File contents are processed in your browser; review the output before importing it elsewhere.

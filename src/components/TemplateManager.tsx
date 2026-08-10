@@ -29,18 +29,48 @@ interface TemplateManagerProps {
 }
 
 const STORAGE_KEY = 'happycsv_templates';
+const MAX_TEMPLATES = 50;
+const MAX_TEMPLATE_NAME_LENGTH = 80;
+
+function isTemplate(value: unknown): value is Template {
+  if (!value || typeof value !== 'object') return false;
+  const template = value as Partial<Template>;
+  return typeof template.id === 'string' &&
+    typeof template.name === 'string' &&
+    template.name.length > 0 &&
+    template.name.length <= MAX_TEMPLATE_NAME_LENGTH &&
+    typeof template.toolSlug === 'string' &&
+    Number.isFinite(template.createdAt) &&
+    !!template.options &&
+    typeof template.options === 'object' &&
+    !Array.isArray(template.options);
+}
+
+function createTemplateId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+}
 
 function getTemplates(): Template[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    const parsed: unknown = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed.filter(isTemplate).slice(0, MAX_TEMPLATES) : [];
   } catch {
     return [];
   }
 }
 
-function saveTemplates(templates: Template[]) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
+function saveTemplates(templates: Template[]): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(templates.slice(0, MAX_TEMPLATES)));
+    return true;
+  } catch (err) {
+    console.warn('Failed to save templates:', err);
+    return false;
+  }
 }
 
 export default function TemplateManager({ 
@@ -59,27 +89,28 @@ export default function TemplateManager({
   }, [toolSlug]);
 
   const handleSave = () => {
-    if (!newName.trim()) return;
+    const name = newName.trim().slice(0, MAX_TEMPLATE_NAME_LENGTH);
+    if (!name) return;
     
     const newTemplate: Template = {
-      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-      name: newName.trim(),
+      id: createTemplateId(),
+      name,
       toolSlug,
-      options: currentOptions,
+      options: { ...currentOptions },
       createdAt: Date.now()
     };
     
     const allTemplates = getTemplates();
-    saveTemplates([newTemplate, ...allTemplates]);
-    setTemplates([newTemplate, ...templates]);
+    if (!saveTemplates([newTemplate, ...allTemplates])) return;
+    setTemplates((current) => [newTemplate, ...current].slice(0, MAX_TEMPLATES));
     setNewName('');
     setIsNaming(false);
   };
 
   const handleDelete = (id: string) => {
     const allTemplates = getTemplates().filter(t => t.id !== id);
-    saveTemplates(allTemplates);
-    setTemplates(templates.filter(t => t.id !== id));
+    if (!saveTemplates(allTemplates)) return;
+    setTemplates((current) => current.filter(t => t.id !== id));
   };
 
   const handleApply = (template: Template) => {
@@ -105,18 +136,21 @@ export default function TemplateManager({
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Template name..."
+                  maxLength={MAX_TEMPLATE_NAME_LENGTH}
                   className="w-32 px-2 py-1 text-sm border-0 focus:ring-0 focus:outline-none"
                   autoFocus
                   onKeyDown={(e) => e.key === 'Enter' && handleSave()}
                 />
                 <button
                   onClick={handleSave}
+                  aria-label="Save template"
                   className="p-1 rounded hover:bg-emerald-50 text-emerald-600"
                 >
                   <Check className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => { setIsNaming(false); setNewName(''); }}
+                  aria-label="Cancel template"
                   className="p-1 rounded hover:bg-red-50 text-red-600"
                 >
                   <X className="w-4 h-4" />
@@ -172,6 +206,7 @@ export default function TemplateManager({
                         </button>
                         <button
                           onClick={() => handleDelete(template.id)}
+                          aria-label={`Delete ${template.name}`}
                           className="p-1 opacity-0 group-hover:opacity-100 hover:text-red-500 transition-all"
                         >
                           <Trash2 className="w-3 h-3" />

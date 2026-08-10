@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import _ from 'lodash';
 import { parseFullName } from 'parse-full-name';
+import { sanitizeTabularData } from '@/lib/export-safety';
 // Heavy libraries loaded dynamically when needed to reduce initial bundle size
 // PDF.js and Tesseract.js are only imported when their respective actions are called
 
@@ -25,24 +26,14 @@ const quoteSqlIdentifier = (value: unknown): string => {
   return `"${identifier.replace(/"/g, '""')}"`;
 };
 const escapeSqlValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === '') return 'NULL';
+  if (value === null || value === undefined) return 'NULL';
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-  return `'${String(value).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/\r/g, '\\r').replace(/\n/g, '\\n')}'`;
+  return `'${String(value).replace(/'/g, "''")}'`;
 };
 const escapeCodeString = (value: unknown): string => String(value ?? '')
   .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-const safeSpreadsheetValue = (value: unknown): unknown => {
-  if (typeof value !== 'string') return value;
-  return /^[=+\-@]/.test(value) ? `'${value}` : value;
-};
-const sanitizeExportData = (data: unknown): unknown => Array.isArray(data)
-  ? data.map(row => Array.isArray(row)
-    ? row.map(safeSpreadsheetValue)
-    : row && typeof row === 'object'
-      ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)]))
-      : safeSpreadsheetValue(row))
-  : data;
-const safeUnparse = (data: unknown, config?: Papa.UnparseConfig): string => Papa['unparse'](sanitizeExportData(data) as any, config);
+const safeUnparse = (data: unknown, config?: Papa.UnparseConfig): string =>
+  Papa.unparse(sanitizeTabularData(data) as Papa.UnparseObject<unknown> | unknown[][], config);
 const evaluateArithmetic = (expression: string): number => {
   const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
   if (tokens.join('') !== expression.replace(/\s+/g, '')) throw new Error('Formula contains unsupported characters.');
@@ -74,25 +65,26 @@ const getErrorMessage = (error: unknown, action: string): string => {
   const normalized = error instanceof Error ? error : new Error(String(error));
   const errorName = normalized.name;
   const errorMessage = normalized.message;
+  const lowerMessage = errorMessage.toLowerCase();
   
   // Check for specific error patterns
-  if (errorName === 'QuotaExceededError' || errorMessage.includes('quota')) {
+  if (errorName === 'QuotaExceededError' || lowerMessage.includes('quota')) {
     return 'File is too large for your browser\'s memory. Try processing a smaller file or close other browser tabs to free up memory.';
   }
   
-  if (errorMessage.includes('parse') || errorMessage.includes('delimiter')) {
+  if (lowerMessage.includes('parse') || lowerMessage.includes('delimiter')) {
     return 'Could not parse CSV file. The file may have formatting issues. Try using the "Repair CSV" tool first, then try again.';
   }
   
-  if (errorMessage.includes('encoding') || errorMessage.includes('decode')) {
+  if (lowerMessage.includes('encoding') || lowerMessage.includes('decode')) {
     return 'File contains invalid characters or encoding issues. Try using the "Fix Encoding" tool first to convert to UTF-8.';
   }
   
-  if (errorMessage.includes('column') && action === 'SPLIT_COLUMN') {
+  if (lowerMessage.includes('column') && action === 'SPLIT_COLUMN') {
     return 'The specified column was not found in your file. Please check the column name and try again.';
   }
   
-  if (errorName === 'TypeError' && errorMessage.includes('undefined')) {
+  if (errorName === 'TypeError' && lowerMessage.includes('undefined')) {
     return 'File structure is unexpected or corrupt. Ensure your file is a valid CSV/Excel file and try again.';
   }
   
@@ -143,7 +135,7 @@ async function processBatch(
     
     try {
       // Report progress
-      const progress = Math.round(((i + 1) / files.length) * 100);
+      const progress = Math.round((i / files.length) * 100);
       self.postMessage({
         status: 'PROGRESS',
         progress,
@@ -160,6 +152,11 @@ async function processBatch(
       outputNames.add(fileName);
       zip.file(fileName, result.blob);
       successCount++;
+      self.postMessage({
+        status: 'PROGRESS',
+        progress: Math.round(((i + 1) / files.length) * 100),
+        message: `Finished file ${i + 1} of ${files.length}: ${file.name}`
+      });
       
     } catch (error) {
       console.error(`Error processing ${file.name}:`, error);
@@ -221,6 +218,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         throw new Error(`Combined files exceed the ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)}MB multi-file limit.`);
       }
     }
+    if (action !== 'MOCK_DATA' && (!files || files.length === 0)) {
+      throw new Error('No file supplied.');
+    }
 
     if (action === 'INSPECT_FILE') {
       const file = files?.[0];
@@ -243,7 +243,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const buffer = await readAsBuffer(file);
         const workbook = XLSX.read(buffer, { type: 'array' });
         const sheetName = workbook.SheetNames[0];
-        const data = XLSX.utils.sheet_to_json<Row>(workbook.Sheets[sheetName]).map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)])));
+        const data = XLSX.utils.sheet_to_json<Row>(workbook.Sheets[sheetName]);
         const headers = data.length > 0 ? Object.keys(data[0]) : [];
         
         // Check for empty file
@@ -255,7 +255,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       } else {
         const text = await readAsText(file);
         const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
-        const data = result.data.map(row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, safeSpreadsheetValue(value)]))) as Row[];
+        const data = result.data;
         const headers = result.meta.fields || [];
         
         // Check for empty file
@@ -300,7 +300,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const headers = Array.from(new Set(parsed.flatMap(item => item.headers)));
       const rows = parsed.flatMap(item => item.data.map(row => {
         const normalized: Row = {};
-        headers.forEach(header => { normalized[header] = safeSpreadsheetValue(row[header] ?? ''); });
+        headers.forEach(header => { normalized[header] = row[header] ?? ''; });
         return normalized;
       }));
       const output = safeUnparse(rows, { columns: headers });
@@ -472,6 +472,25 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ACTION: JSON TO CSV
     // ==========================================
     else if (action === 'JSON_TO_CSV') {
+      const flattenJson = (value: unknown, prefix = '', result: Row = {}): Row => {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          Object.entries(value).forEach(([key, nested]) => {
+            const path = prefix ? `${prefix}.${key}` : key;
+            if (nested && typeof nested === 'object' && !Array.isArray(nested)) flattenJson(nested, path, result);
+            else result[path] = Array.isArray(nested) ? JSON.stringify(nested) : nested;
+          });
+        } else if (prefix) {
+          result[prefix] = value;
+        }
+        return result;
+      };
+      const normalizeJsonRows = (value: unknown): Row[] => {
+        const rows = Array.isArray(value) ? value : [value];
+        if (!rows.every(row => row && typeof row === 'object' && !Array.isArray(row))) {
+          throw new Error('JSON must be an object or an array of objects.');
+        }
+        return rows.map(row => flattenJson(row));
+      };
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
           const text = await readAsText(file);
@@ -481,8 +500,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           } catch (e) {
             throw new Error("Invalid JSON file.");
           }
-          if (!Array.isArray(jsonData)) jsonData = [jsonData];
-          const output = safeUnparse(jsonData);
+          const output = safeUnparse(normalizeJsonRows(jsonData));
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'converted.csv' };
         });
@@ -494,8 +512,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         } catch (e) {
           throw new Error("Invalid JSON file.");
         }
-        if (!Array.isArray(jsonData)) jsonData = [jsonData];
-        const output = safeUnparse(jsonData);
+        const output = safeUnparse(normalizeJsonRows(jsonData));
         const blob = new Blob([output], { type: 'text/csv' });
         self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
       }
@@ -1212,7 +1229,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         await processBatch(action, files, options, async (file) => {
           const { data, headers } = await parseFile(file);
           const wb = XLSX.utils.book_new();
-          const ws = XLSX.utils.json_to_sheet(data, { header: headers });
+          const ws = XLSX.utils.json_to_sheet(sanitizeTabularData(data) as Row[], { header: headers });
           XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
           const blob = new Blob([wbout], { 
@@ -1224,7 +1241,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         // Single file
         const { data, headers } = await parseFile(files[0]);
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(data, { header: headers });
+        const ws = XLSX.utils.json_to_sheet(sanitizeTabularData(data) as Row[], { header: headers });
         XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
         const blob = new Blob([wbout], { 
@@ -1552,9 +1569,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ACTION: HASH DATA
     // ==========================================
     else if (action === 'HASH_DATA') {
+      const supportedAlgorithms = new Set(['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
       const hashValue = async (val: string, algo: string) => {
+        const algorithm = algo || 'SHA-256';
+        if (!supportedAlgorithms.has(algorithm)) throw new Error('Unsupported hash algorithm.');
         const msgBuffer = new TextEncoder().encode(val);
-        const hashBuffer = await crypto.subtle.digest(algo || 'SHA-256', msgBuffer);
+        const hashBuffer = await crypto.subtle.digest(algorithm, msgBuffer);
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
       };
@@ -1575,11 +1595,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               for (const key in row) {
                 let val = row[key];
                 if (columns.includes(key) && typeof val === 'string') {
-                  try {
-                    val = await hashValue(val, algo);
-                  } catch (e) {
-                    console.error("Hash error", e);
-                  }
+                  val = await hashValue(val, algo);
                 }
                 newRow[key] = val;
               }
@@ -1608,11 +1624,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
             for (const key in row) {
               let val = row[key];
               if (columns.includes(key) && typeof val === 'string') {
-                try {
-                  val = await hashValue(val, algo);
-                } catch (e) {
-                  console.error("Hash error", e);
-                }
+                val = await hashValue(val, algo);
               }
               newRow[key] = val;
             }
@@ -1700,7 +1712,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           const { data: { text } } = await worker.recognize(file);
           // Simple text to Excel (one cell)
           const wb = XLSX.utils.book_new();
-          const ws = XLSX.utils.aoa_to_sheet([[text]]);
+          const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
           XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
           const blob = new Blob([wbout], { 
@@ -1712,7 +1724,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const { data: { text } } = await worker.recognize(files[0]);
         
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet([[text]]);
+        const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
         XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
         const blob = new Blob([wbout], { 
@@ -2261,8 +2273,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         const report = 'JSON Validation Report\n======================\n\n✅ Valid JSON!\n\nNo syntax errors found.';
         const blob = new Blob([report], { type: 'text/plain' });
         self.postMessage({ status: 'DONE', blob, fileName: 'validation_report.txt' });
-      } catch (e: any) {
-        const report = `JSON Validation Report\n======================\n\n❌ Invalid JSON!\n\nError: ${e.message}`;
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        const report = `JSON Validation Report\n======================\n\n❌ Invalid JSON!\n\nError: ${message}`;
         const blob = new Blob([report], { type: 'text/plain' });
         self.postMessage({ status: 'DONE', blob, fileName: 'validation_report.txt' });
       }
@@ -2445,7 +2458,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const safeHeaders = headers.filter(h => !piiPatterns.some(p => h.toLowerCase().includes(p)));
       const output = safeUnparse(data, { columns: safeHeaders });
       const blob = new Blob([output], { type: 'text/csv' });
-      self.postMessage({ status: 'DONE', blob, fileName: 'gdpr_compliant.csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'pii_columns_removed.csv' });
     }
 
     // ==========================================
@@ -2566,6 +2579,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const text = await readAsText(files[0]);
       const password = options?.password;
       if (!password) throw new Error('Password is required for encryption');
+      if (String(password).length < 8) throw new Error('Use a password with at least 8 characters.');
       const enc = new TextEncoder();
       const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
       const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -2588,6 +2602,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const password = options?.password;
       if (!password) throw new Error('Password is required for decryption');
       const data = new Uint8Array(buffer);
+      if (data.length < 29) throw new Error('Encrypted file is incomplete or invalid.');
       const salt = data.slice(0, 16);
       const iv = data.slice(16, 28);
       const encrypted = data.slice(28);
@@ -2605,6 +2620,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'MOCK_DATA') {
       const { rows = 100, columns = [] } = options || {};
+      const rowCount = Number(rows);
+      if (!Number.isInteger(rowCount) || rowCount < 1 || rowCount > 10000) {
+        throw new Error('Row count must be a whole number between 1 and 10,000.');
+      }
       const firstNames = ['John', 'Jane', 'Mike', 'Sarah', 'Tom', 'Lisa', 'David', 'Emma', 'Chris', 'Amy'];
       const lastNames = ['Smith', 'Johnson', 'Brown', 'Davis', 'Wilson', 'Moore', 'Taylor', 'Anderson', 'Thomas', 'Jackson'];
       const domains = ['gmail.com', 'yahoo.com', 'outlook.com', 'company.com', 'example.org'];
@@ -2634,7 +2653,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       ];
       
       const data: Row[] = [];
-      for (let i = 0; i < Math.min(rows, 10000); i++) {
+      for (let i = 0; i < rowCount; i++) {
         const row: Row = {};
         defaultCols.forEach((col: {name: string, type: string}) => {
           const gen = generators[col.type] || generators['number'];
@@ -2908,6 +2927,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const targetCol = column || headers[0];
       const vals = data.map((r, i) => ({ idx: i, val: parseFloat(String(r[targetCol] ?? '')) })).filter(v => !isNaN(v.val));
       if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
+      if (vals.length < 4) throw new Error(`Column "${targetCol}" needs at least four numeric values for outlier analysis.`);
       vals.sort((a, b) => a.val - b.val);
       
       const q1 = vals[Math.floor(vals.length * 0.25)]?.val || 0;
@@ -2987,7 +3007,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     else if (action === 'CSV_TO_PDF') {
       const { data, headers } = await parseFile(files[0]);
       const lines = [headers.join(' | '), '-'.repeat(Math.min(110, Math.max(20, headers.join(' | ').length))), ...data.map(row => headers.map(h => String(row[h] ?? '').replace(/[\r\n]+/g, ' ').slice(0, 40)).join(' | '))];
-      const pdfEscape = (s: string) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      const pdfEscape = (s: string) => s
+        .replace(/[^\x20-\x7E]/g, '?')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
       const linesPerPage = 55;
       const pages = Array.from({ length: Math.max(1, Math.ceil(lines.length / linesPerPage)) }, (_, pageIndex) => lines.slice(pageIndex * linesPerPage, (pageIndex + 1) * linesPerPage));
       const pageIds = pages.map((_, index) => 3 + index);
@@ -3012,7 +3036,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       self.postMessage({ status: 'DONE', blob, fileName: 'data_export.pdf' });
     }
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     const errorMessage = getErrorMessage(error, action);
     console.error('[Worker Error]', error); // Log for debugging
     self.postMessage({ status: 'ERROR', message: errorMessage });

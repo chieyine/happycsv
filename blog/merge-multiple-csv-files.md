@@ -224,7 +224,7 @@ The key things to remember:
 
 And seriously, stop copy-pasting in Excel. That way lies madness.
 
-Got files to merge right now? The tool I linked above handles unlimited files, preserves all columns, and your data never leaves your browser. Give it a shot.
+Got files to merge right now? The tool above accepts up to 50 files, unions columns by exact header name, and processes file contents in your browser. Review the combined output before using it.
 
 ---
 

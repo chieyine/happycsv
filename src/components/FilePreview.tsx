@@ -19,18 +19,19 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
 
   useEffect(() => {
     if (!file) return;
+    let cancelled = false;
+    let excelWorker: Worker | null = null;
+    setLoading(true);
+    setError(null);
+    setData([]);
 
-    const loadPreview = async () => {
-      setLoading(true);
-      setError(null);
-      setData([]);
-
-      try {
-        if (file.type === "text/csv" || file.name.endsWith(".csv")) {
-          Papa.parse(file, {
+    try {
+      if (file.type === "text/csv" || /\.csv$/i.test(file.name)) {
+        Papa.parse(file, {
             preview: maxRows + 1, // +1 for header
             worker: true,
             complete: (results) => {
+              if (cancelled) return;
               if (results.errors.length > 0) {
                 console.warn("CSV Parse warnings:", results.errors);
               }
@@ -43,47 +44,55 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
               setData(rows);
               setLoading(false);
             },
-            error: (err) => {
+            error: () => {
+              if (cancelled) return;
               setError("Failed to parse CSV file.");
               setLoading(false);
             }
-          });
-        } else if (
-          file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || 
-          file.name.endsWith(".xlsx") ||
-          file.name.endsWith(".xls")
-        ) {
-          const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
-          worker.onmessage = (event) => {
+        });
+      } else if (
+        file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+        /\.(xlsx|xls)$/i.test(file.name)
+      ) {
+          excelWorker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+          excelWorker.onmessage = (event) => {
+            if (cancelled) return;
             if (event.data.status === 'INSPECTED') {
               setData((event.data.preview || []).slice(0, maxRows + 1));
               setLoading(false);
-              worker.terminate();
+              excelWorker?.terminate();
             } else if (event.data.status === 'ERROR') {
               setError(event.data.message || 'Failed to parse Excel file.');
               setLoading(false);
-              worker.terminate();
+              excelWorker?.terminate();
             }
           };
-          worker.postMessage({ action: 'INSPECT_FILE', files: [file] });
-          return () => worker.terminate();
-        } else {
-          // Not a supported preview type
-          setLoading(false);
-        }
-      } catch (err) {
-        setError("An unexpected error occurred.");
+          excelWorker.onerror = () => {
+            if (!cancelled) {
+              setError('Failed to parse Excel file.');
+              setLoading(false);
+            }
+            excelWorker?.terminate();
+          };
+          excelWorker.postMessage({ action: 'INSPECT_FILE', files: [file] });
+      } else {
         setLoading(false);
       }
-    };
+    } catch {
+      setError("An unexpected error occurred.");
+      setLoading(false);
+    }
 
-    loadPreview();
+    return () => {
+      cancelled = true;
+      excelWorker?.terminate();
+    };
   }, [file, maxRows]);
 
   if (!file) return null;
   
   // Don't render anything if not CSV or Excel (unless we want a generic file icon)
-  const isSupported = file.name.endsWith(".csv") || file.name.endsWith(".xlsx") || file.name.endsWith(".xls");
+  const isSupported = /\.(csv|xlsx|xls)$/i.test(file.name);
   if (!isSupported) return null;
 
   if (loading) {

@@ -8,9 +8,9 @@ HappyCSV is a privacy-first web application that processes CSV and Excel files e
 
 - **100% Client-Side Processing** - Your data never leaves your browser
 - **No Sign-up Required** - Start using immediately
-- **Free Forever** - No hidden costs or subscriptions
-- **20+ Tools** - Merge, split, convert, clean, and optimize CSV files
-- **Privacy-First** - GDPR compliant by design
+- **No Account Required** - Start using immediately
+- **79 Tool Actions** - Merge, split, convert, clean, inspect, and reshape data
+- **Privacy-First Architecture** - File contents are processed locally; assess regulated-data use against your own requirements
 
 ## 🚀 Quick Start
 
@@ -23,8 +23,8 @@ HappyCSV is a privacy-first web application that processes CSV and Excel files e
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/happycsv.git
-cd happycsv
+git clone <your-repository-url>
+cd HappyCSV
 
 # Install dependencies
 npm install
@@ -42,6 +42,8 @@ npm run dev          # Start development server
 npm run build        # Build for production
 npm start            # Start production server
 npm run lint         # Run ESLint
+npm run typecheck    # Check TypeScript
+npm run verify       # Lint, type-check, test, and production-build
 npm test             # Run tests
 npm run test:coverage # Run tests with coverage
 npm run test:watch   # Run tests in watch mode
@@ -128,7 +130,7 @@ Test coverage targets:
 - **Web Worker Isolation** - File processing in isolated context
 - **Security Headers** - CSP, X-Frame-Options, etc.
 - **Input Validation** - File type and size limits
-- **No Data Persistence** - Files processed and discarded
+- **No File Persistence** - File contents are not stored; optional templates and activity metadata stay in local storage
 
 ### Known Vulnerabilities
 
@@ -166,16 +168,6 @@ No environment variables required for basic functionality.
 Optional:
 - `NEXT_PUBLIC_ANALYTICS_DOMAIN` - Plausible analytics domain (defaults to 'happycsv.com')
 
-## 🤝 Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
 ### Code Style
 
 - Follow TypeScript best practices
@@ -198,9 +190,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 For security issues, please see `SECURITY.md` for reporting procedures.
 
-For general inquiries, open an issue on GitHub.
+For general inquiries, use the contact page on HappyCSV.
 
 ---
 
 **Made with ❤️ for privacy-conscious data processing**
-
