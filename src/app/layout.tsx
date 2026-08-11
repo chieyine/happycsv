@@ -8,8 +8,8 @@ import "../styles/globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://happycsv.com'),
-  title: "HappyCSV - Free Online Data Tools",
-  description: "Merge, Split, and Convert CSV files in your browser. No server uploads.",
+  title: "HappyCSV - Private CSV, Excel & Data Tools",
+  description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and location data privately in your browser.",
   alternates: {
     canonical: '/',
   },
@@ -17,15 +17,15 @@ export const metadata: Metadata = {
     type: 'website',
     url: 'https://happycsv.com',
     siteName: 'HappyCSV',
-    title: 'HappyCSV - Free Online Data Tools',
-    description: 'Merge, split, clean, convert, and analyze CSV files privately in your browser.',
+    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
     locale: 'en_US',
     images: [{ url: '/icon.png', width: 512, height: 512, alt: 'HappyCSV' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HappyCSV - Free Online Data Tools',
-    description: 'Merge, split, clean, convert, and analyze CSV files privately in your browser.',
+    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
     images: ['/icon.png'],
   },
   robots: {

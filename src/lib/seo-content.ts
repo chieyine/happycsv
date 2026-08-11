@@ -1366,7 +1366,201 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       { question: 'Is my image uploaded?', answer: 'No. OCR runs in your browser and your image is not sent to a HappyCSV server.' },
     ],
     relatedTools: ['pdf-to-csv', 'csv-to-excel', 'validate-csv']
-  }
+  },
+  'csv-viewer': {
+    h1Title: 'Open and View CSV Files Online',
+    metaDescription: 'Open a CSV file in a private browser-based viewer with searchable columns and a readable table preview. No upload or sign-up required.',
+    howToSteps: ['Choose a CSV file from your device', 'Search and inspect the rows and columns locally', 'Download a copy when you are finished'],
+    whyPoints: ['Spreadsheet-style preview', 'Private browser processing', 'Works without Excel', 'Clear large-file limits'],
+    faqs: [{ question: 'Is my CSV uploaded?', answer: 'No. The file is read and displayed in your browser.' }, { question: 'Can I edit the file?', answer: 'Use the CSV Editor tool when you need to change cells.' }],
+    relatedTools: ['csv-editor', 'csv-diagnostic', 'csv-to-excel'],
+    relatedArticles: ['how-to-open-csv-files', 'csv-file-size-limits', 'csv-viewer-vs-editor']
+  },
+  'csv-editor': {
+    h1Title: 'Edit CSV Files Online',
+    metaDescription: 'Edit CSV cells in a private browser workspace, undo changes, and download a clean CSV without sending data to a server.',
+    howToSteps: ['Upload a CSV file', 'Click a cell to edit and review your changes', 'Download the edited CSV'],
+    whyPoints: ['Inline cell editing', 'Undo support', 'No upload required', 'Safe CSV export'],
+    faqs: [{ question: 'How many rows can I edit?', answer: 'Editing is limited by your browser memory and the editor safety limit shown after upload.' }, { question: 'Can I undo changes?', answer: 'Yes. The editor keeps a local undo history during the session.' }],
+    relatedTools: ['csv-viewer', 'find-replace', 'column-manager'],
+    relatedArticles: ['how-to-clean-csv-data', 'how-to-open-csv-files']
+  },
+  'join-csv': {
+    h1Title: 'Join Two CSV Files by Column',
+    metaDescription: 'Join two CSV files by ID, email, SKU, or another matching column. Choose left, inner, right, full, or unmatched results locally.',
+    howToSteps: ['Upload the two CSV files', 'Choose the matching column in each file', 'Select a join type and download the result'],
+    whyPoints: ['VLOOKUP-style joins', 'Left, inner, right, full, and anti joins', 'Column collisions are preserved safely', 'Private worker processing'],
+    faqs: [{ question: 'Is joining the same as merging?', answer: 'No. Merging stacks rows vertically; joining matches rows using a key column.' }, { question: 'Can I join by email?', answer: 'Yes. Choose the email column in each file.' }],
+    relatedTools: ['merge-csv', 'compare-files', 'csv-diagnostic'],
+    relatedArticles: ['merge-csv-different-headers', 'merge-multiple-csv-files', 'how-to-join-csv-files-by-column']
+  },
+  'csv-diagnostic': {
+    h1Title: 'Diagnose and Validate CSV Files',
+    metaDescription: 'Find delimiter, encoding, header, row-shape, type, and data-quality problems before importing a CSV file.',
+    howToSteps: ['Upload the CSV that is failing or looks suspicious', 'Review the diagnostic report and recommendations', 'Repair the file or download the report'],
+    whyPoints: ['Detects inconsistent rows', 'Finds duplicate and empty headers', 'Reports delimiter and line endings', 'Shows type and missing-value signals'],
+    faqs: [{ question: 'Does the diagnostic change my file?', answer: 'No. It reports problems without changing the original file.' }, { question: 'Can it fix issues?', answer: 'Use the recommended repair or cleaning tool after reviewing the report.' }],
+    relatedTools: ['repair-csv', 'fix-encoding', 'validate-csv'],
+    relatedArticles: ['fix-csv-parsing-errors', 'fix-csv-encoding-issues', 'csv-delimiters-explained', 'diagnose-csv-file-errors']
+  },
+  'csv-to-vcf': {
+    h1Title: 'Convert CSV to VCF vCard Contacts',
+    metaDescription: 'Convert CSV contact lists into VCF vCards for iPhone, iCloud, Google Contacts, and Outlook without uploading your data.',
+    howToSteps: ['Upload a CSV with names, email addresses, phone numbers, or company details', 'Confirm automatic detection or manually map each contact field', 'Preview the contacts, choose vCard 3.0 or 4.0, and download the VCF'],
+    whyPoints: ['Field mapping instead of blind guessing', 'Preview before import', 'Supports names, email, phone, company, address, title, and notes', 'vCard 3.0 and 4.0 output', 'Local processing'],
+    faqs: [{ question: 'Which columns are detected?', answer: 'HappyCSV detects common name, first name, last name, email, phone or mobile, company, title, address, city, region, postal code, country, and notes headers.' }, { question: 'Can I map columns manually?', answer: 'Yes. Every supported vCard field has a selector, including phone type and address fields.' }, { question: 'Which vCard version should I choose for iPhone?', answer: 'vCard 3.0 is the safest default for broad device compatibility. Choose 4.0 when your destination explicitly supports the modern standard.' }],
+    relatedTools: ['vcf-to-csv', 'remove-duplicates', 'anonymize-data'],
+    relatedArticles: ['convert-csv-to-vcf']
+  },
+  'vcf-to-csv': {
+    h1Title: 'Convert VCF vCard Contacts to CSV',
+    metaDescription: 'Convert VCF and vCard contact exports into a clean CSV for editing, deduplication, and migration.',
+    howToSteps: ['Upload a VCF file', 'Review the extracted contact columns', 'Download the CSV contact list'],
+    whyPoints: ['Extracts common contact fields', 'CSV-ready output', 'Private local processing', 'Useful for contact cleanup'],
+    faqs: [{ question: 'Does it support multiple contacts?', answer: 'Yes. Multiple vCards in a single VCF are converted into multiple CSV rows.' }, { question: 'Are custom fields preserved?', answer: 'Recognized standard fields are normalized; other fields are retained using their property names when possible.' }],
+    relatedTools: ['csv-to-vcf', 'csv-editor', 'remove-duplicates'],
+    relatedArticles: ['convert-vcf-to-csv']
+  },
+  'csv-to-ndjson': {
+    h1Title: 'Convert CSV to NDJSON JSON Lines',
+    metaDescription: 'Convert every CSV row into newline-delimited JSON for APIs, logs, BigQuery, and developer data pipelines.',
+    howToSteps: ['Upload a CSV file', 'Review the JSON Lines output', 'Download the NDJSON file'],
+    whyPoints: ['One JSON object per row', 'Pipeline-friendly output', 'Private browser processing', 'No developer setup required'],
+    faqs: [{ question: 'What is NDJSON?', answer: 'NDJSON, also called JSON Lines, stores one valid JSON object on each line.' }, { question: 'Are nested columns created?', answer: 'CSV values remain row properties; use JSON tools when you need custom nesting.' }],
+    relatedTools: ['ndjson-to-csv', 'csv-to-json', 'json-to-csv'],
+    relatedArticles: ['csv-to-json', 'convert-csv-to-ndjson']
+  },
+  'ndjson-to-csv': {
+    h1Title: 'Convert NDJSON JSON Lines to CSV',
+    metaDescription: 'Flatten newline-delimited JSON records into a spreadsheet-ready CSV file in your browser.',
+    howToSteps: ['Upload an NDJSON or JSONL file', 'Review flattened fields', 'Download the CSV'],
+    whyPoints: ['Supports JSONL and NDJSON', 'Flattens nested objects', 'Private processing', 'Useful for logs and APIs'],
+    faqs: [{ question: 'What happens if one line is invalid?', answer: 'Processing stops and reports the line number so you can fix the source file.' }, { question: 'Are nested fields preserved?', answer: 'Nested object paths are represented as dotted column names.' }],
+    relatedTools: ['csv-to-ndjson', 'json-to-csv', 'csv-diagnostic'],
+    relatedArticles: ['convert-ndjson-to-csv']
+  },
+  'csv-to-geojson': {
+    h1Title: 'Convert CSV Latitude and Longitude to GeoJSON',
+    metaDescription: 'Convert CSV latitude and longitude columns into GeoJSON point features for maps and GIS workflows.',
+    howToSteps: ['Upload a CSV with latitude and longitude', 'Choose the coordinate columns', 'Download a GeoJSON FeatureCollection'],
+    whyPoints: ['Map-ready GeoJSON', 'Auto-detects common coordinate headers', 'Preserves other columns as properties', 'Local processing'],
+    faqs: [{ question: 'Which coordinate system is used?', answer: 'The output uses WGS84 longitude/latitude GeoJSON point coordinates.' }, { question: 'What happens to invalid coordinates?', answer: 'Rows with non-numeric coordinates are skipped and the result reports how many features were created.' }],
+    relatedTools: ['geojson-to-csv', 'csv-diagnostic'],
+    relatedArticles: ['convert-csv-to-geojson']
+  },
+  'geojson-to-csv': {
+    h1Title: 'Convert GeoJSON to CSV',
+    metaDescription: 'Flatten GeoJSON features and coordinates into a clean CSV for spreadsheets, reporting, and GIS data cleanup.',
+    howToSteps: ['Upload a GeoJSON file', 'Review feature properties and coordinates', 'Download the CSV'],
+    whyPoints: ['Feature properties become columns', 'Point coordinates become latitude and longitude', 'Private browser processing', 'Spreadsheet-ready output'],
+    faqs: [{ question: 'Does it support FeatureCollections?', answer: 'Yes. FeatureCollections and individual Features are supported.' }, { question: 'Are polygons flattened?', answer: 'Properties are preserved; point coordinates are exposed directly, while complex geometry remains limited.' }],
+    relatedTools: ['csv-to-geojson', 'csv-viewer'],
+    relatedArticles: ['convert-csv-to-geojson']
+  },
+  'csv-to-ics': {
+    h1Title: 'Convert CSV to ICS Calendar Events',
+    metaDescription: 'Convert CSV event rows into an ICS calendar file for Google Calendar, Outlook, Apple Calendar, and iPhone.',
+    howToSteps: ['Upload an event CSV', 'Choose the title and start/date columns', 'Download the ICS calendar file'],
+    whyPoints: ['Calendar-import ready', 'Supports start, end, description, and location', 'Private local conversion', 'Works without calendar credentials'],
+    faqs: [{ question: 'Which date formats work?', answer: 'ISO-style dates and values that your browser can parse are recommended. Review the result before importing.' }, { question: 'Does this connect to my calendar?', answer: 'No. It creates a local ICS file for you to import manually.' }],
+    relatedTools: ['ics-to-csv', 'csv-diagnostic'],
+    relatedArticles: ['convert-csv-to-ics-calendar']
+  },
+  'ics-to-csv': {
+    h1Title: 'Convert ICS Calendar Events to CSV',
+    metaDescription: 'Convert ICS calendar events into CSV for reporting, cleanup, analysis, or migration.',
+    howToSteps: ['Upload an ICS calendar file', 'Review event fields', 'Download the CSV'],
+    whyPoints: ['Extracts event dates and titles', 'Useful for calendar analysis', 'Private browser processing', 'No calendar login required'],
+    faqs: [{ question: 'Does it upload my calendar?', answer: 'No. The file is processed locally in your browser.' }, { question: 'Are recurring events expanded?', answer: 'The source event definitions are extracted; recurrence expansion is not performed automatically.' }],
+    relatedTools: ['csv-to-ics', 'csv-viewer'],
+    relatedArticles: ['convert-csv-to-ics-calendar']
+  },
+  'csv-to-sqlite': {
+    h1Title: 'Convert CSV to SQLite SQL',
+    metaDescription: 'Generate a SQLite table schema and safe INSERT script from CSV data for local databases and prototypes.',
+    howToSteps: ['Upload a CSV file', 'Choose a SQLite table name', 'Download and run the generated SQL script'],
+    whyPoints: ['SQLite-compatible identifiers', 'Basic type inference', 'Escaped values', 'Useful for local prototypes'],
+    faqs: [{ question: 'Does this create a binary database file?', answer: 'It creates a portable SQL schema and INSERT script that you can run with SQLite.' }, { question: 'Are values escaped?', answer: 'Values and identifiers are escaped for SQLite-compatible SQL output.' }],
+    relatedTools: ['csv-to-sql', 'sql-create-table', 'csv-diagnostic'],
+    relatedArticles: ['convert-csv-to-sqlite']
+  },
+  'csv-to-parquet': {
+    h1Title: 'Convert CSV to Parquet Online',
+    metaDescription: 'Convert CSV data to Apache Parquet in your browser for DuckDB, Python, analytics, and data pipelines without uploading your file.',
+    howToSteps: ['Upload a CSV file', 'Review the inferred columns', 'Download a Parquet file'],
+    whyPoints: ['Analytics-ready columnar output', 'Runs locally in a worker', 'Works with DuckDB and Python', 'No account required'],
+    faqs: [{ question: 'What is Parquet?', answer: 'Apache Parquet is a columnar file format designed for efficient analytics and data pipelines.' }, { question: 'Is my data uploaded?', answer: 'No. Conversion runs locally in your browser worker.' }],
+    relatedTools: ['parquet-to-csv', 'csv-to-sqlite', 'csv-to-ndjson'],
+    relatedArticles: ['convert-csv-to-parquet']
+  },
+  'parquet-to-csv': {
+    h1Title: 'Convert Parquet to CSV Online',
+    metaDescription: 'Open a Parquet file locally and export its rows to CSV for inspection, spreadsheets, and data sharing.',
+    howToSteps: ['Choose a Parquet file', 'Review the decoded table', 'Download the CSV'],
+    whyPoints: ['Reads Apache Parquet', 'Exports spreadsheet-ready CSV', 'Private browser processing', 'Useful for quick inspection'],
+    faqs: [{ question: 'Does it upload the Parquet file?', answer: 'No. The file is decoded locally in a browser worker.' }, { question: 'Can I use large Parquet files?', answer: 'The practical limit depends on your device memory; use the diagnostic preview and split large datasets when necessary.' }],
+    relatedTools: ['csv-to-parquet', 'csv-viewer', 'csv-diagnostic'],
+    relatedArticles: ['convert-parquet-to-csv']
+  },
+  'csv-schema': {
+    h1Title: 'Generate a JSON Schema from CSV',
+    metaDescription: 'Infer a practical JSON Schema from CSV headers and values in your browser for APIs, validation, and data contracts.',
+    howToSteps: ['Upload a representative CSV file', 'Review the inferred field types and required columns', 'Download the JSON Schema'],
+    whyPoints: ['Useful for API contracts', 'Infers common primitive types', 'Runs privately in your browser', 'Strict additional-property defaults'],
+    faqs: [{ question: 'Does the schema change my CSV?', answer: 'No. It creates a separate JSON Schema file and leaves your source untouched.' }, { question: 'Can I customize the schema?', answer: 'Use the generated schema as a starting point, then refine descriptions, formats, and constraints for your application.' }],
+    relatedTools: ['csv-to-json', 'validate-json', 'csv-diagnostic'],
+    relatedArticles: ['diagnose-csv-file-errors']
+  },
+  'csv-formula-scanner': {
+    h1Title: 'Scan CSV Files for Spreadsheet Formulas',
+    metaDescription: 'Find formula-like values in CSV files before opening them in Excel or Google Sheets and review a safe findings report locally.',
+    howToSteps: ['Upload the CSV you plan to open in a spreadsheet', 'Review formula-like cells and their row numbers', 'Remove or verify findings before sharing the file'],
+    whyPoints: ['Catches common formula prefixes', 'Preserves the source file', 'Creates a reviewable CSV report', 'Helpful for safer data exchange'],
+    faqs: [{ question: 'Does scanning execute formulas?', answer: 'No. The scanner only checks text patterns and never evaluates spreadsheet formulas.' }, { question: 'Why are negative numbers excluded?', answer: 'Normal numeric values such as -12.5 are not formula injections, so the scanner avoids reporting them as suspicious.' }],
+    relatedTools: ['csv-to-excel', 'csv-diagnostic', 'csv-viewer'],
+    relatedArticles: ['diagnose-csv-file-errors']
+  },
+  'change-csv-delimiter': {
+    h1Title: 'Change a CSV Delimiter Online',
+    metaDescription: 'Convert comma, tab, semicolon, or pipe-delimited files into the delimiter your spreadsheet or import system expects.',
+    howToSteps: ['Choose the input delimiter or use auto-detect', 'Select the delimiter your destination expects', 'Download the converted CSV and verify a few rows'],
+    whyPoints: ['Supports comma, tab, semicolon, and pipe', 'Quotes fields correctly', 'Useful for regional spreadsheet settings', 'Private browser processing'],
+    faqs: [{ question: 'Which delimiters are supported?', answer: 'Comma, tab, semicolon, and pipe delimiters are supported.' }, { question: 'Will quoted commas remain safe?', answer: 'Yes. The CSV parser understands quoted fields and re-serializes them for the new delimiter.' }],
+    relatedTools: ['csv-diagnostic', 'repair-csv', 'csv-viewer'],
+    relatedArticles: ['csv-delimiters-explained']
+  },
+  'csv-stats': {
+    h1Title: 'Count CSV Rows and Columns Online',
+    metaDescription: 'Count rows and columns, inspect headers, and check CSV file size privately in your browser.',
+    howToSteps: ['Choose a CSV file', 'Review its row count, column count, and headers', 'Download the small JSON report if needed'],
+    whyPoints: ['Instant file profile', 'Useful before imports', 'No upload required', 'Simple JSON report'],
+    faqs: [{ question: 'Does the count include the header row?', answer: 'The row count reports data rows and treats the first row as headers.' }],
+    relatedTools: ['csv-diagnostic', 'csv-viewer', 'data-profiler']
+  },
+  'csv-unique-values': {
+    h1Title: 'Extract Unique Values from a CSV Column',
+    metaDescription: 'Create a sorted, deduplicated list from any CSV column for filters, validation lists, and data cleanup.',
+    howToSteps: ['Upload a CSV', 'Choose the column to inspect', 'Download the unique-value list'],
+    whyPoints: ['Removes duplicates', 'Skips blank values', 'Sorts for easy review', 'Runs locally'],
+    faqs: [{ question: 'Are values case-sensitive?', answer: 'Distinct values are retained as written, then sorted case-insensitively for readability.' }],
+    relatedTools: ['csv-stats', 'csv-editor', 'csv-diagnostic']
+  },
+  'csv-fix-headers': {
+    h1Title: 'Fix and Normalize CSV Headers',
+    metaDescription: 'Trim, normalize, and deduplicate CSV headers into safe machine-friendly names before importing your data.',
+    howToSteps: ['Upload the CSV', 'Review normalized lowercase headers', 'Download the repaired file'],
+    whyPoints: ['Removes awkward punctuation', 'Creates names for blank headers', 'Adds stable suffixes to duplicates', 'Preserves row values'],
+    faqs: [{ question: 'Will data rows be changed?', answer: 'Only the header names are changed; cell values and row order are preserved.' }],
+    relatedTools: ['csv-duplicate-columns', 'csv-diagnostic', 'csv-viewer']
+  },
+  'csv-duplicate-columns': {
+    h1Title: 'Find Duplicate CSV Column Headers',
+    metaDescription: 'Detect duplicate and empty CSV headers before an import creates ambiguous columns or overwrites data.',
+    howToSteps: ['Upload the CSV', 'Review duplicate and empty header findings', 'Fix headers or download the JSON report'],
+    whyPoints: ['Finds repeated names', 'Counts empty headers', 'Leaves source untouched', 'Useful before database imports'],
+    faqs: [{ question: 'Does this change my CSV?', answer: 'No. It produces a report only. Use Fix CSV Headers when you want a repaired copy.' }],
+    relatedTools: ['csv-fix-headers', 'csv-diagnostic', 'csv-stats']
+  },
 };
 
 function createFallbackSEO(tool: ToolConfig): ToolSEO {

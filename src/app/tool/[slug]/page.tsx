@@ -171,7 +171,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f7d57]">Quick start</p>
               <h2 id="quick-start-heading" className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#51715a]">Everything runs in your browser, so you can test the workflow with a sample file before using production data.</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#51715a]">Everything runs in your browser, so you can test the workflow with sample data when available before using production files.</p>
               <p className="mt-4 text-sm font-semibold text-[#2f7d57]">Output: <span className="font-normal text-[#51715a]">{guidance.output}</span></p>
             </div>
             <ol className="space-y-3" aria-label="Quick start steps">

@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'About HappyCSV',
-  description: 'Learn why HappyCSV builds private, browser-based tools for working with CSV and spreadsheet data.',
+  description: 'Learn why HappyCSV builds private, browser-based tools for working with everyday data files.',
   alternates: { canonical: '/about' },
 };
 

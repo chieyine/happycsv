@@ -23,6 +23,7 @@ import EditablePreview from "./EditablePreview";
 import WorkflowStepper from "./WorkflowStepper";
 import PrivacyTrustPanel from "./PrivacyTrustPanel";
 import ResultPreview from "./ResultPreview";
+import { detectContactMapping, findHeaderByAliases, VCARD_FIELDS, type VCardField, type VCardMapping } from "@/lib/contact-mapping";
 
 type ToolState = "IDLE" | "CONFIGURE" | "READY" | "PROCESSING" | "SUCCESS" | "ERROR";
 type ToolResult = { blob: Blob; fileName: string } | null;
@@ -43,6 +44,67 @@ const RELATED_TOOL_SLUGS: Record<string, string[]> = {
   VALIDATE_CSV: ['repair-csv', 'fix-encoding', 'quality-score'],
   DATA_PROFILE: ['column-statistics', 'quality-score', 'missing-values'],
   PDF_TO_CSV: ['excel-to-csv', 'csv-to-json', 'validate-csv'],
+  JOIN: ['merge-csv', 'compare-files', 'data-profiler'],
+  CSV_DIAGNOSTIC: ['repair-csv', 'fix-encoding', 'validate-csv'],
+  CSV_TO_VCF: ['vcf-to-csv', 'remove-duplicates', 'anonymize-data'],
+  VCF_TO_CSV: ['csv-to-vcf', 'validate-csv', 'remove-duplicates'],
+  CSV_TO_NDJSON: ['ndjson-to-csv', 'csv-to-json', 'csv-to-sql'],
+  NDJSON_TO_CSV: ['csv-to-ndjson', 'json-to-csv', 'validate-csv'],
+  CSV_TO_GEOJSON: ['geojson-to-csv', 'csv-viewer', 'csv-diagnostic'],
+  GEOJSON_TO_CSV: ['csv-to-geojson', 'csv-viewer', 'csv-diagnostic'],
+  CSV_TO_ICS: ['ics-to-csv', 'csv-viewer', 'csv-diagnostic'],
+  ICS_TO_CSV: ['csv-to-ics', 'csv-viewer', 'csv-diagnostic'],
+  CSV_TO_SQLITE: ['csv-to-sql', 'csv-to-json', 'csv-diagnostic'],
+  CSV_TO_PARQUET: ['parquet-to-csv', 'csv-to-ndjson', 'csv-to-sqlite'],
+  PARQUET_TO_CSV: ['csv-to-parquet', 'csv-viewer', 'csv-diagnostic'],
+  CSV_TO_SCHEMA: ['csv-diagnostic', 'csv-to-json', 'validate-csv'],
+  FORMULA_SCAN: ['csv-to-excel', 'csv-diagnostic', 'csv-viewer'],
+  CSV_REDELIMITER: ['csv-diagnostic', 'repair-csv', 'change-csv-delimiter'],
+  CSV_STATS: ['csv-diagnostic', 'csv-viewer', 'data-profiler'],
+  CSV_UNIQUE_VALUES: ['csv-stats', 'csv-diagnostic', 'csv-editor'],
+  CSV_FIX_HEADERS: ['csv-diagnostic', 'csv-duplicate-columns', 'csv-viewer'],
+  CSV_DUPLICATE_COLUMNS: ['csv-fix-headers', 'csv-diagnostic', 'csv-viewer'],
+};
+
+const ContactPreview = ({ file, mapping, version, phoneType }: { file: File; mapping: VCardMapping; version: string; phoneType: string }) => {
+  const [rows, setRows] = useState<Record<string, string>[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    Papa.parse<Record<string, string>>(file, {
+      worker: true,
+      header: true,
+      preview: 3,
+      skipEmptyLines: true,
+      complete: (result) => { if (!cancelled) setRows(result.data); },
+      error: () => { if (!cancelled) setRows([]); },
+    });
+    return () => { cancelled = true; };
+  }, [file]);
+  const value = (row: Record<string, string>, field: VCardField) => String(mapping[field] ? row[mapping[field]] || '' : '').trim();
+  return (
+    <div className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div><p className="text-sm font-bold text-indigo-900">Contact preview</p><p className="text-xs text-indigo-700">Showing the first {Math.min(rows.length, 3)} mapped contact(s).</p></div>
+        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-indigo-700">vCard {version} · {phoneType}</span>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        {rows.map((row, index) => {
+          const name = value(row, 'fullName') || `${value(row, 'firstName')} ${value(row, 'lastName')}`.trim() || `Contact ${index + 1}`;
+          return <div key={index} className="rounded-xl border border-indigo-100 bg-white p-3 text-sm text-slate-700"><p className="font-semibold text-slate-900">{name}</p>{value(row, 'organization') && <p className="mt-1 text-xs text-slate-500">{value(row, 'organization')}</p>}{value(row, 'email') && <p className="mt-2 truncate text-xs">{value(row, 'email')}</p>}{value(row, 'phone') && <p className="text-xs">{value(row, 'phone')}</p>}</div>;
+        })}
+      </div>
+    </div>
+  );
+};
+
+const MappingPreview = ({ file, fields }: { file: File; fields: Array<{ label: string; column: string }> }) => {
+  const [rows, setRows] = useState<Record<string, string>[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    Papa.parse<Record<string, string>>(file, { worker: true, header: true, preview: 2, skipEmptyLines: true, complete: (result) => { if (!cancelled) setRows(result.data); }, error: () => { if (!cancelled) setRows([]); } });
+    return () => { cancelled = true; };
+  }, [file]);
+  return <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-sm font-bold text-slate-800">Output preview</p><p className="mt-1 text-xs text-slate-500">Confirm the selected fields before downloading.</p><div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="min-w-full text-left text-xs"><thead className="border-b border-slate-200 bg-slate-50"><tr>{fields.map((field) => <th key={field.label} className="whitespace-nowrap px-3 py-2 font-semibold text-slate-600">{field.label}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index} className="border-b border-slate-100 last:border-0">{fields.map((field) => <td key={field.label} className="max-w-[220px] truncate px-3 py-2 text-slate-700">{field.column ? row[field.column] || '—' : 'Auto-detect'}</td>)}</tr>)}</tbody></table></div></div>;
 };
 
 const EncodingPreview = ({ file, encoding }: { file: File; encoding: string }) => {
@@ -107,6 +169,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [result, setResult] = useState<ToolResult>(null);
   const [options, setOptions] = useState<any>({});
   const [headers, setHeaders] = useState<string[]>([]);
+  const [secondaryHeaders, setSecondaryHeaders] = useState<string[]>([]);
   const [analysisTab, setAnalysisTab] = useState<'preview' | 'edit' | 'summary' | 'validation'>('preview');
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [sampleLoading, setSampleLoading] = useState(false);
@@ -121,6 +184,19 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   useEffect(() => {
     track('tool_viewed', { tool: tool.slug, category: tool.category });
   }, [tool.category, tool.slug]);
+
+  useEffect(() => {
+    if (tool.action !== 'CSV_TO_VCF' || headers.length === 0) return;
+    const detected = detectContactMapping(headers);
+    setOptions((current: any) => {
+      const currentMapping = (current.contactMapping || {}) as VCardMapping;
+      const contactMapping = Object.fromEntries(VCARD_FIELDS.map(([field]) => [
+        field,
+        currentMapping[field] && headers.includes(currentMapping[field] as string) ? currentMapping[field] : detected[field] || '',
+      ]));
+      return { ...current, contactMapping, vcardVersion: current.vcardVersion || '3.0', phoneType: current.phoneType || 'CELL' };
+    });
+  }, [headers, tool.action]);
 
   useEffect(() => {
     if (!result?.blob) {
@@ -217,6 +293,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setNotice(null);
     setResult(null);
     setHeaders([]);
+    setSecondaryHeaders([]);
     if (acceptedFiles.length === 0) return;
     const oversized = acceptedFiles.find(file => file.size > MAX_FILE_SIZE);
     if (oversized) {
@@ -270,6 +347,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           }
         }
       });
+      if (acceptedFiles.length > 1 && /\.csv$/i.test(acceptedFiles[1].name)) {
+        Papa.parse(acceptedFiles[1], { header: true, preview: 1, complete: (results) => setSecondaryHeaders(results.meta.fields || []) });
+      }
     } else if (acceptedFiles.length > 0 && /\.(xlsx|xls)$/i.test(acceptedFiles[0].name)) {
       workerRef.current?.postMessage({ action: 'INSPECT_FILE', files: [acceptedFiles[0]] });
     }
@@ -318,7 +398,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const effectiveMaxFiles = tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) ? MAX_BATCH_FILES : tool.maxFiles;
   
   // Check if this tool needs file ordering (merge, compare)
-  const showFileOrder = tool.action === 'MERGE' || tool.action === 'COMPARE';
+  const showFileOrder = tool.action === 'MERGE' || tool.action === 'COMPARE' || tool.action === 'JOIN';
   
   // Handler for FileQueue changes
   const handleFilesChange = useCallback((newFiles: File[]) => {
@@ -338,9 +418,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setBatchMode(Boolean(tool.supportsBatch && BATCH_SAFE_ACTIONS.has(tool.action) && newFiles.length > 1));
     if (newFiles.length === 0) {
       setHeaders([]);
+      setSecondaryHeaders([]);
       setStatus(tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
       return;
     }
+    setSecondaryHeaders([]);
     
     // Re-parse headers from first file if changed
     if (newFiles.length > 0 && /\.csv$/i.test(newFiles[0].name)) {
@@ -353,6 +435,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       }
         }
       });
+      if (newFiles.length > 1 && /\.csv$/i.test(newFiles[1].name)) {
+        Papa.parse(newFiles[1], { header: true, preview: 1, complete: (results) => setSecondaryHeaders(results.meta.fields || []) });
+      }
     } else if (newFiles.length > 0 && /\.(xlsx|xls)$/i.test(newFiles[0].name)) {
       workerRef.current?.postMessage({ action: 'INSPECT_FILE', files: [newFiles[0]] });
     }
@@ -362,7 +447,13 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     if (files.length === 0 && tool.action !== 'MOCK_DATA') return;
     const processingOptions = tool.action === 'FILTER'
       ? { ...options, column: options.column || headers[0], operator: options.operator || 'contains' }
-      : options;
+      : tool.action === 'CSV_UNIQUE_VALUES'
+        ? { ...options, column: options.column || headers[0] }
+        : tool.action === 'JOIN'
+          ? { ...options, leftColumn: options.leftColumn || headers[0], rightColumn: options.rightColumn || secondaryHeaders[0] }
+        : tool.action === 'CSV_TO_ICS'
+          ? { ...options, startColumn: options.startColumn || headers[0] }
+          : options;
     const requiredOptions: Partial<Record<typeof tool.action, Array<[string, string]>>> = {
       SPLIT_COLUMN: [['column', 'Choose the column to split.']],
       SMART_SPLIT: [['columnToSplit', 'Choose the name column to split.']],
@@ -373,6 +464,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       ENCRYPT: [['password', 'Enter a password with at least 8 characters.']],
       DECRYPT: [['password', 'Enter the password used to encrypt this file.']],
       FILTER: [['column', 'Choose the column to filter.']],
+      JOIN: [['leftColumn', 'Choose the matching column from the first file.'], ['rightColumn', 'Choose the matching column from the second file.']],
+      CSV_TO_ICS: [['startColumn', 'Choose the event start/date column.']],
+      CSV_UNIQUE_VALUES: [['column', 'Choose a column.']],
     };
     const missing = requiredOptions[tool.action]?.find(([key]) => !processingOptions[key]);
     if (missing) {
@@ -420,6 +514,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setNotice(null);
     setOptions({});
     setHeaders([]);
+    setSecondaryHeaders([]);
     setProgress(0);
     setAnalysisTab('preview');
     resultViewedRef.current = false;
@@ -652,7 +747,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </div>
                 
                 {/* Tab Content */}
-                {analysisTab === 'preview' && <FilePreview file={files[0]} />}
+                {analysisTab === 'preview' && <FilePreview file={files[0]} maxRows={tool.action === 'CSV_VIEW' ? 500 : 5} interactive={tool.action === 'CSV_VIEW'} />}
                 {analysisTab === 'edit' && /\.csv$/i.test(files[0].name) && <EditablePreview file={files[0]} />}
                 {analysisTab === 'edit' && !/\.csv$/i.test(files[0].name) && (
                   <div className="p-6 text-center text-slate-500 bg-slate-50 rounded-xl">
@@ -876,7 +971,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
               {/* ... (Include other tools logic here, ensuring styling) ... */}
                {tool.action === 'CSV_TO_SQL' && (
-                <div>
+                <div className="space-y-4">
                   <label className="block text-sm font-bold text-slate-700 mb-2">Table Name</label>
                   <input
                     type="text"
@@ -885,6 +980,166 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                     defaultValue="my_table"
                     onChange={(e) => setOptions({ ...options, tableName: e.target.value })}
                   />
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">SQL dialect</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.dialect || 'ansi'} onChange={(e) => setOptions({ ...options, dialect: e.target.value })}>
+                      <option value="ansi">ANSI / PostgreSQL-style</option>
+                      <option value="postgres">PostgreSQL</option>
+                      <option value="mysql">MySQL</option>
+                      <option value="sqlite">SQLite</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {tool.action === 'JOIN' && (
+                <div className="space-y-5">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">First file column</label>
+                      <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.leftColumn || headers[0] || ''} onChange={(e) => setOptions({ ...options, leftColumn: e.target.value })}>
+                        {headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Second file column</label>
+                      <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.rightColumn || secondaryHeaders[0] || ''} onChange={(e) => setOptions({ ...options, rightColumn: e.target.value })}>
+                        {(secondaryHeaders.length ? secondaryHeaders : headers).map((header) => <option key={header} value={header}>{header}</option>)}
+                      </select>
+                      <p className="mt-2 text-xs text-slate-500">The second file&apos;s headers are loaded when both files are selected.</p>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Join type</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.joinType || 'left'} onChange={(e) => setOptions({ ...options, joinType: e.target.value })}>
+                      <option value="left">Left join — keep every row from file 1</option>
+                      <option value="inner">Inner join — only matching rows</option>
+                      <option value="right">Right join — keep every row from file 2</option>
+                      <option value="full">Full join — keep all rows</option>
+                      <option value="anti">Unmatched from file 1</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {tool.action === 'CSV_TO_GEOJSON' && (
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Latitude column</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.latitudeColumn || ''} onChange={(e) => setOptions({ ...options, latitudeColumn: e.target.value })}>
+                      <option value="">Auto-detect</option>{headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Longitude column</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.longitudeColumn || ''} onChange={(e) => setOptions({ ...options, longitudeColumn: e.target.value })}>
+                      <option value="">Auto-detect</option>{headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                    </select>
+                  </div>
+                {files[0] && <MappingPreview file={files[0]} fields={[{ label: 'Latitude', column: options.latitudeColumn || findHeaderByAliases(headers, ['lat', 'latitude', 'y']) }, { label: 'Longitude', column: options.longitudeColumn || findHeaderByAliases(headers, ['lon', 'lng', 'longitude', 'x']) }]} />}
+                </div>
+              )}
+
+              {tool.action === 'CSV_TO_VCF' && (
+                <div className="space-y-5">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">vCard version</label>
+                      <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-indigo-500" value={options.vcardVersion || '3.0'} onChange={(e) => setOptions({ ...options, vcardVersion: e.target.value })}>
+                        <option value="3.0">vCard 3.0 — widest device support</option>
+                        <option value="4.0">vCard 4.0 — modern standard</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">Phone type</label>
+                      <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-indigo-500" value={options.phoneType || 'CELL'} onChange={(e) => setOptions({ ...options, phoneType: e.target.value })}>
+                        <option value="CELL">Mobile / cell</option>
+                        <option value="WORK">Work</option>
+                        <option value="HOME">Home</option>
+                        <option value="VOICE">Voice / other</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <div><label className="block text-sm font-bold text-slate-700">Map your CSV columns</label><p className="mt-1 text-xs text-slate-500">We detected likely fields. Confirm or change them before exporting contacts.</p></div>
+                      <button type="button" className="text-xs font-semibold text-indigo-700 hover:underline" onClick={() => setOptions({ ...options, contactMapping: detectContactMapping(headers) })}>Reset automatic mapping</button>
+                    </div>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {VCARD_FIELDS.map(([field, label]) => (
+                        <div key={field}>
+                          <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</label>
+                          <select className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-indigo-500" value={options.contactMapping?.[field] ?? detectContactMapping(headers)[field] ?? ''} onChange={(e) => setOptions({ ...options, contactMapping: { ...(options.contactMapping || detectContactMapping(headers)), [field]: e.target.value } })}>
+                            <option value="">Not mapped</option>
+                            {headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  {files[0] && <ContactPreview file={files[0]} mapping={(options.contactMapping || detectContactMapping(headers)) as VCardMapping} version={options.vcardVersion || '3.0'} phoneType={options.phoneType || 'CELL'} />}
+                </div>
+              )}
+
+              {tool.action === 'CSV_TO_ICS' && (
+                <div className="grid gap-5 md:grid-cols-2">
+                  {([
+                    ['summaryColumn', 'Event title', 'summary'],
+                    ['startColumn', 'Start/date column', 'start'],
+                    ['endColumn', 'End column (optional)', 'end'],
+                    ['descriptionColumn', 'Description (optional)', 'description'],
+                    ['locationColumn', 'Location (optional)', 'location'],
+                  ] as const).map(([key, label, placeholder]) => (
+                    <div key={key}>
+                      <label className="block text-sm font-bold text-slate-700 mb-2">{label}</label>
+                      <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options[key] || ''} onChange={(e) => setOptions({ ...options, [key]: e.target.value })}>
+                        <option value="">Auto-detect {placeholder}</option>{headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                      </select>
+                    </div>
+                  ))}
+                  {files[0] && <MappingPreview file={files[0]} fields={[{ label: 'Title', column: options.summaryColumn || findHeaderByAliases(headers, ['summary', 'subject', 'title', 'event']) || headers[0] || '' }, { label: 'Start', column: options.startColumn || findHeaderByAliases(headers, ['start', 'startdate', 'startdatetime', 'date']) || headers[0] || '' }, { label: 'End', column: options.endColumn || findHeaderByAliases(headers, ['end', 'enddate', 'enddatetime']) }, { label: 'Location', column: options.locationColumn || findHeaderByAliases(headers, ['location', 'venue', 'place']) }]} />}
+                </div>
+              )}
+
+              {tool.action === 'CSV_TO_SQLITE' && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">SQLite table name</label>
+                  <input type="text" defaultValue="data" className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" onChange={(e) => setOptions({ ...options, tableName: e.target.value })} />
+                  <p className="mt-2 text-xs text-slate-500">The download is a safe SQLite schema and INSERT script that you can run with sqlite3 or import into a local database.</p>
+                </div>
+              )}
+
+              {tool.action === 'CSV_REDELIMITER' && (
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Input delimiter</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.inputDelimiter || 'auto'} onChange={(e) => setOptions({ ...options, inputDelimiter: e.target.value })}>
+                      <option value="auto">Auto-detect</option>
+                      <option value=",">Comma (,)</option>
+                      <option value="\t">Tab</option>
+                      <option value=";">Semicolon (;)</option>
+                      <option value="|">Pipe (|)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Output delimiter</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.outputDelimiter || ','} onChange={(e) => setOptions({ ...options, outputDelimiter: e.target.value })}>
+                      <option value=",">Comma (,)</option>
+                      <option value="\t">Tab</option>
+                      <option value=";">Semicolon (;)</option>
+                      <option value="|">Pipe (|)</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {tool.action === 'CSV_UNIQUE_VALUES' && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Column</label>
+                  <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.column || headers[0] || ''} onChange={(e) => setOptions({ ...options, column: e.target.value })}>
+                    {headers.map((header) => <option key={header} value={header}>{header}</option>)}
+                  </select>
+                  <p className="mt-2 text-xs text-slate-500">Empty values are skipped and the remaining values are sorted for easy reuse.</p>
                 </div>
               )}
 
@@ -1259,6 +1514,15 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                       defaultValue="my_table"
                       onChange={(e) => setOptions({ ...options, tableName: e.target.value })}
                     />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">SQL dialect</label>
+                    <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.dialect || 'ansi'} onChange={(e) => setOptions({ ...options, dialect: e.target.value })}>
+                      <option value="ansi">ANSI / PostgreSQL-style</option>
+                      <option value="postgres">PostgreSQL</option>
+                      <option value="mysql">MySQL</option>
+                      <option value="sqlite">SQLite</option>
+                    </select>
                   </div>
                   {(tool.action === 'SQL_UPDATE' || tool.action === 'SQL_DELETE') && (
                     <div>

@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">1. No Server Uploads</h2>
           <p>
             Unlike other online tools, HappyCSV processes your files <strong>100% Client-Side</strong>. 
-            This means your CSV and Excel files never leave your computer. They are processed locally in your browser using Web Assembly and JavaScript workers.
+            This means your supported files—CSV, Excel, JSON, contacts, calendars, and more—never leave your computer. They are processed locally in your browser using Web Assembly and JavaScript workers.
           </p>
           <p>
             We do not have a database of your files. We cannot see, read, or sell your data because we never receive it.

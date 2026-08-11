@@ -103,7 +103,7 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
           }
           if (mixedCase) {
             suggested.push({
-              slug: 'case-convert',
+              slug: 'case-converter',
               title: 'Standardize Case',
               description: 'Convert to Title Case, UPPER, or lower',
               icon: <Type className="w-4 h-4" />,

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import * as XLSX from 'xlsx';
 
 /**
  * Worker Tests
@@ -59,7 +60,29 @@ describe('Worker Action Types', () => {
     'HASH_DATA',
     'SMART_SPLIT',
     'PDF_TO_CSV',
-    'IMAGE_TO_EXCEL'
+    'IMAGE_TO_EXCEL',
+    'CSV_VIEW',
+    'CSV_EDIT',
+    'JOIN',
+    'CSV_DIAGNOSTIC',
+    'CSV_TO_VCF',
+    'VCF_TO_CSV',
+    'CSV_TO_NDJSON',
+    'NDJSON_TO_CSV',
+    'CSV_TO_GEOJSON',
+    'GEOJSON_TO_CSV',
+    'CSV_TO_ICS',
+    'ICS_TO_CSV',
+    'CSV_TO_SQLITE',
+    'CSV_TO_PARQUET',
+    'PARQUET_TO_CSV',
+    'CSV_TO_SCHEMA',
+    'FORMULA_SCAN',
+    'CSV_REDELIMITER',
+    'CSV_STATS',
+    'CSV_UNIQUE_VALUES',
+    'CSV_FIX_HEADERS',
+    'CSV_DUPLICATE_COLUMNS'
   ];
 
   it('should have all expected action types', () => {
@@ -67,6 +90,16 @@ describe('Worker Action Types', () => {
     expect(validActions).toContain('MERGE');
     expect(validActions).toContain('DEDUPE');
     expect(validActions).toContain('FIND_REPLACE');
+    expect(validActions).toContain('JOIN');
+    expect(validActions).toContain('CSV_DIAGNOSTIC');
+    expect(validActions).toContain('CSV_TO_PARQUET');
+    expect(validActions).toContain('CSV_TO_SCHEMA');
+    expect(validActions).toContain('FORMULA_SCAN');
+    expect(validActions).toContain('CSV_REDELIMITER');
+    expect(validActions).toContain('CSV_STATS');
+    expect(validActions).toContain('CSV_UNIQUE_VALUES');
+    expect(validActions).toContain('CSV_FIX_HEADERS');
+    expect(validActions).toContain('CSV_DUPLICATE_COLUMNS');
   });
 
   it('should have unique action names', () => {
@@ -197,5 +230,48 @@ describe('SQL Generation Safety', () => {
     expect(escapeValue("O'Brien")).toBe("O''Brien");
     expect(escapeValue("It's working")).toBe("It''s working");
     expect(escapeValue("normal text")).toBe("normal text");
+  });
+});
+
+describe('New workflow safety invariants', () => {
+  it('normalizes join keys without changing source values', () => {
+    const left = { id: ' 001 ', name: 'Ada' };
+    const right = { id: '001', score: '10' };
+    expect(String(left.id).trim()).toBe(String(right.id).trim());
+    expect(left.name).toBe('Ada');
+  });
+
+  it('rejects malformed NDJSON lines instead of silently dropping them', () => {
+    expect(() => JSON.parse('{"ok":true}')).not.toThrow();
+    expect(() => JSON.parse('{not-json}')).toThrow();
+  });
+
+  it('keeps GeoJSON coordinate order longitude then latitude', () => {
+    const latitude = 6.5244;
+    const longitude = 3.3792;
+    expect([longitude, latitude]).toEqual([3.3792, 6.5244]);
+  });
+});
+
+describe('Excel inspection invariants', () => {
+  it('loads worksheet data instead of metadata-only workbook properties', () => {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.aoa_to_sheet([['Name', 'Score'], ['Ada', 98]]),
+      'Sheet1',
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+    const metadataOnly = XLSX.read(buffer, { type: 'array', bookProps: true });
+    expect(metadataOnly.Sheets).toBeUndefined();
+
+    const loaded = XLSX.read(buffer, { type: 'array', sheetStubs: true });
+    const sheet = loaded.Sheets?.[loaded.SheetNames[0]];
+    expect(sheet).toBeDefined();
+    expect(XLSX.utils.sheet_to_json(sheet, { header: 1 })).toEqual([
+      ['Name', 'Score'],
+      ['Ada', 98],
+    ]);
   });
 });

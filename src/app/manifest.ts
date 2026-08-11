@@ -4,9 +4,9 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'HappyCSV - Free Online Data Tools',
+    name: 'HappyCSV - Private Online Data Tools',
     short_name: 'HappyCSV',
-    description: 'Private browser-based tools for merging, cleaning, converting, and analyzing CSV files.',
+    description: 'Private browser-based tools for cleaning, converting, analyzing, and preparing everyday data files.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f8fafc',

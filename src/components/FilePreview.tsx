@@ -2,20 +2,22 @@
 
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
-import { Loader2, FileSpreadsheet, AlertCircle } from "lucide-react";
+import { Loader2, FileSpreadsheet, AlertCircle, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface FilePreviewProps {
   file: File;
   maxRows?: number;
+  interactive?: boolean;
   className?: string;
 }
 
-export default function FilePreview({ file, maxRows = 5, className }: FilePreviewProps) {
+export default function FilePreview({ file, maxRows = 5, interactive = false, className }: FilePreviewProps) {
   const [data, setData] = useState<string[][]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     if (!file) return;
@@ -24,6 +26,7 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
     setLoading(true);
     setError(null);
     setData([]);
+    setSearch("");
 
     try {
       if (file.type === "text/csv" || /\.csv$/i.test(file.name)) {
@@ -124,6 +127,9 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
 
   const headers = data[0];
   const rows = data.slice(1);
+  const visibleRows = interactive && search.trim()
+    ? rows.filter((row) => row.some((cell) => cell.toLowerCase().includes(search.trim().toLowerCase())))
+    : rows;
 
   return (
     <motion.div 
@@ -131,9 +137,12 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
       animate={{ opacity: 1, y: 0 }}
       className={cn("w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm", className)}
     >
-      <div className="bg-slate-50 px-4 py-2 border-b border-slate-200 flex justify-between items-center">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">File Preview</span>
-        <span className="text-xs text-slate-400">{file.name}</span>
+        <div className="flex items-center gap-3">
+          {interactive && <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search rows" className="w-28 bg-transparent outline-none placeholder:text-slate-400" /></label>}
+          <span className="text-xs text-slate-400">{file.name}</span>
+        </div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left">
@@ -147,7 +156,7 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
+            {visibleRows.map((row, i) => (
               <tr key={i} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
                 {row.map((cell, j) => (
                   <td key={j} className="px-4 py-2.5 text-slate-600 whitespace-nowrap max-w-[200px] truncate">
@@ -159,7 +168,8 @@ export default function FilePreview({ file, maxRows = 5, className }: FilePrevie
           </tbody>
         </table>
       </div>
-      {rows.length >= maxRows && (
+      {interactive && search && <div className="border-t border-slate-200 bg-emerald-50 px-4 py-2 text-center text-xs text-emerald-700">Showing {visibleRows.length} matching row(s)</div>}
+      {!interactive && rows.length >= maxRows && (
         <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
           <span className="text-xs text-slate-400 italic">Showing first {maxRows} rows</span>
         </div>
