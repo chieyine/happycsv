@@ -3,7 +3,8 @@ import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
 import _ from 'lodash';
 import { parseFullName } from 'parse-full-name';
-import { sanitizeTabularData } from '@/lib/export-safety';
+import { safeSpreadsheetValue, sanitizeTabularData } from '@/lib/export-safety';
+import { VCARD_ALIASES, normalizeContactHeader } from '@/lib/contact-mapping';
 // Heavy libraries loaded dynamically when needed to reduce initial bundle size
 // PDF.js and Tesseract.js are only imported when their respective actions are called
 
@@ -19,21 +20,58 @@ type Row = Record<string, unknown>;
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const MAX_BATCH_TOTAL_SIZE = 500 * 1024 * 1024;
-const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const quoteSqlIdentifier = (value: unknown): string => {
-  const identifier = String(value ?? '').trim();
-  if (!IDENTIFIER_RE.test(identifier)) throw new Error(`Invalid SQL identifier: ${identifier}`);
-  return `"${identifier.replace(/"/g, '""')}"`;
+type SqlDialect = 'ansi' | 'mysql' | 'postgres' | 'sqlite';
+const getSqlDialect = (value: unknown, fallback: SqlDialect = 'ansi'): SqlDialect => {
+  const dialect = String(value ?? fallback).toLowerCase();
+  return dialect === 'mysql' || dialect === 'postgres' || dialect === 'sqlite' ? dialect : fallback;
 };
-const escapeSqlValue = (value: unknown): string => {
+const quoteSqlIdentifier = (value: unknown, dialect: SqlDialect = 'ansi'): string => {
+  const identifier = String(value ?? '').trim();
+  if (!identifier || identifier.length > 128 || /[\u0000-\u001F\u007F]/.test(identifier)) {
+    throw new Error(`Invalid SQL identifier: ${identifier || '(empty)'}`);
+  }
+  const quote = dialect === 'mysql' ? '`' : '"';
+  return `${quote}${identifier.replaceAll(quote, `${quote}${quote}`)}${quote}`;
+};
+const escapeSqlValue = (value: unknown, dialect: SqlDialect = 'ansi'): string => {
   if (value === null || value === undefined) return 'NULL';
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
-  return `'${String(value).replace(/'/g, "''")}'`;
+  const stringValue = String(value);
+  const escaped = dialect === 'mysql'
+    ? stringValue.replace(/\\/g, '\\\\').replace(/'/g, "''")
+    : stringValue.replace(/'/g, "''");
+  return `'${escaped}'`;
 };
 const escapeCodeString = (value: unknown): string => String(value ?? '')
-  .replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-const safeUnparse = (data: unknown, config?: Papa.UnparseConfig): string =>
-  Papa.unparse(sanitizeTabularData(data) as Papa.UnparseObject<unknown> | unknown[][], config);
+  .replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const safeUnparse = (data: unknown, config?: Papa.UnparseConfig): string => {
+  if (Array.isArray(data) && (data.length === 0 || data.every((row) => row && typeof row === 'object' && !Array.isArray(row)))) {
+    const rows = data as Row[];
+    const sourceColumns = config?.columns?.map(String) || Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+    const used = new Set<string>();
+    const safeColumns = sourceColumns.map((column, index) => {
+      const sanitized = String(safeSpreadsheetValue(column) ?? '') || `column_${index + 1}`;
+      let unique = sanitized;
+      let suffix = 2;
+      while (used.has(unique)) unique = `${sanitized}_${suffix++}`;
+      used.add(unique);
+      return unique;
+    });
+    const safeRows = rows.map((row) => Object.fromEntries(sourceColumns.map((column, index) => [safeColumns[index], safeSpreadsheetValue(row[column])]))) as Row[];
+    return Papa.unparse(safeRows, { ...config, columns: safeColumns });
+  }
+  return Papa.unparse(sanitizeTabularData(data) as Papa.UnparseObject<unknown> | unknown[][], config);
+};
+
+const standardizeDateValue = (value: unknown): unknown => {
+  if (typeof value !== 'string') return value;
+  const candidate = value.trim();
+  const looksLikeDate = /^(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4})(?:[ T].*)?$/.test(candidate)
+    || /^(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:,)?\s+\d{4}(?:[ T].*)?$/i.test(candidate);
+  if (!looksLikeDate) return value;
+  const timestamp = Date.parse(candidate);
+  return Number.isNaN(timestamp) ? value : new Date(timestamp).toISOString().slice(0, 10);
+};
 const evaluateArithmetic = (expression: string): number => {
   const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
   if (tokens.join('') !== expression.replace(/\s+/g, '')) throw new Error('Formula contains unsupported characters.');
@@ -59,6 +97,96 @@ const sanitizeXmlTag = (value: string, used: Set<string>): string => {
   return tag;
 };
 const quoteYaml = (value: unknown): string => JSON.stringify(String(value ?? ''));
+
+const flattenObject = (value: unknown, prefix = '', output: Row = {}): Row => {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    Object.entries(value as Record<string, unknown>).forEach(([key, child]) => {
+      flattenObject(child, prefix ? `${prefix}.${key}` : key, output);
+    });
+  } else {
+    output[prefix] = Array.isArray(value) ? JSON.stringify(value) : value ?? '';
+  }
+  return output;
+};
+
+const escapeVCard = (value: unknown): string => String(value ?? '')
+  .replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+
+const unescapeVCard = (value: string): string => value
+  .replace(/\\n/gi, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';').replace(/\\\\/g, '\\');
+
+const splitEscapedVCard = (value: string): string[] => {
+  const parts: string[] = [];
+  let current = '';
+  let escaped = false;
+  for (const character of value) {
+    if (escaped) { current += `\\${character}`; escaped = false; continue; }
+    if (character === '\\') { escaped = true; continue; }
+    if (character === ';') { parts.push(unescapeVCard(current)); current = ''; continue; }
+    current += character;
+  }
+  if (escaped) current += '\\';
+  parts.push(unescapeVCard(current));
+  return parts;
+};
+
+const parseVCard = (text: string): Row[] => {
+  const unfolded = text.replace(/\r?\n[ \t]/g, '');
+  return unfolded.split(/BEGIN:VCARD/i).slice(1).map((block) => {
+    const row: Row = {};
+    block.split(/\r?\n/).forEach((line) => {
+      if (!line || /^END:VCARD/i.test(line) || !line.includes(':')) return;
+      const [rawKey, ...valueParts] = line.split(':');
+      const key = rawKey.split(';')[0].toUpperCase();
+      const rawValue = valueParts.join(':');
+      const value = unescapeVCard(rawValue);
+      if (key === 'FN') row.name = value;
+      else if (key === 'N') {
+        const [family = '', given = '', additional = '', prefix = '', suffix = ''] = splitEscapedVCard(rawValue);
+        row.first_name = given; row.last_name = family;
+        if (additional) row.middle_name = additional;
+        if (prefix) row.prefix = prefix;
+        if (suffix) row.suffix = suffix;
+      } else if (key === 'TEL') row.phone = value;
+      else if (key === 'EMAIL') row.email = value;
+      else if (key === 'ORG') row.organization = value;
+      else if (key === 'TITLE') row.title = value;
+      else if (key === 'ADR') row.address = splitEscapedVCard(rawValue).filter(Boolean).join(', ');
+      else if (!['VERSION', 'PRODID', 'REV', 'UID'].includes(key)) row[key.toLowerCase()] = value;
+    });
+    if (!row.name && (row.first_name || row.last_name)) row.name = `${row.first_name || ''} ${row.last_name || ''}`.trim();
+    return row;
+  }).filter((row) => Object.keys(row).length > 0);
+};
+
+const toIcsDate = (value: unknown): string => {
+  const date = new Date(String(value ?? ''));
+  if (Number.isNaN(date.getTime())) return String(value ?? '').replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+};
+
+const escapeIcs = (value: unknown): string => String(value ?? '')
+  .replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+
+const parseIcs = (text: string): Row[] => {
+  const unfolded = text.replace(/\r?\n[ \t]/g, '');
+  return unfolded.split(/BEGIN:VEVENT/i).slice(1).map((block) => {
+    const row: Row = {};
+    block.split(/\r?\n/).forEach((line) => {
+      if (!line || /^END:VEVENT/i.test(line) || !line.includes(':')) return;
+      const [rawKey, ...valueParts] = line.split(':');
+      const key = rawKey.split(';')[0].toUpperCase();
+      const value = valueParts.join(':').replace(/\\n/g, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';');
+      if (key === 'SUMMARY') row.summary = value;
+      else if (key === 'DESCRIPTION') row.description = value;
+      else if (key === 'LOCATION') row.location = value;
+      else if (key === 'DTSTART') row.start = value;
+      else if (key === 'DTEND') row.end = value;
+      else if (key === 'UID') row.uid = value;
+    });
+    return row;
+  }).filter((row) => Object.keys(row).length > 0);
+};
 
 // Error message mapping for better UX
 const getErrorMessage = (error: unknown, action: string): string => {
@@ -123,6 +251,27 @@ const getOutputExtension = (action: string, originalExt: string): string => {
     'QUALITY_SCORE': '.txt',
     'IMAGE_TO_EXCEL': '.xlsx',
     'PDF_TO_CSV': '.csv',
+    'VCF_TO_CSV': '.csv',
+    'NDJSON_TO_CSV': '.csv',
+    'GEOJSON_TO_CSV': '.csv',
+    'ICS_TO_CSV': '.csv',
+    'CSV_TO_VCF': '.vcf',
+    'CSV_TO_NDJSON': '.ndjson',
+    'CSV_TO_GEOJSON': '.geojson',
+    'CSV_TO_ICS': '.ics',
+    'CSV_TO_SQLITE': '.sql',
+    'CSV_TO_PARQUET': '.parquet',
+    'PARQUET_TO_CSV': '.csv',
+    'CSV_DIAGNOSTIC': '.json',
+    'CSV_VIEW': '.csv',
+    'CSV_EDIT': '.csv',
+    'CSV_TO_SCHEMA': '.json',
+    'FORMULA_SCAN': '.csv',
+    'CSV_REDELIMITER': '.csv',
+    'CSV_STATS': '.json',
+    'CSV_UNIQUE_VALUES': '.csv',
+    'CSV_FIX_HEADERS': '.csv',
+    'CSV_DUPLICATE_COLUMNS': '.json',
   };
   return extensionMap[action] || originalExt;
 };
@@ -242,10 +391,16 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const file = files?.[0];
       if (!file) throw new Error('No file supplied.');
       if (/\.(xlsx|xls)$/i.test(file.name)) {
-        const workbook = XLSX.read(await readAsBuffer(file), { type: 'array', bookProps: true, sheetStubs: true });
-        const sheetName = workbook.SheetNames[0];
-        const firstRows = sheetName ? XLSX.utils.sheet_to_json<unknown[]>(workbook.Sheets[sheetName], { header: 1, range: 0, blankrows: false }) : [];
-        self.postMessage({ status: 'INSPECTED', headers: Array.isArray(firstRows[0]) ? firstRows[0].map(String) : [], preview: firstRows.slice(0, 21).map(row => Array.isArray(row) ? row.map(value => String(value ?? '')) : []), sheetNames: workbook.SheetNames });
+        // Do not use `bookProps: true` here: that option intentionally skips
+        // loading worksheet data, which made every valid XLSX upload fail
+        // while we tried to inspect its first row.
+        const workbook = XLSX.read(await readAsBuffer(file), { type: 'array', sheetStubs: true });
+        const sheetNames = Array.isArray(workbook.SheetNames) ? workbook.SheetNames : [];
+        const sheetName = sheetNames[0];
+        const sheet = sheetName ? workbook.Sheets?.[sheetName] : undefined;
+        if (!sheetName || !sheet) throw new Error('The Excel workbook contains no readable worksheets.');
+        const firstRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, range: 0, blankrows: false });
+        self.postMessage({ status: 'INSPECTED', headers: Array.isArray(firstRows[0]) ? firstRows[0].map(String) : [], preview: firstRows.slice(0, 21).map(row => Array.isArray(row) ? row.map(value => String(value ?? '')) : []), sheetNames });
       } else {
         const result = Papa.parse<Row>(await readAsText(file), { header: true, preview: 1 });
         self.postMessage({ status: 'INSPECTED', headers: result.meta.fields || [] });
@@ -258,8 +413,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (/\.(xlsx|xls)$/i.test(file.name)) {
         const buffer = await readAsBuffer(file);
         const workbook = XLSX.read(buffer, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const data = XLSX.utils.sheet_to_json<Row>(workbook.Sheets[sheetName]);
+        const sheetNames = Array.isArray(workbook.SheetNames) ? workbook.SheetNames : [];
+        const sheetName = sheetNames[0];
+        const sheet = sheetName ? workbook.Sheets?.[sheetName] : undefined;
+        if (!sheetName || !sheet) throw new Error('The Excel workbook contains no readable worksheets.');
+        const data = XLSX.utils.sheet_to_json<Row>(sheet);
         const headers = data.length > 0 ? Object.keys(data[0]) : [];
         
         // Check for empty file
@@ -271,6 +429,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       } else {
         const text = await readAsText(file);
         const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
+        if (result.errors.length > 0 && action !== 'REPAIR_CSV') {
+          const fatal = result.errors.find((error) => error.code !== 'TooFewFields' && error.code !== 'TooManyFields') || result.errors[0];
+          throw new Error(`CSV parse error${typeof fatal.row === 'number' ? ` on row ${fatal.row + 1}` : ''}: ${fatal.message}`);
+        }
         const data = result.data;
         const headers = result.meta.fields || [];
         
@@ -298,9 +460,407 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         nonEmpty.forEach(value => frequency.set(value, (frequency.get(value) || 0) + 1));
         const topValues = Array.from(frequency.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([value, count]) => ({ value, count }));
         const type = numbers.length / Math.max(nonEmpty.length, 1) > 0.7 ? 'number' : 'text';
-        return { name, type, totalCount: values.length, uniqueCount: frequency.size, emptyCount: values.length - nonEmpty.length, emptyPercent: Math.round(((values.length - nonEmpty.length) / Math.max(values.length, 1)) * 100), topValues, ...(numbers.length ? { min: Math.min(...numbers), max: Math.max(...numbers), avg: numbers.reduce((a, b) => a + b, 0) / numbers.length } : {}) };
+        const numericStats = numbers.reduce((stats, value) => ({ min: Math.min(stats.min, value), max: Math.max(stats.max, value), sum: stats.sum + value }), { min: Infinity, max: -Infinity, sum: 0 });
+        return { name, type, totalCount: values.length, uniqueCount: frequency.size, emptyCount: values.length - nonEmpty.length, emptyPercent: Math.round(((values.length - nonEmpty.length) / Math.max(values.length, 1)) * 100), topValues, ...(numbers.length ? { min: numericStats.min, max: numericStats.max, avg: numericStats.sum / numbers.length } : {}) };
       });
       self.postMessage({ status: 'DONE_ANALYSIS', summary: { rowCount: data.length, columnCount: headers.length, fileSize: files[0].size, columns } });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV VIEW / EDIT
+    // ==========================================
+    if (action === 'CSV_VIEW' || action === 'CSV_EDIT') {
+      const { data, headers } = await parseFile(files[0]);
+      const output = safeUnparse(data, { columns: headers });
+      const suffix = action === 'CSV_EDIT' ? '_edited' : '_view';
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: `${files[0].name.replace(/\.csv$/i, '')}${suffix}.csv` });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: JOIN CSV FILES BY COLUMN
+    // ==========================================
+    if (action === 'JOIN') {
+      if (files.length !== 2) throw new Error('Choose exactly two CSV files to join.');
+      const left = await parseFile(files[0]);
+      const right = await parseFile(files[1]);
+      const leftColumn = String(options?.leftColumn || left.headers[0] || '');
+      const rightColumn = String(options?.rightColumn || right.headers[0] || '');
+      if (!left.headers.includes(leftColumn) || !right.headers.includes(rightColumn)) throw new Error('Choose a matching column that exists in both files.');
+      const joinType = String(options?.joinType || 'left');
+      if (!['left', 'inner', 'right', 'full', 'anti'].includes(joinType)) throw new Error('Choose a supported join type.');
+      const usedHeaders = new Set(left.headers);
+      const rightHeaders = right.headers.map((header) => {
+        if (header === rightColumn && header === leftColumn) return header;
+        let outputHeader = header;
+        let suffix = 2;
+        if (usedHeaders.has(outputHeader)) outputHeader = `${header}_right`;
+        while (usedHeaders.has(outputHeader)) outputHeader = `${header}_right_${suffix++}`;
+        usedHeaders.add(outputHeader);
+        return outputHeader;
+      });
+      const rightIndex = new Map<string, Row[]>();
+      right.data.forEach((row) => {
+        const key = String(row[rightColumn] ?? '').trim();
+        if (!key) return;
+        if (!rightIndex.has(key)) rightIndex.set(key, []);
+        rightIndex.get(key)!.push(row);
+      });
+      const rows: Row[] = [];
+      const matchedRight = new Set<Row>();
+      const emptyRight = Object.fromEntries(rightHeaders.map((header) => [header, '']));
+      for (const leftRow of left.data) {
+        const key = String(leftRow[leftColumn] ?? '').trim();
+        const matches = key ? rightIndex.get(key) || [] : [];
+        if (matches.length === 0) {
+          if (joinType === 'left' || joinType === 'full' || joinType === 'anti') rows.push({ ...leftRow, ...emptyRight });
+          continue;
+        }
+        if (joinType === 'anti') continue;
+        matches.forEach((rightRow) => {
+          matchedRight.add(rightRow);
+          const merged: Row = { ...leftRow };
+          right.headers.forEach((header, index) => {
+            if (header === rightColumn && header === leftColumn) return;
+            merged[rightHeaders[index]] = rightRow[header] ?? '';
+          });
+          rows.push(merged);
+        });
+      }
+      if (joinType === 'right' || joinType === 'full') {
+        right.data.forEach((rightRow) => {
+          if (matchedRight.has(rightRow)) return;
+          const row: Row = { ...Object.fromEntries(left.headers.map((header) => [header, ''])) };
+          row[leftColumn] = rightRow[rightColumn] ?? '';
+          right.headers.forEach((header, index) => {
+            if (header === rightColumn && header === leftColumn) return;
+            row[rightHeaders[index]] = rightRow[header] ?? '';
+          });
+          rows.push(row);
+        });
+      }
+      const headers = Array.from(new Set([...left.headers, ...rightHeaders]));
+      const output = safeUnparse(rows, { columns: headers });
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: 'joined.csv', message: `${rows.length} joined rows created.` });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV DIAGNOSTIC / VALIDATOR
+    // ==========================================
+    if (action === 'CSV_DIAGNOSTIC') {
+      const file = files[0];
+      const text = await readAsText(file);
+      const withoutBom = text.replace(/^\uFEFF/, '');
+      const sampleLines = withoutBom.split(/\r?\n/).filter((line) => line.length > 0).slice(0, 20);
+      const candidates = [',', '\t', ';', '|'];
+      const delimiterScores = candidates.map((delimiter) => ({ delimiter, score: sampleLines.reduce((sum, line) => sum + (line.split(delimiter).length - 1), 0) }));
+      const delimiter = delimiterScores.sort((a, b) => b.score - a.score)[0]?.delimiter || ',';
+      const parsed = Papa.parse<string[]>(withoutBom, { delimiter, skipEmptyLines: false });
+      const rows = parsed.data as string[][];
+      const header = rows[0] || [];
+      const widths = rows.slice(1).map((row) => row.length);
+      const mismatchedRows = widths.reduce((count, width) => count + (width !== header.length ? 1 : 0), 0);
+      const normalizedHeaders = header.map((value) => String(value ?? '').trim());
+      const duplicateHeaders = normalizedHeaders.filter((name, index) => name && normalizedHeaders.indexOf(name) !== index);
+      const emptyHeaders = normalizedHeaders.filter((name) => !name).length;
+      const dataRows = rows.slice(1).filter((row) => row.some((value) => String(value ?? '').trim() !== ''));
+      const columns = header.map((name, index) => {
+        const values = dataRows.map((row) => String(row[index] ?? '').trim()).filter(Boolean);
+        const numbers = values.filter((value) => value !== '' && Number.isFinite(Number(value)));
+        const dates = values.filter((value) => !Number.isNaN(Date.parse(value)));
+        const type = values.length === 0 ? 'empty' : numbers.length / values.length > 0.9 ? 'number' : dates.length / values.length > 0.9 ? 'date' : 'text';
+        return { name: String(name ?? ''), type, emptyCount: dataRows.length - values.length, uniqueCount: new Set(values).size };
+      });
+      const report = {
+        fileName: file.name,
+        fileSize: file.size,
+        encoding: text.startsWith('\uFEFF') ? 'UTF-8 with BOM' : 'UTF-8 or compatible text',
+        delimiter: delimiter === '\t' ? 'tab' : delimiter,
+        lineEnding: text.includes('\r\n') ? 'CRLF' : text.includes('\r') ? 'CR' : 'LF',
+        rowCount: dataRows.length,
+        columnCount: header.length,
+        duplicateHeaders: Array.from(new Set(duplicateHeaders)),
+        emptyHeaders,
+        mismatchedRows,
+        parserErrors: parsed.errors,
+        columns,
+        recommendations: [
+          ...(mismatchedRows ? ['Repair rows with inconsistent column counts.'] : []),
+          ...(duplicateHeaders.length ? ['Rename duplicate headers before importing.'] : []),
+          ...(emptyHeaders ? ['Add names to empty header cells.'] : []),
+          ...(!text.startsWith('\uFEFF') ? [] : ['Remove the UTF-8 BOM only if your target system cannot read it.']),
+        ],
+      };
+      self.postMessage({ status: 'DONE', blob: new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), fileName: 'csv-diagnostic.json', message: `${report.rowCount} rows, ${report.columnCount} columns, ${report.mismatchedRows} malformed row(s).` });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV SCHEMA / FORMULA / DELIMITER UTILITIES
+    // ==========================================
+    if (action === 'CSV_TO_SCHEMA') {
+      const { data, headers } = await parseFile(files[0]);
+      const inferType = (values: unknown[]): string => {
+        const present = values.map((value) => String(value ?? '').trim()).filter(Boolean);
+        if (!present.length) return 'string';
+        if (present.every((value) => /^(true|false)$/i.test(value))) return 'boolean';
+        if (present.every((value) => Number.isFinite(Number(value)))) return 'number';
+        if (present.every((value) => !Number.isNaN(Date.parse(value)) && /[-/:]/.test(value))) return 'string';
+        return 'string';
+      };
+      const properties = Object.fromEntries(headers.map((header) => [header, {
+        type: inferType(data.map((row) => row[header])),
+        description: `Values from the ${header} CSV column`,
+      }]));
+      const required = headers.filter((header) => data.length > 0 && data.every((row) => String(row[header] ?? '').trim() !== ''));
+      const schema = {
+        $schema: 'https://json-schema.org/draft/2020-12/schema',
+        title: files[0].name.replace(/\.[^/.]+$/, ''),
+        type: 'array',
+        items: { type: 'object', properties, required, additionalProperties: false },
+      };
+      self.postMessage({ status: 'DONE', blob: new Blob([JSON.stringify(schema, null, 2)], { type: 'application/schema+json' }), fileName: 'csv-schema.json' });
+      return;
+    }
+    if (action === 'FORMULA_SCAN') {
+      const { data, headers } = await parseFile(files[0]);
+      const findings: Row[] = [];
+      data.forEach((row, rowIndex) => headers.forEach((header) => {
+        const value = String(row[header] ?? '');
+        if (/^[\t\r\n ]*[=+@-]/.test(value) && !/^[+-]?\d+(?:\.\d+)?$/.test(value.trim())) {
+          findings.push({ row: rowIndex + 2, column: header, value, reason: 'Formula-like input may execute when opened in a spreadsheet.' });
+        }
+      }));
+      const output = safeUnparse(findings, { columns: ['row', 'column', 'value', 'reason'] });
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: 'formula-scan.csv', message: `${findings.length} formula-like value(s) found.` });
+      return;
+    }
+    if (action === 'CSV_REDELIMITER') {
+      const text = await readAsText(files[0]);
+      const inputDelimiter = String(options?.inputDelimiter || 'auto');
+      const outputDelimiter = String(options?.outputDelimiter || ',');
+      const candidates = [',', '\t', ';', '|'];
+      const sample = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).slice(0, 20);
+      const detected = candidates.map((delimiter) => ({ delimiter, score: sample.reduce((sum, line) => sum + (line.split(delimiter).length - 1), 0) })).sort((a, b) => b.score - a.score)[0]?.delimiter || ',';
+      const delimiter = inputDelimiter === 'auto' ? detected : inputDelimiter;
+      if (!candidates.includes(outputDelimiter)) throw new Error('Choose a supported output delimiter.');
+      const parsed = Papa.parse(text.replace(/^\uFEFF/, ''), { delimiter, skipEmptyLines: true });
+      if (parsed.errors.length) throw new Error(`Could not parse CSV with the selected delimiter: ${parsed.errors[0].message}`);
+      const output = safeUnparse(parsed.data as unknown[][], { delimiter: outputDelimiter });
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: 'converted-delimiter.csv' });
+      return;
+    }
+    if (action === 'CSV_STATS') {
+      const file = files[0];
+      const { data, headers } = await parseFile(file);
+      const report = { fileName: file.name, fileSize: file.size, rowCount: data.length, columnCount: headers.length, headers };
+      self.postMessage({ status: 'DONE', blob: new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), fileName: 'csv-stats.json' });
+      return;
+    }
+    if (action === 'CSV_UNIQUE_VALUES') {
+      const { data, headers } = await parseFile(files[0]);
+      const column = String(options?.column || headers[0] || '');
+      if (!headers.includes(column)) throw new Error('Choose a column that exists in the CSV.');
+      const values = Array.from(new Set(data.map((row) => String(row[column] ?? '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+      const output = safeUnparse(values.map((value) => ({ value })), { columns: ['value'] });
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: 'unique-values.csv', message: `${values.length} unique value(s) extracted.` });
+      return;
+    }
+    if (action === 'CSV_FIX_HEADERS') {
+      const { data, headers } = await parseFile(files[0]);
+      const used = new Map<string, number>();
+      const normalizedHeaders = headers.map((header, index) => {
+        const base = String(header || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || `column_${index + 1}`;
+        const count = (used.get(base) || 0) + 1;
+        used.set(base, count);
+        return count === 1 ? base : `${base}_${count}`;
+      });
+      const rows = data.map((row) => Object.fromEntries(headers.map((header, index) => [normalizedHeaders[index], row[header] ?? ''])));
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: normalizedHeaders })], { type: 'text/csv' }), fileName: 'headers-fixed.csv' });
+      return;
+    }
+    if (action === 'CSV_DUPLICATE_COLUMNS') {
+      const text = (await readAsText(files[0])).replace(/^\uFEFF/, '');
+      const firstRow = Papa.parse<string[]>(text, { preview: 1, skipEmptyLines: false });
+      if (firstRow.errors.length) throw new Error(`Could not read the CSV header: ${firstRow.errors[0].message}`);
+      const headers = (firstRow.data[0] || []).map((header) => String(header ?? ''));
+      const normalized = headers.map((header) => String(header ?? '').trim().toLowerCase());
+      const duplicateHeaders = Array.from(new Set(normalized.filter((header, index) => header && normalized.indexOf(header) !== index)));
+      const report = { duplicateHeaders, emptyHeaderCount: normalized.filter(Boolean).length === normalized.length ? 0 : normalized.filter((header) => !header).length, columnCount: headers.length, headers };
+      self.postMessage({ status: 'DONE', blob: new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), fileName: 'duplicate-columns.json', message: `${duplicateHeaders.length} duplicate header name(s) found.` });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV / VCARD
+    // ==========================================
+    if (action === 'CSV_TO_VCF') {
+      const { data, headers } = await parseFile(files[0]);
+      const contactMapping = (options?.contactMapping || {}) as Record<string, unknown>;
+      const findColumn = (field: string): string | undefined => {
+        if (Object.prototype.hasOwnProperty.call(contactMapping, field)) {
+          const explicit = String(contactMapping[field] || '');
+          return explicit && headers.includes(explicit) ? explicit : undefined;
+        }
+        const wanted = VCARD_ALIASES[field as keyof typeof VCARD_ALIASES] || [];
+        return headers.find((header) => wanted.includes(normalizeContactHeader(header)));
+      };
+      const read = (row: Row, field: string): string => {
+        const column = findColumn(field);
+        return column ? String(row[column] ?? '').trim() : '';
+      };
+      const splitValues = (value: string) => value.split(/[;,|]/).map((part) => part.trim()).filter(Boolean);
+      const version = options?.vcardVersion === '4.0' ? '4.0' : '3.0';
+      const phoneType = ['CELL', 'WORK', 'HOME', 'VOICE'].includes(String(options?.phoneType || '').toUpperCase()) ? String(options.phoneType).toUpperCase() : 'CELL';
+      const cards = data.map((row, index) => {
+        const first = read(row, 'firstName');
+        const last = read(row, 'lastName');
+        const name = read(row, 'fullName') || `${first} ${last}`.trim() || `Contact ${index + 1}`;
+        const address = [read(row, 'street'), read(row, 'city'), read(row, 'region'), read(row, 'postalCode'), read(row, 'country')];
+        const lines = ['BEGIN:VCARD', `VERSION:${version}`, `FN:${escapeVCard(name)}`, `N:${escapeVCard(last)};${escapeVCard(first)};;;`];
+        splitValues(read(row, 'email')).forEach((email) => lines.push(`EMAIL:${escapeVCard(email)}`));
+        splitValues(read(row, 'phone')).forEach((phone) => lines.push(`TEL;TYPE=${version === '4.0' ? phoneType.toLowerCase() : phoneType}:${escapeVCard(phone)}`));
+        const organization = read(row, 'organization'); if (organization) lines.push(`ORG:${escapeVCard(organization)}`);
+        const title = read(row, 'title'); if (title) lines.push(`TITLE:${escapeVCard(title)}`);
+        if (address.some(Boolean)) lines.push(`ADR;TYPE=HOME:;;${address.map(escapeVCard).join(';')}`);
+        const note = read(row, 'note'); if (note) lines.push(`NOTE:${escapeVCard(note)}`);
+        lines.push('END:VCARD');
+        return lines.join('\r\n');
+      }).join('\r\n');
+      self.postMessage({ status: 'DONE', blob: new Blob([`${cards}\r\n`], { type: 'text/vcard' }), fileName: 'contacts.vcf', message: `${data.length} contact(s) exported using vCard ${version}.` });
+      return;
+    }
+    if (action === 'VCF_TO_CSV') {
+      const rows = parseVCard(await readAsText(files[0]));
+      if (rows.length === 0) throw new Error('The vCard file contains no readable contacts.');
+      const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: headers })], { type: 'text/csv' }), fileName: 'contacts.csv' });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV / NDJSON
+    // ==========================================
+    if (action === 'CSV_TO_NDJSON') {
+      const { data } = await parseFile(files[0]);
+      const output = data.map((row) => JSON.stringify(row)).join('\n');
+      self.postMessage({ status: 'DONE', blob: new Blob([`${output}\n`], { type: 'application/x-ndjson' }), fileName: 'data.ndjson' });
+      return;
+    }
+    if (action === 'NDJSON_TO_CSV') {
+      const lines = (await readAsText(files[0])).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      if (lines.length === 0) throw new Error('The NDJSON file contains no records.');
+      const rows = lines.map((line, index) => {
+        try { return flattenObject(JSON.parse(line)); } catch { throw new Error(`Invalid JSON on line ${index + 1}.`); }
+      });
+      const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: headers })], { type: 'text/csv' }), fileName: 'data.csv' });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV / GEOJSON
+    // ==========================================
+    if (action === 'CSV_TO_GEOJSON') {
+      const { data } = await parseFile(files[0]);
+      const keys = Object.keys(data[0] || {});
+      const normalize = (key: string) => key.toLowerCase().replace(/[^a-z]/g, '');
+      const latColumn = String(options?.latitudeColumn || keys.find((key) => ['lat', 'latitude', 'y'].includes(normalize(key))) || '');
+      const lonColumn = String(options?.longitudeColumn || keys.find((key) => ['lon', 'lng', 'longitude', 'x'].includes(normalize(key))) || '');
+      if (!latColumn || !lonColumn) throw new Error('Could not detect latitude and longitude columns.');
+      const features = data.map((row) => {
+        const latitude = Number(row[latColumn]); const longitude = Number(row[lonColumn]);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+        return { type: 'Feature', geometry: { type: 'Point', coordinates: [longitude, latitude] }, properties: Object.fromEntries(Object.entries(row).filter(([key]) => key !== latColumn && key !== lonColumn)) };
+      }).filter(Boolean);
+      if (features.length === 0) throw new Error('No rows contained valid latitude and longitude coordinates.');
+      self.postMessage({ status: 'DONE', blob: new Blob([JSON.stringify({ type: 'FeatureCollection', features }, null, 2)], { type: 'application/geo+json' }), fileName: 'data.geojson', message: `${features.length} point features created.` });
+      return;
+    }
+    if (action === 'GEOJSON_TO_CSV') {
+      const parsed = JSON.parse(await readAsText(files[0]));
+      const features = parsed.type === 'FeatureCollection' ? parsed.features : parsed.type === 'Feature' ? [parsed] : [];
+      if (!features.length) throw new Error('The GeoJSON file contains no features.');
+      const rows: Row[] = features.map((feature: any) => {
+        const coordinates = feature.geometry?.coordinates;
+        const point = feature.geometry?.type === 'Point' && Array.isArray(coordinates) ? { longitude: coordinates[0], latitude: coordinates[1] } : {};
+        return { ...flattenObject(feature.properties || {}), ...point };
+      });
+      const headers: string[] = Array.from(new Set(rows.flatMap((row: Row) => Object.keys(row))));
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: headers })], { type: 'text/csv' }), fileName: 'data.csv' });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV / ICS
+    // ==========================================
+    if (action === 'CSV_TO_ICS') {
+      const { data } = await parseFile(files[0]);
+      const keys = Object.keys(data[0] || []);
+      const findColumn = (names: string[]) => keys.find((key) => names.includes(key.toLowerCase().replace(/[^a-z]/g, '')));
+      const summaryColumn = String(options?.summaryColumn || findColumn(['summary', 'subject', 'title', 'event']) || keys[0] || '');
+      const startColumn = String(options?.startColumn || findColumn(['start', 'startdate', 'startdatetime', 'date']) || '');
+      const endColumn = String(options?.endColumn || findColumn(['end', 'enddate', 'enddatetime']) || '');
+      if (!startColumn) throw new Error('Choose or provide a start/date column for calendar events.');
+      const invalidStart = data.findIndex((row) => Number.isNaN(Date.parse(String(row[startColumn] ?? ''))));
+      if (invalidStart >= 0) throw new Error(`Invalid or empty event start date on CSV row ${invalidStart + 2}.`);
+      const invalidEnd = endColumn ? data.findIndex((row) => String(row[endColumn] ?? '').trim() !== '' && Number.isNaN(Date.parse(String(row[endColumn])))) : -1;
+      if (invalidEnd >= 0) throw new Error(`Invalid event end date on CSV row ${invalidEnd + 2}.`);
+      const reversedRange = endColumn ? data.findIndex((row) => String(row[endColumn] ?? '').trim() !== '' && Date.parse(String(row[endColumn])) < Date.parse(String(row[startColumn]))) : -1;
+      if (reversedRange >= 0) throw new Error(`Event end date is before its start date on CSV row ${reversedRange + 2}.`);
+      const events = data.map((row, index) => ['BEGIN:VEVENT', `UID:${index + 1}-${Date.now()}@happycsv.com`, `DTSTAMP:${toIcsDate(new Date().toISOString())}`, `DTSTART:${toIcsDate(row[startColumn])}`, endColumn && row[endColumn] ? `DTEND:${toIcsDate(row[endColumn])}` : '', `SUMMARY:${escapeIcs(row[summaryColumn] || `Event ${index + 1}`)}`, options?.descriptionColumn && row[options.descriptionColumn] ? `DESCRIPTION:${escapeIcs(row[options.descriptionColumn])}` : '', options?.locationColumn && row[options.locationColumn] ? `LOCATION:${escapeIcs(row[options.locationColumn])}` : '', 'END:VEVENT'].filter(Boolean).join('\r\n')).join('\r\n');
+      self.postMessage({ status: 'DONE', blob: new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//HappyCSV//Calendar Export//EN\r\n${events}\r\nEND:VCALENDAR\r\n`], { type: 'text/calendar' }), fileName: 'events.ics' });
+      return;
+    }
+    if (action === 'ICS_TO_CSV') {
+      const rows = parseIcs(await readAsText(files[0]));
+      if (rows.length === 0) throw new Error('The calendar file contains no readable events.');
+      const headers = Array.from(new Set(rows.flatMap((row) => Object.keys(row))));
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: headers })], { type: 'text/csv' }), fileName: 'events.csv' });
+      return;
+    }
+
+    // ==========================================
+    // ACTION: CSV TO SQLITE IMPORT SCRIPT
+    // ==========================================
+    if (action === 'CSV_TO_PARQUET') {
+      const [{ tableFromJSON, tableToIPC }, parquet] = await Promise.all([
+        import('apache-arrow'),
+        import('parquet-wasm/bundler'),
+      ]);
+      const { data } = await parseFile(files[0]);
+      const arrowTable = tableFromJSON(data as Record<string, unknown>[]);
+      const wasmTable = parquet.Table.fromIPCStream(tableToIPC(arrowTable, 'stream'));
+      const parquetBytes = parquet.writeParquet(wasmTable);
+      const parquetBuffer = new Uint8Array(parquetBytes).slice().buffer as ArrayBuffer;
+      self.postMessage({ status: 'DONE', blob: new Blob([parquetBuffer], { type: 'application/vnd.apache.parquet' }), fileName: 'data.parquet' });
+      return;
+    }
+    if (action === 'PARQUET_TO_CSV') {
+      const [{ tableFromIPC }, parquet] = await Promise.all([
+        import('apache-arrow'),
+        import('parquet-wasm/bundler'),
+      ]);
+      const parquetBytes = new Uint8Array(await files[0].arrayBuffer());
+      const wasmTable = parquet.readParquet(parquetBytes);
+      const arrowTable = tableFromIPC(wasmTable.intoIPCStream());
+      const rows = arrowTable.toArray().map((row) => ({ ...row } as Row));
+      const headers = arrowTable.schema.fields.map((field) => field.name);
+      self.postMessage({ status: 'DONE', blob: new Blob([safeUnparse(rows, { columns: headers })], { type: 'text/csv' }), fileName: 'data.csv' });
+      return;
+    }
+
+    if (action === 'CSV_TO_SQLITE') {
+      const { data, headers } = await parseFile(files[0]);
+      const tableName = String(options?.tableName || 'data');
+      const dialect: SqlDialect = 'sqlite';
+      const safeTable = quoteSqlIdentifier(tableName, dialect);
+      const columnDefinitions = headers.map((header) => `${quoteSqlIdentifier(header, dialect)} ${data.every((row) => row[header] === '' || Number.isFinite(Number(row[header]))) ? 'REAL' : 'TEXT'}`).join(', ');
+      const statements = data.map((row) => `INSERT INTO ${safeTable} (${headers.map((header) => quoteSqlIdentifier(header, dialect)).join(', ')}) VALUES (${headers.map((header) => escapeSqlValue(row[header], dialect)).join(', ')});`).join('\n');
+      const output = `-- Generated by HappyCSV\nCREATE TABLE IF NOT EXISTS ${safeTable} (${columnDefinitions});\n\n${statements}\n`;
+      self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'application/sql' }), fileName: `${tableName.replace(/[^A-Za-z0-9_-]/g, '_')}.sql` });
       return;
     }
 
@@ -560,10 +1120,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
           const { data, headers } = await parseFile(file);
+          const dialect = getSqlDialect(options?.dialect);
           const tableName = options?.tableName || 'my_table';
-          const safeTableName = quoteSqlIdentifier(tableName);
-          const safeHeaders = headers.map(quoteSqlIdentifier); const statements = data.map(row => {
-            const values = headers.map(h => escapeSqlValue(row[h]));
+          const safeTableName = quoteSqlIdentifier(tableName, dialect);
+          const safeHeaders = headers.map((header) => quoteSqlIdentifier(header, dialect)); const statements = data.map(row => {
+            const values = headers.map(h => escapeSqlValue(row[h], dialect));
             return `INSERT INTO ${safeTableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
           });
           const output = statements.join('\n');
@@ -572,11 +1133,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
       } else {
         const { data, headers } = await parseFile(files[0]);
+        const dialect = getSqlDialect(options?.dialect);
         const tableName = options?.tableName || 'my_table';
-        const safeTableName = quoteSqlIdentifier(tableName);
-        const safeHeaders = headers.map(quoteSqlIdentifier);
+        const safeTableName = quoteSqlIdentifier(tableName, dialect);
+        const safeHeaders = headers.map((header) => quoteSqlIdentifier(header, dialect));
         const statements = data.map(row => {
-          const values = headers.map(h => escapeSqlValue(row[h]));
+          const values = headers.map(h => escapeSqlValue(row[h], dialect));
           return `INSERT INTO ${safeTableName} (${safeHeaders.join(', ')}) VALUES (${values.join(', ')});`;
         });
 
@@ -907,15 +1469,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
                 
                 for (const key in row) {
                   let val = row[key];
-                  if (typeof val === 'string' && val.length > 5 && !isNaN(Date.parse(val))) {
-                     try {
-                       const d = new Date(val);
-                       const iso = d.toISOString().split('T')[0];
-                       val = iso;
-                     } catch (e) {
-                       // ignore
-                     }
-                  }
+                  val = standardizeDateValue(val);
                   newRow[key] = val;
                 }
                 
@@ -951,15 +1505,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
               
               for (const key in row) {
                 let val = row[key];
-                if (typeof val === 'string' && val.length > 5 && !isNaN(Date.parse(val))) {
-                   try {
-                     const d = new Date(val);
-                     const iso = d.toISOString().split('T')[0];
-                     val = iso;
-                   } catch (e) {
-                     // ignore
-                   }
-                }
+                val = standardizeDateValue(val);
                 newRow[key] = val;
               }
               
@@ -1160,7 +1706,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const buffer = await readAsBuffer(files[0]);
       const workbook = XLSX.read(buffer, { type: 'array' });
       const mode = options?.mode || 'single';
-      const selectedSheet = options?.selectedSheet && workbook.SheetNames.includes(options.selectedSheet) ? options.selectedSheet : workbook.SheetNames[0];
+      const sheetNames = Array.isArray(workbook.SheetNames) ? workbook.SheetNames : [];
+      if (sheetNames.length === 0) throw new Error('The Excel workbook contains no readable worksheets.');
+      const selectedSheet = options?.selectedSheet && sheetNames.includes(options.selectedSheet) ? options.selectedSheet : sheetNames[0];
+      const selectedWorksheet = workbook.Sheets?.[selectedSheet];
+      if (!selectedWorksheet) throw new Error('The selected Excel sheet could not be read.');
       
       if (mode === 'single') {
         if (batchMode && files.length > 1) {
@@ -1168,8 +1718,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           await processBatch(action, files, options, async (file) => {
             const buffer = await readAsBuffer(file);
             const workbook = XLSX.read(buffer, { type: 'array' });
-            const selectedSheet = options?.selectedSheet && workbook.SheetNames.includes(options.selectedSheet) ? options.selectedSheet : workbook.SheetNames[0];
-            const data = XLSX.utils.sheet_to_json(workbook.Sheets[selectedSheet]);
+            const sheetNames = Array.isArray(workbook.SheetNames) ? workbook.SheetNames : [];
+            const selectedSheet = options?.selectedSheet && sheetNames.includes(options.selectedSheet) ? options.selectedSheet : sheetNames[0];
+            const sheet = selectedSheet ? workbook.Sheets?.[selectedSheet] : undefined;
+            if (!selectedSheet || !sheet) throw new Error('The selected Excel sheet could not be read.');
+            const data = XLSX.utils.sheet_to_json(sheet);
             
             if (data.length === 0) {
               throw new Error('Selected sheet appears to be empty. No data found.');
@@ -1181,7 +1734,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           });
         } else {
           // Single file - Original behavior
-          const data = XLSX.utils.sheet_to_json(workbook.Sheets[selectedSheet]) as Record<string, unknown>[];
+          const data = XLSX.utils.sheet_to_json(selectedWorksheet) as Record<string, unknown>[];
           const headers = data.length > 0 ? Object.keys(data[0]) : [];
           
           if (data.length === 0 && headers.length === 0) {
@@ -1196,8 +1749,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       else if (mode === 'all') {
         // Convert all sheets to separate files in ZIP
         const zip = new JSZip();
-        workbook.SheetNames.forEach((sheetName, idx) => {
-          const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        sheetNames.forEach((sheetName, idx) => {
+          const sheet = workbook.Sheets?.[sheetName];
+          if (!sheet) throw new Error(`The Excel sheet "${sheetName}" could not be read.`);
+          const data = XLSX.utils.sheet_to_json(sheet);
           const csv = safeUnparse(data);
           const safeSheetName = sheetName.replace(/[^a-z0-9]/gi, '_');
           zip.file(`${safeSheetName}.csv`, csv);
@@ -1212,8 +1767,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       else if (mode === 'merge') {
         // Merge all sheets into one CSV with _SHEET column
         const allData: Row[] = [];
-        workbook.SheetNames.forEach((sheetName, idx) => {
-          const data = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        sheetNames.forEach((sheetName, idx) => {
+          const sheet = workbook.Sheets?.[sheetName];
+          if (!sheet) throw new Error(`The Excel sheet "${sheetName}" could not be read.`);
+          const data = XLSX.utils.sheet_to_json(sheet);
           // Add sheet name column at the beginning
           const withSheetName = data.map((row: any) => ({
             _SHEET: sheetName,
@@ -1245,7 +1802,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         await processBatch(action, files, options, async (file) => {
           const { data, headers } = await parseFile(file);
           const wb = XLSX.utils.book_new();
-          const ws = XLSX.utils.json_to_sheet(sanitizeTabularData(data) as Row[], { header: headers });
+          const safeHeaders = headers.map((header) => safeSpreadsheetValue(header));
+          const safeRows = data.map((row) => headers.map((header) => safeSpreadsheetValue(row[header])));
+          const ws = XLSX.utils.aoa_to_sheet([safeHeaders, ...safeRows]);
           XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
           const blob = new Blob([wbout], { 
@@ -1257,7 +1816,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         // Single file
         const { data, headers } = await parseFile(files[0]);
         const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.json_to_sheet(sanitizeTabularData(data) as Row[], { header: headers });
+        const safeHeaders = headers.map((header) => safeSpreadsheetValue(header));
+        const safeRows = data.map((row) => headers.map((header) => safeSpreadsheetValue(row[header])));
+        const ws = XLSX.utils.aoa_to_sheet([safeHeaders, ...safeRows]);
         XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
         const blob = new Blob([wbout], { 
@@ -1722,33 +2283,35 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         langPath: '/tesseract/lang-data',
         gzip: true,
       });
+      try {
+        if (batchMode && files.length > 1) {
+          await processBatch(action, files, options, async (file) => {
+            const { data: { text } } = await worker.recognize(file);
+            // Simple text to Excel (one cell)
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
+            XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
+            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+            const blob = new Blob([wbout], {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            return { blob, fileName: 'extracted.xlsx' };
+          });
+        } else {
+          const { data: { text } } = await worker.recognize(files[0]);
 
-      if (batchMode && files.length > 1) {
-        await processBatch(action, files, options, async (file) => {
-          const { data: { text } } = await worker.recognize(file);
-          // Simple text to Excel (one cell)
           const wb = XLSX.utils.book_new();
           const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
           XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-          const blob = new Blob([wbout], { 
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+          const blob = new Blob([wbout], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
           });
-          return { blob, fileName: 'extracted.xlsx' };
-        });
-      } else {
-        const { data: { text } } = await worker.recognize(files[0]);
-        
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
-        XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
-        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { 
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
-        });
-        self.postMessage({ status: 'DONE', blob, fileName: 'extracted.xlsx' });
+          self.postMessage({ status: 'DONE', blob, fileName: 'extracted.xlsx' });
+        }
+      } finally {
+        await worker.terminate();
       }
-      await worker.terminate();
     }
 
     // ==========================================
@@ -2049,7 +2612,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'CSV_TO_LATEX') {
       const { data, headers } = await parseFile(files[0]);
-      const escape = (s: string) => s.replace(/[&%$#_{}~^\\]/g, '\\$&');
+      const latexEscapes: Record<string, string> = { '\\': '\\textbackslash{}', '&': '\\&', '%': '\\%', '$': '\\$', '#': '\\#', '_': '\\_', '{': '\\{', '}': '\\}', '~': '\\textasciitilde{}', '^': '\\textasciicircum{}' };
+      const escape = (s: string) => s.replace(/[&%$#_{}~^\\]/g, (character) => latexEscapes[character]);
       let latex = '\\begin{tabular}{' + headers.map(() => 'l').join(' ') + '}\n\\hline\n';
       latex += headers.map(h => escape(h)).join(' & ') + ' \\\\\n\\hline\n';
       data.forEach(row => {
@@ -2101,10 +2665,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'SQL_CREATE_TABLE') {
       const { data, headers } = await parseFile(files[0]);
+      const dialect = getSqlDialect(options?.dialect);
       const tableName = options?.tableName || 'my_table';
-      const safeTableName = quoteSqlIdentifier(tableName);
+      const safeTableName = quoteSqlIdentifier(tableName, dialect);
       const detectType = (vals: unknown[]) => {
         const sample = vals.filter(v => v !== null && v !== '').slice(0, 100);
+        if (sample.length === 0) return 'VARCHAR(255)';
         if (sample.every(v => !isNaN(Number(v)) && Number.isInteger(Number(v)))) return 'INTEGER';
         if (sample.every(v => !isNaN(Number(v)))) return 'DECIMAL(10,2)';
         if (sample.every(v => !isNaN(Date.parse(String(v))))) return 'DATE';
@@ -2112,7 +2678,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       };
       const cols = headers.map(h => {
         const vals = data.map(r => r[h]);
-        return `  ${quoteSqlIdentifier(h)} ${detectType(vals)}`;
+        return `  ${quoteSqlIdentifier(h, dialect)} ${detectType(vals)}`;
       });
       const sql = `CREATE TABLE ${safeTableName} (\n${cols.join(',\n')}\n);`;
       const blob = new Blob([sql], { type: 'text/sql' });
@@ -2124,14 +2690,16 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'SQL_UPDATE') {
       const { data, headers } = await parseFile(files[0]);
+      const dialect = getSqlDialect(options?.dialect);
       const tableName = options?.tableName || 'my_table';
       const keyColumn = options?.keyColumn || headers[0];
-      const safeTableName = quoteSqlIdentifier(tableName);
-      const safeKeyColumn = quoteSqlIdentifier(keyColumn);
+      const safeTableName = quoteSqlIdentifier(tableName, dialect);
+      const safeKeyColumn = quoteSqlIdentifier(keyColumn, dialect);
       if (!headers.includes(keyColumn)) throw new Error(`Key column "${keyColumn}" was not found.`);
       const statements = data.map(row => {
-        const sets = headers.filter(h => h !== keyColumn).map(h => `${quoteSqlIdentifier(h)} = ${escapeSqlValue(row[h])}`);
-        return `UPDATE ${safeTableName} SET ${sets.join(', ')} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn])};`;
+        const sets = headers.filter(h => h !== keyColumn).map(h => `${quoteSqlIdentifier(h, dialect)} = ${escapeSqlValue(row[h], dialect)}`);
+        if (sets.length === 0) throw new Error('An UPDATE export needs at least one non-key column.');
+        return `UPDATE ${safeTableName} SET ${sets.join(', ')} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn], dialect)};`;
       });
       const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
       self.postMessage({ status: 'DONE', blob, fileName: 'update.sql' });
@@ -2142,13 +2710,14 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'SQL_DELETE') {
       const { data, headers } = await parseFile(files[0]);
+      const dialect = getSqlDialect(options?.dialect);
       const tableName = options?.tableName || 'my_table';
       const keyColumn = options?.keyColumn || headers[0];
-      const safeTableName = quoteSqlIdentifier(tableName);
-      const safeKeyColumn = quoteSqlIdentifier(keyColumn);
+      const safeTableName = quoteSqlIdentifier(tableName, dialect);
+      const safeKeyColumn = quoteSqlIdentifier(keyColumn, dialect);
       if (!headers.includes(keyColumn)) throw new Error(`Key column "${keyColumn}" was not found.`);
       const statements = data.map(row => {
-        return `DELETE FROM ${safeTableName} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn])};`;
+        return `DELETE FROM ${safeTableName} WHERE ${safeKeyColumn} = ${escapeSqlValue(row[keyColumn], dialect)};`;
       });
       const blob = new Blob([statements.join('\n')], { type: 'text/sql' });
       self.postMessage({ status: 'DONE', blob, fileName: 'delete.sql' });
@@ -2159,7 +2728,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'ADD_ROW_NUMBERS') {
       const { data, headers } = await parseFile(files[0]);
-      const colName = options?.columnName || 'row_number';
+      const requestedName = String(options?.columnName || 'row_number').trim() || 'row_number';
+      let colName = requestedName;
+      let suffix = 2;
+      while (headers.includes(colName)) colName = `${requestedName}_${suffix++}`;
       const processed = data.map((row, i) => ({ [colName]: i + 1, ...row }));
       const output = safeUnparse(processed, { columns: [colName, ...headers] });
       const blob = new Blob([output], { type: 'text/csv' });
@@ -2182,7 +2754,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'SAMPLE') {
       const { data, headers } = await parseFile(files[0]);
-      const sampleSize = Math.min(options?.sampleSize || 100, data.length);
+      const requestedSize = Number(options?.sampleSize ?? 100);
+      if (!Number.isInteger(requestedSize) || requestedSize < 1) throw new Error('Sample size must be a positive whole number.');
+      const sampleSize = Math.min(requestedSize, data.length);
       const shuffled = [...data];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -2199,8 +2773,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     else if (action === 'HEAD_TAIL') {
       const { data, headers } = await parseFile(files[0]);
-      const n = options?.count || 10;
+      const n = Number(options?.count ?? 10);
+      if (!Number.isInteger(n) || n < 1) throw new Error('Row count must be a positive whole number.');
       const mode = options?.mode || 'head';
+      if (!['head', 'tail'].includes(mode)) throw new Error('Choose either first rows or last rows.');
       const result = mode === 'tail' ? data.slice(-n) : data.slice(0, n);
       const output = safeUnparse(result, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
@@ -2214,6 +2790,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const sortColumn = options?.column || headers[0];
       const order = options?.order || 'asc';
+      if (!headers.includes(sortColumn)) throw new Error(`Column "${sortColumn}" was not found.`);
+      if (!['asc', 'desc'].includes(order)) throw new Error('Choose ascending or descending sort order.');
       const sorted = [...data].sort((a, b) => {
         const aVal = String(a[sortColumn] ?? '');
         const bVal = String(b[sortColumn] ?? '');
@@ -2235,6 +2813,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { data, headers } = await parseFile(files[0]);
       const { column, operator, value } = options || {};
       if (!column) throw new Error('Filter column is required');
+      if (!headers.includes(column)) throw new Error(`Column "${column}" was not found.`);
+      if (!['equals', 'contains', 'starts', 'ends', 'gt', 'lt', 'empty', 'notempty'].includes(operator || 'contains')) throw new Error('Choose a supported filter condition.');
       const filtered = data.filter(row => {
         const cellVal = String(row[column] ?? '');
         switch (operator) {
@@ -2326,7 +2906,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const text = await readAsText(files[0]);
       const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
       const emails = Array.from(new Set(text.match(emailRegex) || []));
-      const output = 'email\n' + emails.join('\n');
+      const output = safeUnparse(emails.map((email) => ({ email })), { columns: ['email'] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'emails.csv' });
     }
@@ -2338,7 +2918,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const text = await readAsText(files[0]);
       const phoneRegex = /(\+?[0-9]{1,4}[\s.-]?)?(\(?[0-9]{2,4}\)?[\s.-]?)?[0-9]{3,4}[\s.-]?[0-9]{3,4}/g;
       const phones = Array.from(new Set((text.match(phoneRegex) || []).map(p => p.trim()).filter(p => p.length >= 7)));
-      const output = 'phone\n' + phones.join('\n');
+      const output = safeUnparse(phones.map((phone) => ({ phone })), { columns: ['phone'] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'phones.csv' });
     }
@@ -2350,7 +2930,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const text = await readAsText(files[0]);
       const urlRegex = /https?:\/\/[^\s<>"{}|\\^`[\]]+/g;
       const urls = Array.from(new Set(text.match(urlRegex) || []));
-      const output = 'url\n' + urls.join('\n');
+      const output = safeUnparse(urls.map((url) => ({ url })), { columns: ['url'] });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'urls.csv' });
     }
@@ -2488,8 +3068,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         if (vals.length > 0) {
           const sum = vals.reduce((a, b) => a + b, 0);
           const avg = sum / vals.length;
-          const min = Math.min(...vals);
-          const max = Math.max(...vals);
+          const { min, max } = vals.reduce((range, value) => ({ min: Math.min(range.min, value), max: Math.max(range.max, value) }), { min: Infinity, max: -Infinity });
           const variance = vals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / vals.length;
           const stdDev = Math.sqrt(variance);
           stats.push({ column: h, count: vals.length, sum: sum.toFixed(2), average: avg.toFixed(2), min, max, std_dev: stdDev.toFixed(2) });
@@ -2528,6 +3107,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { column } = options || {};
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       const counts: Record<string, number> = {};
       data.forEach(row => {
         const val = String(row[targetCol] ?? '');
@@ -2582,7 +3162,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const totalCells = data.length * headers.length;
       let filledCells = 0;
       headers.forEach(h => { data.forEach(r => { if (r[h] !== null && r[h] !== undefined && String(r[h]).trim() !== '') filledCells++; }); });
-      const completeness = (filledCells / totalCells) * 100;
+      const completeness = totalCells > 0 ? (filledCells / totalCells) * 100 : 0;
       const report = `Data Quality Report\n====================\n\nTotal Rows: ${data.length}\nTotal Columns: ${headers.length}\nTotal Cells: ${totalCells}\nFilled Cells: ${filledCells}\n\n📊 QUALITY SCORE: ${completeness.toFixed(1)}%\n\nCompleteness: ${completeness.toFixed(1)}%`;
       const blob = new Blob([report], { type: 'text/plain' });
       self.postMessage({ status: 'DONE', blob, fileName: 'quality_report.txt' });
@@ -2689,6 +3269,9 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { rowField, columnField, valueField, aggregation = 'sum' } = options || {};
       const { data, headers } = await parseFile(files[0]);
       if (!rowField || !columnField || !valueField) throw new Error('Row, column, and value fields are required');
+      for (const field of [rowField, columnField, valueField]) {
+        if (!headers.includes(field)) throw new Error(`Column "${field}" was not found.`);
+      }
       
       const pivotMap: Record<string, Record<string, number[]>> = {};
       const columnValues = new Set<string>();
@@ -2710,8 +3293,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           case 'sum': return vals.reduce((a, b) => a + b, 0);
           case 'avg': return vals.reduce((a, b) => a + b, 0) / vals.length;
           case 'count': return vals.length;
-          case 'min': return Math.min(...vals);
-          case 'max': return Math.max(...vals);
+          case 'min': return vals.reduce((minimum, value) => Math.min(minimum, value), Infinity);
+          case 'max': return vals.reduce((maximum, value) => Math.max(maximum, value), -Infinity);
           default: return vals.reduce((a, b) => a + b, 0);
         }
       };
@@ -2734,6 +3317,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const { idColumns = [] } = options || {};
       const { data, headers } = await parseFile(files[0]);
       const ids = idColumns.length > 0 ? idColumns : [headers[0]];
+      const missingId = ids.find((id: string) => !headers.includes(id));
+      if (missingId) throw new Error(`Column "${missingId}" was not found.`);
       const valueCols = headers.filter((h: string) => !ids.includes(h));
       
       const melted: Row[] = [];
@@ -2847,16 +3432,25 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       const items: Row[] = [];
       let current: Row = {};
       const lines = text.split('\n');
+      const decodeYamlScalar = (value: string): string => {
+        const trimmed = value.trim();
+        if (trimmed.startsWith('"')) {
+          try { return String(JSON.parse(trimmed)); } catch { throw new Error('Invalid quoted YAML value.'); }
+        }
+        if (trimmed.startsWith("'") && trimmed.endsWith("'")) return trimmed.slice(1, -1).replace(/''/g, "'");
+        return trimmed;
+      };
       
       lines.forEach(line => {
-        if (line.startsWith('- ')) {
+        if (/^\s*-\s*$/.test(line) || line.startsWith('- ')) {
           if (Object.keys(current).length > 0) items.push(current);
           current = {};
+          if (/^\s*-\s*$/.test(line)) return;
         }
-        const match = line.match(/^\s*(\w+):\s*(.*)$/);
+        const match = line.match(/^\s*("(?:\\.|[^"\\])*"|'(?:''|[^'])*'|[^:#][^:]*?):\s*(.*)$/);
         if (match) {
-          const [, key, val] = match;
-          current[key] = val.replace(/^["']|["']$/g, '');
+          const [, rawKey, rawValue] = match;
+          current[decodeYamlScalar(rawKey)] = decodeYamlScalar(rawValue);
         }
       });
       if (Object.keys(current).length > 0) items.push(current);
@@ -2977,6 +3571,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (!Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new Error('Exchange rate must be a positive number.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       
       const processed = data.map(row => {
         const val = parseFloat(String(row[targetCol] ?? '').replace(/[^0-9.-]/g, ''));
@@ -3002,6 +3597,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (!Number.isFinite(effectiveFactor)) throw new Error('Conversion factor must be numeric.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
+      if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       
       const processed = data.map(row => {
         const val = parseFloat(String(row[targetCol] ?? ''));

@@ -30,7 +30,7 @@ export default function Home() {
             <h1 className="max-w-4xl text-[clamp(3.4rem,8vw,7.8rem)] font-semibold leading-[0.91] tracking-[-0.085em] text-[#10211f]">Your data,<br /><span className="text-[#2f7d57]">in a better place.</span></h1>
           </div>
           <div className="max-w-lg pb-1 lg:pb-2">
-            <p className="text-xl leading-8 tracking-[-0.02em] text-[#425752]">A calm, private workspace for cleaning, converting, and understanding CSV and Excel files.</p>
+            <p className="text-xl leading-8 tracking-[-0.02em] text-[#425752]">A calm, private workspace for cleaning, converting, and understanding CSV, Excel, JSON, and other everyday data files.</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-[#60716d]"><span className="inline-flex items-center gap-2"><LockKeyhole className="h-4 w-4 text-[#2f7d57]" /> Files stay local</span><span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-[#2f7d57]" /> No account</span><span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#2f7d57]" /> Free to use</span></div>
           </div>
         </div>
@@ -48,12 +48,12 @@ export default function Home() {
 
       <section className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-3 sm:grid-cols-3">
-          {[['79', 'focused tools'], ['0', 'server uploads'], ['1', 'quiet workspace']].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#dfe7e2] bg-white/70 p-5"><p className="text-3xl font-semibold tracking-[-0.06em] text-[#10211f]">{value}</p><p className="mt-1 text-sm text-[#60716d]">{label}</p></div>)}
+          {[[String(TOOLS.length), 'focused workflows'], ['100%', 'local processing'], ['0', 'accounts required']].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#dfe7e2] bg-white/70 p-5"><p className="text-3xl font-semibold tracking-[-0.06em] text-[#10211f]">{value}</p><p className="mt-1 text-sm text-[#60716d]">{label}</p></div>)}
         </div>
       </section>
 
       <section id="tools" className="mx-auto mt-24 max-w-[1440px] scroll-mt-28 px-5 sm:px-8 lg:px-12">
-        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#dfe7e2] pb-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2f7d57]">The toolkit</p><h2 className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#10211f]">Everything in its place.</h2></div><p className="max-w-sm text-sm leading-6 text-[#60716d]">A considered set of workflows for the moments when a spreadsheet stops being simple.</p></div>
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-[#dfe7e2] pb-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2f7d57]">The toolkit</p><h2 className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-[#10211f]">Everything in its place.</h2></div><p className="max-w-sm text-sm leading-6 text-[#60716d]">A considered set of workflows for files, contacts, calendars, maps, and developer data.</p></div>
         <div className="grid gap-16 lg:grid-cols-2">
           {CATEGORIES.map((category, index) => {
             const categoryTools = TOOLS.filter((tool) => tool.category === category.name);

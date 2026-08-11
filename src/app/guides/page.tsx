@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { getAllPosts } from '@/lib/blog';
 
 export const metadata: Metadata = {
-  title: 'CSV Guides and Workflows | HappyCSV',
-  description: 'Practical guides for cleaning, converting, splitting, merging, and troubleshooting CSV data.',
+  title: 'Data Guides and Workflows | HappyCSV',
+  description: 'Practical guides for cleaning, converting, splitting, merging, and troubleshooting everyday data files.',
   alternates: { canonical: '/guides' },
   openGraph: {
-    title: 'CSV Guides and Workflows | HappyCSV',
-    description: 'Practical guides for cleaning, converting, splitting, merging, and troubleshooting CSV data.',
+    title: 'Data Guides and Workflows | HappyCSV',
+    description: 'Practical guides for cleaning, converting, splitting, merging, and troubleshooting everyday data files.',
     type: 'website',
     url: '/guides',
     siteName: 'HappyCSV',
@@ -28,7 +28,7 @@ export default function GuidesPage() {
     <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-[1440px]">
         <header className="max-w-3xl mb-14">
-          <p className="content-kicker">CSV knowledge base</p>
+          <p className="content-kicker">Data knowledge base</p>
           <h1 className="content-title">Guides that solve real data problems</h1>
           <p className="mt-5 text-xl leading-relaxed text-[#60716d]">Use these practical workflows to clean messy exports, move data between formats, and prepare files for spreadsheets, CRMs, and databases.</p>
         </header>
@@ -57,7 +57,7 @@ export default function GuidesPage() {
 
         <div className="mt-12 rounded-[1.75rem] bg-[#dff2bd] p-8">
           <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Ready to work on a file?</h2>
-          <p className="mt-2 text-lg text-[#51715a]">Open a focused tool and process a browser-sized CSV locally on your device.</p>
+          <p className="mt-2 text-lg text-[#51715a]">Open a focused tool and process a browser-sized file locally on your device.</p>
           <Link href="/" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
         </div>
       </div>

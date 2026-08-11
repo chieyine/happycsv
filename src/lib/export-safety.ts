@@ -1,5 +1,5 @@
 const NUMERIC_TEXT = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
-const SPREADSHEET_FORMULA_PREFIX = /^[\t\r ]*[=+@-]/;
+const SPREADSHEET_FORMULA_PREFIX = /^[\t\r\n ]*[=+@-]/;
 
 /**
  * Prevent a text cell from being interpreted as a spreadsheet formula.

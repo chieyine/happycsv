@@ -5,6 +5,17 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  webpack: (config) => {
+    config.experiments = {
+      ...(config.experiments || {}),
+      asyncWebAssembly: true,
+    };
+    config.output.environment = {
+      ...(config.output.environment || {}),
+      asyncFunction: true,
+    };
+    return config;
+  },
 };
 
 export default nextConfig;

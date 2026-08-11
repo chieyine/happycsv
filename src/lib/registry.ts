@@ -5,7 +5,7 @@ import {
   Calculator, BarChart3, Filter, ArrowUpDown, Shuffle, Hash, 
   Mail, Phone, Link, Braces, CheckCircle, AlertTriangle, Clock,
   DollarSign, Ruler, Binary, Table, FileX, PlusCircle, ArrowDownUp,
-  Percent, Eye, EyeOff, Zap, Sparkles, Code, FileOutput, Globe
+  Percent, Eye, EyeOff, Zap, Sparkles, Code, FileOutput, Globe, Edit3, Contact, Calendar
 } from 'lucide-react';
 
 export const ICON_MAP: Record<string, LucideIcon> = {
@@ -53,7 +53,10 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   'Sparkles': Sparkles,
   'Code': Code,
   'FileOutput': FileOutput,
-  'Globe': Globe
+  'Globe': Globe,
+  'Edit3': Edit3,
+  'Contact': Contact,
+  'Calendar': Calendar
 };
 
 export type ToolAction = 
@@ -84,7 +87,14 @@ export type ToolAction =
   // New Security actions
   | "ENCRYPT" | "DECRYPT" | "REDACT" | "GDPR_REMOVE"
   // New Productivity actions
-  | "UNIX_TIMESTAMP" | "NUMBER_FORMAT" | "CURRENCY_CONVERT" | "UNIT_CONVERT" | "SLUGIFY";
+  | "UNIX_TIMESTAMP" | "NUMBER_FORMAT" | "CURRENCY_CONVERT" | "UNIT_CONVERT" | "SLUGIFY"
+  // Workspace, diagnostics, joins, and adjacent format workflows
+  | "CSV_VIEW" | "CSV_EDIT" | "JOIN" | "CSV_DIAGNOSTIC"
+  | "CSV_TO_VCF" | "VCF_TO_CSV" | "CSV_TO_NDJSON" | "NDJSON_TO_CSV"
+  | "CSV_TO_GEOJSON" | "GEOJSON_TO_CSV" | "CSV_TO_ICS" | "ICS_TO_CSV"
+  | "CSV_TO_SQLITE" | "CSV_TO_PARQUET" | "PARQUET_TO_CSV"
+  | "CSV_TO_SCHEMA" | "FORMULA_SCAN" | "CSV_REDELIMITER"
+  | "CSV_STATS" | "CSV_UNIQUE_VALUES" | "CSV_FIX_HEADERS" | "CSV_DUPLICATE_COLUMNS";
 
 export type ToolCategory = "Organize" | "Convert" | "Edit & Clean" | "Optimize & Repair" | "Security" | "Data Analysis" | "Developer" | "Productivity";
 
@@ -111,7 +121,7 @@ export const TOOLS: ToolConfig[] = [
     seoTitle: "Merge CSV & Excel Files | HappyCSV",
     description: "Upload multiple files and stack them into one massive master file.",
     icon: 'Merge',
-    accepts: { 'text/csv': ['.csv'], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] },
+    accepts: { 'text/csv': ['.csv'], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
     action: "MERGE",
     maxFiles: 50,
     color: "bg-blue-500",
@@ -187,7 +197,7 @@ export const TOOLS: ToolConfig[] = [
     seoTitle: "Convert Excel to CSV | HappyCSV",
     description: "Convert messy .xlsx files into clean, machine-readable CSVs.",
     icon: 'FileSpreadsheet',
-    accepts: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] },
+    accepts: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
     action: "EXCEL_TO_CSV",
     maxFiles: 1,
     supportsBatch: true,
@@ -1149,6 +1159,274 @@ export const TOOLS: ToolConfig[] = [
     supportsBatch: true,
     color: "bg-amber-500",
     category: "Productivity"
+  },
+
+  // =====================================================
+  // WORKSPACE & ADJACENT FORMAT TOOLS
+  // =====================================================
+  {
+    slug: "csv-viewer",
+    title: "CSV Viewer",
+    seoTitle: "Open and View CSV Files Online | HappyCSV",
+    description: "Open CSV files in a fast, private spreadsheet-style viewer with search, sorting, and column inspection.",
+    icon: 'Eye',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_VIEW",
+    maxFiles: 1,
+    color: "bg-teal-600",
+    category: "Data Analysis"
+  },
+  {
+    slug: "csv-editor",
+    title: "CSV Editor",
+    seoTitle: "Edit CSV Files Online | HappyCSV",
+    description: "Edit CSV cells locally in your browser, review changes, and download a clean copy without uploading your data.",
+    icon: 'Edit3',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_EDIT",
+    maxFiles: 1,
+    color: "bg-teal-600",
+    category: "Edit & Clean"
+  },
+  {
+    slug: "join-csv",
+    title: "Join CSV Files",
+    seoTitle: "Join Two CSV Files by Column | HappyCSV",
+    description: "Join two CSV files by email, ID, SKU, or another matching column with inner, left, right, and unmatched modes.",
+    icon: 'ArrowDownUp',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "JOIN",
+    maxFiles: 2,
+    color: "bg-blue-600",
+    category: "Organize"
+  },
+  {
+    slug: "csv-diagnostic",
+    title: "CSV Diagnostic",
+    seoTitle: "Diagnose and Validate CSV Files | HappyCSV",
+    description: "Find delimiter, encoding, header, row-shape, type, and data-quality problems before importing a CSV.",
+    icon: 'AlertTriangle',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt', '.tsv'] },
+    action: "CSV_DIAGNOSTIC",
+    maxFiles: 1,
+    color: "bg-rose-600",
+    category: "Optimize & Repair"
+  },
+  {
+    slug: "csv-to-vcf",
+    title: "CSV to VCF",
+    seoTitle: "Convert CSV to VCF vCard Contacts | HappyCSV",
+    description: "Detect and manually map contact columns, preview the result, choose vCard 3.0 or 4.0, and export contacts for iPhone, iCloud, Google Contacts, and Outlook.",
+    icon: 'Contact',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_VCF",
+    maxFiles: 1,
+    color: "bg-indigo-600",
+    category: "Convert"
+  },
+  {
+    slug: "vcf-to-csv",
+    title: "VCF to CSV",
+    seoTitle: "Convert VCF vCard Contacts to CSV | HappyCSV",
+    description: "Convert vCard contact files into a spreadsheet-ready CSV for cleanup, analysis, or migration.",
+    icon: 'Contact',
+    accepts: { 'text/vcard': ['.vcf'], 'text/x-vcard': ['.vcf'], 'text/plain': ['.vcf'] },
+    action: "VCF_TO_CSV",
+    maxFiles: 1,
+    color: "bg-indigo-600",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-ndjson",
+    title: "CSV to NDJSON",
+    seoTitle: "Convert CSV to NDJSON JSON Lines | HappyCSV",
+    description: "Convert each CSV row into newline-delimited JSON for APIs, logs, BigQuery, and data pipelines.",
+    icon: 'Braces',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_NDJSON",
+    maxFiles: 1,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "ndjson-to-csv",
+    title: "NDJSON to CSV",
+    seoTitle: "Convert NDJSON JSON Lines to CSV | HappyCSV",
+    description: "Flatten newline-delimited JSON records into a spreadsheet-ready CSV file.",
+    icon: 'Braces',
+    accepts: { 'application/x-ndjson': ['.ndjson', '.jsonl'], 'application/json': ['.ndjson', '.jsonl'], 'text/plain': ['.ndjson', '.jsonl'] },
+    action: "NDJSON_TO_CSV",
+    maxFiles: 1,
+    color: "bg-emerald-600",
+    category: "Developer"
+  },
+  {
+    slug: "csv-to-geojson",
+    title: "CSV to GeoJSON",
+    seoTitle: "Convert CSV Latitude Longitude to GeoJSON | HappyCSV",
+    description: "Convert latitude and longitude columns into GeoJSON features for maps and GIS workflows.",
+    icon: 'Globe',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_GEOJSON",
+    maxFiles: 1,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+  {
+    slug: "geojson-to-csv",
+    title: "GeoJSON to CSV",
+    seoTitle: "Convert GeoJSON to CSV | HappyCSV",
+    description: "Flatten GeoJSON features and coordinates into a spreadsheet-ready CSV file.",
+    icon: 'Globe',
+    accepts: { 'application/geo+json': ['.geojson', '.json'], 'application/json': ['.geojson', '.json'] },
+    action: "GEOJSON_TO_CSV",
+    maxFiles: 1,
+    color: "bg-cyan-600",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-ics",
+    title: "CSV to ICS",
+    seoTitle: "Convert CSV to ICS Calendar Events | HappyCSV",
+    description: "Convert event rows into an ICS calendar file for Google Calendar, Outlook, Apple Calendar, and iPhone.",
+    icon: 'Calendar',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_ICS",
+    maxFiles: 1,
+    color: "bg-violet-600",
+    category: "Convert"
+  },
+  {
+    slug: "ics-to-csv",
+    title: "ICS to CSV",
+    seoTitle: "Convert ICS Calendar to CSV | HappyCSV",
+    description: "Convert calendar events from ICS into CSV for reporting, cleanup, or migration.",
+    icon: 'Calendar',
+    accepts: { 'text/calendar': ['.ics'], 'text/plain': ['.ics'] },
+    action: "ICS_TO_CSV",
+    maxFiles: 1,
+    color: "bg-violet-600",
+    category: "Convert"
+  },
+  {
+    slug: "csv-to-sqlite",
+    title: "CSV to SQLite",
+    seoTitle: "Convert CSV to SQLite SQL | HappyCSV",
+    description: "Generate a safe SQLite schema and import script from CSV data for local databases and prototypes.",
+    icon: 'Database',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_SQLITE",
+    maxFiles: 1,
+    color: "bg-cyan-700",
+    category: "Developer"
+  },
+  {
+    slug: "csv-to-parquet",
+    title: "CSV to Parquet",
+    seoTitle: "Convert CSV to Parquet | HappyCSV",
+    description: "Convert tabular CSV data into compressed Apache Parquet for analytics, DuckDB, Python, and data pipelines.",
+    icon: 'Database',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_PARQUET",
+    maxFiles: 1,
+    color: "bg-cyan-700",
+    category: "Developer"
+  },
+  {
+    slug: "parquet-to-csv",
+    title: "Parquet to CSV",
+    seoTitle: "Convert Parquet to CSV | HappyCSV",
+    description: "Open Apache Parquet files and export their rows to CSV for spreadsheets, sharing, and inspection.",
+    icon: 'Database',
+    accepts: { 'application/vnd.apache.parquet': ['.parquet'], 'application/octet-stream': ['.parquet'] },
+    action: "PARQUET_TO_CSV",
+    maxFiles: 1,
+    color: "bg-cyan-700",
+    category: "Developer"
+  },
+  {
+    slug: "csv-schema",
+    title: "CSV Schema Generator",
+    seoTitle: "Generate JSON Schema from CSV | HappyCSV",
+    description: "Infer a practical JSON Schema from CSV headers and values for APIs, validation, and database imports.",
+    icon: 'Braces',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_TO_SCHEMA",
+    maxFiles: 1,
+    color: "bg-emerald-700",
+    category: "Developer"
+  },
+  {
+    slug: "csv-formula-scanner",
+    title: "CSV Formula Scanner",
+    seoTitle: "Scan CSV for Excel Formula Injection | HappyCSV",
+    description: "Find cells that could be interpreted as spreadsheet formulas before sharing or opening a CSV in Excel.",
+    icon: 'Shield',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "FORMULA_SCAN",
+    maxFiles: 1,
+    color: "bg-rose-700",
+    category: "Security"
+  },
+  {
+    slug: "change-csv-delimiter",
+    title: "Change CSV Delimiter",
+    seoTitle: "Convert CSV Delimiter to Comma Tab Semicolon or Pipe | HappyCSV",
+    description: "Detect and change CSV separators such as comma, tab, semicolon, or pipe without opening the file in Excel.",
+    icon: 'RefreshCw',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt', '.tsv'] },
+    action: "CSV_REDELIMITER",
+    maxFiles: 1,
+    color: "bg-rose-600",
+    category: "Optimize & Repair"
+  },
+  {
+    slug: "csv-stats",
+    title: "CSV Row and Column Count",
+    seoTitle: "Count CSV Rows and Columns Online | HappyCSV",
+    description: "Get an instant row count, column count, file size, and header summary without uploading your CSV.",
+    icon: 'BarChart3',
+    accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt', '.tsv'] },
+    action: "CSV_STATS",
+    maxFiles: 1,
+    color: "bg-sky-600",
+    category: "Data Analysis"
+  },
+  {
+    slug: "csv-unique-values",
+    title: "Extract Unique CSV Values",
+    seoTitle: "Extract Unique Values from a CSV Column | HappyCSV",
+    description: "Choose a CSV column and create a sorted list of unique, non-empty values for filters and validation.",
+    icon: 'Hash',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_UNIQUE_VALUES",
+    maxFiles: 1,
+    color: "bg-sky-600",
+    category: "Data Analysis"
+  },
+  {
+    slug: "csv-fix-headers",
+    title: "Fix CSV Headers",
+    seoTitle: "Fix and Normalize CSV Headers Online | HappyCSV",
+    description: "Trim, normalize, and safely deduplicate CSV headers before importing data into another system.",
+    icon: 'Settings',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_FIX_HEADERS",
+    maxFiles: 1,
+    color: "bg-rose-600",
+    category: "Optimize & Repair"
+  },
+  {
+    slug: "csv-duplicate-columns",
+    title: "Find Duplicate CSV Columns",
+    seoTitle: "Find Duplicate CSV Column Headers | HappyCSV",
+    description: "Detect repeated or empty CSV headers and download a reviewable report before importing the file.",
+    icon: 'FileX',
+    accepts: { 'text/csv': ['.csv'] },
+    action: "CSV_DUPLICATE_COLUMNS",
+    maxFiles: 1,
+    color: "bg-rose-600",
+    category: "Optimize & Repair"
   }
 ];
 

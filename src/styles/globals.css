@@ -20,7 +20,6 @@
     background: var(--paper);
     background-image: linear-gradient(rgba(16, 33, 31, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(16, 33, 31, 0.025) 1px, transparent 1px);
     background-size: 32px 32px;
-    selection-background-color: var(--accent);
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {

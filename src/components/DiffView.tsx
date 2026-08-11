@@ -53,7 +53,12 @@ export default function DiffView({ originalFile, modifiedData, headers, classNam
   }, []);
 
   useEffect(() => {
-    if (!originalFile || !modifiedData.length) return;
+    if (!originalFile || !modifiedData.length) {
+      setDiff([]);
+      setStats({ added: 0, removed: 0, modified: 0, unchanged: 0 });
+      setLoading(false);
+      return;
+    }
     setLoading(true);
 
     Papa.parse(originalFile, {
