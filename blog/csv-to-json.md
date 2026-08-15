@@ -1,7 +1,8 @@
 ---
 title: "Convert CSV to JSON (Complete Guide with Examples)"
 description: "Learn how to convert CSV files to JSON format. Handle nested objects, arrays, and complex transformations with practical examples."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv to json, convert csv to json, csv json converter, csv to json online
 ---
@@ -12,7 +13,7 @@ Need to turn a CSV file into JSON? Maybe you're feeding data to an API, building
 
 Converting CSV to JSON is straightforward for simple data, but there are some tricks when you need nested objects or specific structures.
 
-Let me show you how to do this right.
+The conversion is simple when the table is flat. The decisions become more important when values need types, columns imply nesting, or the receiving API expects a particular shape.
 
 ## Why Convert CSV to JSON?
 

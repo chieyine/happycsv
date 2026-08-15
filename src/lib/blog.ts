@@ -8,7 +8,8 @@ export interface BlogPost {
   slug: string;
   title: string;
   description: string;
-  date: string;
+  datePublished: string;
+  dateModified: string;
   author: string;
   content: string;
   keywords?: string;
@@ -47,7 +48,8 @@ function parsePost(slug: string, fileContents: string): BlogPost {
     slug,
     title,
     description: requiredFrontmatter(data.description, 'description', slug),
-    date: normalizeDate(data.date),
+    datePublished: normalizeDate(data.datePublished ?? data.date),
+    dateModified: normalizeDate(data.dateModified ?? data.datePublished ?? data.date),
     author: requiredFrontmatter(data.author, 'author', slug),
     keywords: typeof data.keywords === 'string' ? data.keywords.trim() : '',
     content: body,
@@ -73,7 +75,7 @@ export function getAllPosts(): BlogPost[] {
     });
 
   // Sort by date descending
-  return posts.sort((a, b) => (new Date(b.date).getTime() - new Date(a.date).getTime()));
+  return posts.sort((a, b) => (new Date(b.dateModified).getTime() - new Date(a.dateModified).getTime()));
 }
 
 export function getPostBySlug(slug: string): BlogPost | null {

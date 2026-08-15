@@ -1,7 +1,8 @@
 ---
 title: "Import CSV to Salesforce (Step-by-Step Guide)"
 description: "Learn how to import CSV data into Salesforce using Data Import Wizard and Data Loader. Tips for mapping fields, handling IDs, and avoiding errors."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: salesforce csv import, data loader csv, import leads salesforce, salesforce data import wizard
 ---
@@ -127,6 +128,14 @@ For heavy lifting, use the desktop Data Loader application.
 - **Test First:** Import 5 rows first to verify mapping.
 - **Backup:** Export data before running a large Update/Delete.
 - **Use External IDs:** If syncing with another system, create a custom "External ID" field in Salesforce. This lets you update records based on _your_ system's ID, not Salesforce's ID.
+
+## Keep the import reversible
+
+Export the relevant Salesforce records before a large update and add a stable source identifier to the working file. Keep the import result file: it records successes, failures and newly assigned Salesforce IDs. Without it, tracing a partially successful job becomes much harder.
+
+For an upsert, confirm that the chosen external ID is unique in both the CSV and Salesforce. Duplicate identifiers can update the wrong record or cause individual rows to fail. Do not mix inserts, updates and deletions in one poorly labelled working file.
+
+After the sample succeeds, compare field values in Salesforce rather than relying only on the success count. Check dates, picklists, owners, lookups and identifiers with leading zeros. Automation such as flows and triggers can also modify records after import, so review any side effects before scaling the batch.
 
 ---
 

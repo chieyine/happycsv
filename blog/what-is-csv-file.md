@@ -1,14 +1,15 @@
 ---
 title: "What is a CSV File? (Simple Explanation)"
 description: "Learn what CSV files are, why they're useful, and how they differ from Excel. Simple guide for beginners with real examples."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: what is csv, csv file format, csv meaning, csv file explained
 ---
 
 # What is a CSV File? (Simple Explanation)
 
-If someone just sent you a "CSV file" and you're like "what even is that?" - you're not alone. Let me explain it in plain English.
+A CSV is a plain-text table. Each record is stored as a row and each field is separated by a delimiter, commonly a comma. The format is simple enough to open almost anywhere, but that simplicity also creates limits.
 
 ## The Super Simple Answer
 

@@ -1,7 +1,8 @@
 ---
 title: "How to Repair Broken CSV Files"
 description: "CSV file won't open? Lines shifting? Quotes broken? Learn how to diagnose and repair corrupted CSV files."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: repair csv, fix broken csv, csv corruption, recover csv data
 ---
@@ -102,7 +103,15 @@ If the file is truncated (ends abruptly in the middle of a row):
 
 1. **Use Robust Generators:** Ensure the software creating the CSV handles quotes and newlines correctly (use standard libraries, don't just concatenate strings).
 2. **Validate Early:** Check the file immediately after creation.
-3. **Avoid Comma Delimiters:** If your data has lots of text/commas, consider using Tabs (TSV) or Pipes (`|`) as delimiters to reduce confusion.
+3. **Use a documented dialect:** Commas, tabs and pipes can all work when the generator quotes and escapes fields correctly. Match the destination specification.
+
+## Verify repairs against the source
+
+A parser accepting the repaired file proves only that the syntax is readable. Compare the source and output record counts, expected column count and important identifiers. Inspect the rows immediately before and after every reported defect, because a missing quote can shift several later records before the parser fails.
+
+Keep a repair log containing the original row or byte position, the change made and the reason. For sensitive or financial data, have someone else review changes that alter field boundaries or values. Never overwrite the only copy.
+
+If many unrelated rows are malformed, request a new export before investing hours in manual edits. Repeated corruption often points to a broken generator, an interrupted transfer or a file that is not actually CSV. Correcting the source is safer than repeatedly repairing its output.
 
 ---
 

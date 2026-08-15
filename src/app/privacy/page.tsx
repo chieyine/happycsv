@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">1. No Server Uploads</h2>
           <p>
             Unlike other online tools, HappyCSV processes your files <strong>100% Client-Side</strong>. 
-            This means your supported files—CSV, Excel, JSON, contacts, calendars, and more—never leave your computer. They are processed locally in your browser using Web Assembly and JavaScript workers.
+            Supported CSV, Excel, JSON, contact, calendar, and other files never leave your computer. They are processed locally in your browser using WebAssembly and JavaScript workers.
           </p>
           <p>
             We do not have a database of your files. We cannot see, read, or sell your data because we never receive it.
@@ -31,16 +31,18 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">2. Data Collection</h2>
           <p>
-            We collect anonymous usage statistics to help us improve the site. This includes:
+            We collect aggregate usage statistics to understand whether the tools work and where people encounter errors. This includes:
           </p>
           <ul className="list-disc pl-6 space-y-2 mb-6">
             <li>Pages visited</li>
             <li>Tools used (e.g., &quot;Merge Tool&quot; vs &quot;Split Tool&quot;)</li>
             <li>Browser type and device type</li>
             <li>Referrer (where you came from)</li>
+            <li>Whether a workflow completed or produced an error</li>
+            <li>Processing duration and the number of files selected</li>
           </ul>
           <p>
-            We use Vercel Analytics for aggregate product metrics. It is configured without access to uploaded file contents; files are processed locally in your browser.
+            We use Vercel Analytics for these product metrics. We do not send file names, file contents, column names, cell values, input size, or output size to analytics. Files remain processed locally in your browser.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">3. Local Storage</h2>

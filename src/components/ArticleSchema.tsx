@@ -7,8 +7,8 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
     "@type": "BlogPosting",
     "headline": post.title,
     "description": post.description,
-    "datePublished": post.date,
-    "dateModified": post.date,
+    "datePublished": post.datePublished,
+    "dateModified": post.dateModified,
     "author": {
       "@type": "Person",
       "name": post.author,

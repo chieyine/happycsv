@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { TOOLS } from '@/lib/registry';
 import { isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { getAllPosts } from '@/lib/blog';
+import { PROBLEM_PAGES } from '@/lib/problem-pages';
 
 export const dynamic = 'force-static';
 
@@ -10,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pageUrl = (path: string) => `${baseUrl}${path === '/' ? '/' : `${path}/`}`;
   // Keep generated timestamps stable. A changing timestamp on every build makes
   // crawlers repeatedly re-evaluate unchanged pages.
-  const siteLastModified = new Date('2026-08-10T00:00:00.000Z');
+  const siteLastModified = new Date('2026-08-15T00:00:00.000Z');
   const routes = new Map<string, MetadataRoute.Sitemap[number]>();
   const add = (entry: MetadataRoute.Sitemap[number]) => routes.set(entry.url, entry);
 
@@ -39,7 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   });
 
-  ['/about', '/contact', '/security', '/privacy', '/changelog', '/guides', '/architecture', '/supported-browsers', '/authors/chieyine-nelson'].forEach((path) => {
+  ['/about', '/contact', '/security', '/privacy', '/changelog', '/architecture', '/supported-browsers', '/authors/chieyine-nelson'].forEach((path) => {
     add({
       url: pageUrl(path),
       lastModified: siteLastModified,
@@ -48,12 +49,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   });
 
+  add({ url: pageUrl('/guides'), lastModified: siteLastModified, changeFrequency: 'monthly', priority: 0.7 });
+  add({ url: pageUrl('/fix'), lastModified: siteLastModified, changeFrequency: 'monthly', priority: 0.8 });
+
+  PROBLEM_PAGES.forEach((page) => add({
+    url: pageUrl(`/fix/${page.slug}`),
+    lastModified: siteLastModified,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
   // Blog Posts
   const posts = getAllPosts();
   posts.forEach((post) => {
     add({
       url: pageUrl(`/blog/${post.slug}`),
-      lastModified: Number.isNaN(new Date(post.date).getTime()) ? siteLastModified : new Date(post.date),
+      lastModified: Number.isNaN(new Date(post.dateModified).getTime()) ? siteLastModified : new Date(post.dateModified),
       changeFrequency: 'monthly',
       priority: 0.7,
     });

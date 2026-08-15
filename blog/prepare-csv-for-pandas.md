@@ -1,7 +1,8 @@
 ---
 title: "How to Prepare CSV Files for Python Pandas"
-description: "Clean and format your CSV files for seamless import into Python Pandas. Avoid encoding errors, type mismatches, and parsing issues."
-date: 2025-12-05
+description: "Prepare CSV files for reliable pandas imports by making encoding, delimiters, nulls, dates, identifiers, and column types explicit."
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv for pandas, pandas read csv, python pandas csv, prepare data for pandas
 ---
@@ -144,6 +145,14 @@ CSV: `John,"123 Main St, Apt 4",NY`
 
 Spending 5 minutes cleaning your CSV **before** loading it into Python will save you hours of debugging `KeyError` and `TypeError` later.
 
+## Make the import contract explicit
+
+For repeatable work, place the expected delimiter, encoding, column names and data types beside the analysis code. Pass them to `read_csv` rather than relying on inference. In particular, load identifiers such as postal codes, account numbers and SKUs as strings so leading zeros survive.
+
+Use `usecols` when only part of a wide file is needed, and `chunksize` when the complete table will not fit comfortably in memory. Decide which text values represent missing data; the default NA list can convert legitimate strings such as `NA` into nulls.
+
+After loading, assert the row count, required columns, unique keys and plausible ranges. A DataFrame can load successfully while containing shifted fields, wrongly parsed dates or unexpected nulls. Treat those assertions as part of the pipeline, not as optional cleanup.
+
 ---
 
-**Want to automate this?** [HappyCSV](https://happycsv.com) can standardize dates, clean headers, and fix encoding issues instantly in your browser.
+**Want to automate this?** [HappyCSV](https://happycsv.com) can standardize dates, clean headers, and fix encoding issues in your browser.

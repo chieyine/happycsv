@@ -1,18 +1,17 @@
 ---
 title: "Fix CSV Encoding Issues (UTF-8 Guide)"
 description: "Fix weird characters in your CSV files. Understand UTF-8 vs ANSI, fix mojibake (), and ensure your data displays correctly everywhere."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv encoding, fix csv utf-8, csv weird characters, convert csv to utf-8
 ---
 
 # Fix CSV Encoding Issues (UTF-8 Guide)
 
-You open a CSV file and instead of "Café", you see "CafÃ©". Or "José" becomes "Jos".
+You open a CSV file and `Café` appears as `CafÃ©`, or a name loses its accented characters. Those symptoms usually mean the program decoded the file using a different character encoding from the one that created it.
 
-Welcome to **Encoding Hell**.
-
-This happens when a file is saved in one "language" (encoding) but opened by a program expecting another. The most common conflict is between **UTF-8** (the universal standard) and **Windows-1252** (Excel's default).
+The most common conflict is between UTF-8 and a legacy single-byte encoding such as Windows-1252. Guessing and resaving can make the damage permanent, so keep the original file while you test the encoding.
 
 Here is how to fix it and make your text readable again.
 
@@ -96,6 +95,14 @@ _`utf-8-sig` adds the BOM automatically._
 ### 3. Avoid "CSV (Macintosh)" or "CSV (MS-DOS)"
 
 In Excel's Save As menu, these are traps. Just use **CSV (Comma delimited)** or **CSV UTF-8 (Comma delimited)**.
+
+## Confirm the source encoding before converting
+
+An encoding detector returns a probability, not proof. Check names with accents, currency symbols, curly quotation marks and any non-Latin scripts you expect to see. If several candidate encodings look plausible, ask how the source system exported the file or inspect a known value.
+
+Convert from the untouched original. Opening a damaged file and saving it again can replace undecodable bytes with `�`, at which point the missing character may be impossible to recover. After conversion, compare a sample from the beginning, middle and end of the file and confirm the record count has not changed.
+
+A UTF-8 byte-order mark can help some versions of Excel recognize UTF-8, but not every receiving system wants one. Follow the destination specification rather than adding a BOM automatically to every file.
 
 ## Summary
 

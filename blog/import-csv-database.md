@@ -1,16 +1,15 @@
 ---
 title: "Import CSV to MySQL/PostgreSQL (Step-by-Step Guide)"
 description: "Learn how to import CSV files into MySQL and PostgreSQL databases. Command-line and GUI methods with error handling and best practices."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv to mysql, import csv database, csv to postgresql, load data mysql
 ---
 
 # Import CSV to MySQL/PostgreSQL (Step-by-Step Guide)
 
-Got a CSV file that needs to go into a database? Whether you're using MySQL or PostgreSQL, I'll show you exactly how to import your data - both command-line and GUI methods.
-
-Plus how to avoid the common errors that waste hours of troubleshooting.
+A database import can fail even when the CSV opens perfectly in a spreadsheet. Column types, null values, permissions, delimiters and server-side file access all affect the result. This guide covers command-line and graphical workflows for MySQL and PostgreSQL, along with the checks to run before committing the imported rows.
 
 ## Before You Import: Prepare Your CSV
 

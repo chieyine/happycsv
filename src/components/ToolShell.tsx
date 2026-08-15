@@ -211,7 +211,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   useEffect(() => {
     if (status === 'SUCCESS' && result && !resultViewedRef.current) {
       resultViewedRef.current = true;
-      track('result_viewed', { tool: tool.slug, output_bytes: result.blob.size });
+      track('result_viewed', { tool: tool.slug });
     }
     if (status !== 'SUCCESS') resultViewedRef.current = false;
   }, [result, status, tool.slug]);
@@ -235,7 +235,6 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           track('tool_completed', {
             tool: tool.slug,
             duration_ms: durationMs,
-            output_bytes: blob?.size || 0,
             file_count: filesRef.current.length,
           });
           if (filesRef.current.length > 0) {
@@ -326,7 +325,6 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     track('file_upload_started', {
       tool: tool.slug,
       file_count: acceptedFiles.length,
-      total_bytes: acceptedFiles.reduce((sum, file) => sum + file.size, 0),
     });
     
     // Reset options with the same defaults used by the worker.
@@ -1012,10 +1010,10 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   <div>
                     <label className="block text-sm font-bold text-slate-700 mb-2">Join type</label>
                     <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.joinType || 'left'} onChange={(e) => setOptions({ ...options, joinType: e.target.value })}>
-                      <option value="left">Left join — keep every row from file 1</option>
-                      <option value="inner">Inner join — only matching rows</option>
-                      <option value="right">Right join — keep every row from file 2</option>
-                      <option value="full">Full join — keep all rows</option>
+                      <option value="left">Left join: keep every row from file 1</option>
+                      <option value="inner">Inner join: only matching rows</option>
+                      <option value="right">Right join: keep every row from file 2</option>
+                      <option value="full">Full join: keep all rows</option>
                       <option value="anti">Unmatched from file 1</option>
                     </select>
                   </div>
@@ -1046,8 +1044,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                     <div>
                       <label className="block text-sm font-bold text-slate-700 mb-2">vCard version</label>
                       <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-indigo-500 focus:ring-indigo-500" value={options.vcardVersion || '3.0'} onChange={(e) => setOptions({ ...options, vcardVersion: e.target.value })}>
-                        <option value="3.0">vCard 3.0 — widest device support</option>
-                        <option value="4.0">vCard 4.0 — modern standard</option>
+                        <option value="3.0">vCard 3.0: widest device support</option>
+                        <option value="4.0">vCard 4.0: modern standard</option>
                       </select>
                     </div>
                     <div>
@@ -1841,7 +1839,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 href={downloadUrl || undefined}
                 aria-disabled={!downloadUrl}
                 download={result.fileName}
-                onClick={() => track('file_downloaded', { tool: tool.slug, output_bytes: result.blob.size })}
+                onClick={() => track('file_downloaded', { tool: tool.slug })}
                 className={cn("flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2", !downloadUrl && "pointer-events-none opacity-60")}
               >
                 <Download className="w-5 h-5" />

@@ -1,7 +1,8 @@
 ---
 title: "Find and Replace in CSV Files (Bulk Edit Guide)"
 description: "How to find and replace text across large CSV files. Learn methods for Excel, text editors, and specialized tools to bulk edit your data."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: find replace csv, bulk edit csv, replace text in csv, csv find and replace
 ---
@@ -52,7 +53,7 @@ _Example: Change date format from 2024/01/01 to 2024-01-01._
 - Find: `/`
 - Replace: `-`
 
-## Method 3: Command Line (sed) - For Huge Files
+## Method 3: Command Line (sed) - For large Files
 
 If your file is 5GB and crashes Excel, use the command line. `sed` is a stream editor available on Linux and Mac.
 
@@ -118,7 +119,7 @@ Saving in a text editor might change the encoding from UTF-8 to ANSI.
 
 - **Excel:** Good for visual checks, bad for large files/formatting safety.
 - **Text Editor:** Safe, powerful, good for medium files.
-- **Command Line:** Best for massive files, requires caution.
+- **Command Line:** Best for large files, requires caution.
 - **CSV Tool:** Best for targeted, safe replacements.
 
 ---

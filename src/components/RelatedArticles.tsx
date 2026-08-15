@@ -2,6 +2,7 @@
 
 import { BlogPost } from '@/lib/blog';
 import Link from 'next/link';
+import { getArticleTopic } from '@/lib/article-config';
 
 export function RelatedArticles({ 
   currentPost, 
@@ -10,7 +11,13 @@ export function RelatedArticles({
   currentPost: BlogPost; 
   allPosts: BlogPost[]; 
 }) {
-  // Find related posts based on shared keywords
+  const topic = getArticleTopic(currentPost.slug);
+  if (topic) {
+    const topicPosts = allPosts.filter((post) => post.slug !== currentPost.slug && getArticleTopic(post.slug) === topic).slice(0, 3);
+    if (topicPosts.length) return <RelatedArticlesList posts={topicPosts} />;
+  }
+
+  // Fall back to shared keywords for uncategorized articles.
   const currentKeywords = (currentPost.keywords || '').toLowerCase().split(',').map(k => k.trim()).filter(k => k);
   
   if (currentKeywords.length === 0) {

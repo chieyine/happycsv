@@ -1,0 +1,4 @@
+id,name,note
+1,Ada,"=HYPERLINK(""https://example.invalid"",""Open"")"
+2,Lin,+441234567890
+3,Sam,"@unexpected"

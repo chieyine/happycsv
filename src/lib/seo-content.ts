@@ -13,8 +13,8 @@ export interface ToolSEO {
 
 export const SEO_CONTENT: Record<string, ToolSEO> = {
   'merge-csv': {
-    h1Title: 'Merge CSV Files Online - Combine Multiple CSV Files Free',
-    metaDescription: 'Merge multiple CSV files into one master file instantly. Free, secure, client-side processing. Files up to 100MB each. Combine CSVs in seconds.',
+    h1Title: 'Merge CSV Files - Combine Multiple CSV Files',
+    metaDescription: 'Merge multiple CSV files into one master file in your browser. Processing stays in your browser. Files up to 100MB each. Combine CSVs without installing software.',
     howToSteps: [
       'Upload your CSV or Excel files (drag & drop or click to browse)',
       'Files will be combined automatically, keeping all columns',
@@ -25,16 +25,16 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       '100MB Per-File Limit - Clear limits for reliable browser processing',
       'Worker-backed processing - Keeps the interface responsive for larger jobs',
       'Keep All Columns - Automatically combines different column structures',
-      'Free Forever - No sign-up, no credit card required'
+      'No account - No sign-up, no credit card required'
     ],
     faqs: [
       {
         question: 'Is my data safe?',
-        answer: 'Yes! All processing happens in your browser. Your files are never uploaded to any server. Your data stays 100% private on your device.'
+        answer: 'Yes. All processing happens in your browser. Your files are never uploaded to any server. Your data stays on your device.'
       },
       {
         question: 'Can I merge Excel files?',
-        answer: 'Yes! You can merge both CSV and Excel (.xlsx) files. The tool automatically detects the format and combines them into one CSV file.'
+        answer: 'Yes. You can merge both CSV and Excel (.xlsx) files. The tool automatically detects the format and combines them into one CSV file.'
       },
       {
         question: 'Is there a file size limit?',
@@ -46,12 +46,12 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['split-large-file', 'smart-split'],
-    relatedArticles: ['merge-multiple-csv-files', 'combine-csv-multiple-folders', 'merge-csv-different-headers', 'merge-csv-order-by-date']
+    relatedArticles: ['merge-multiple-csv-files', 'merge-csv-different-headers', 'merge-csv-order-by-date']
   },
 
   'split-large-file': {
-    h1Title: 'Split Large CSV Files - Break CSV into Smaller Files Online',
-    metaDescription: 'Split large CSV files into smaller chunks instantly. Free CSV splitter tool. Choose rows per file. 100% private and secure.',
+    h1Title: 'Split Large CSV Files - Break CSV into Smaller Files',
+    metaDescription: 'Split large CSV files into smaller chunks in your browser. Choose rows per file. processed locally in your browser and secure.',
     howToSteps: [
       'Upload your large CSV file',
       'Choose how many rows per file (default: 1000)',
@@ -71,7 +71,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Will headers be included in each file?',
-        answer: 'Yes! Each split file automatically includes the header row, so every file is ready to use independently.'
+        answer: 'Yes. Each split file automatically includes the header row, so every file is ready to use independently.'
       },
       {
         question: 'How are files named?',
@@ -79,12 +79,12 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['merge-csv', 'split-by-column'],
-    relatedArticles: ['split-large-csv-files', 'split-csv-by-date']
+    relatedArticles: ['split-large-csv-files']
   },
 
   'remove-duplicates': {
-    h1Title: 'Remove Duplicate Rows from CSV - Free Deduplication Tool',
-    metaDescription: 'Remove duplicate rows from CSV files instantly. Free online deduplicator. Keeps unique rows only. 100% private client-side processing.',
+    h1Title: 'Remove Duplicate Rows from CSV - Deduplication Tool',
+    metaDescription: 'Remove duplicate rows from CSV files in your browser. Keeps unique rows only. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with duplicate rows',
       'Tool automatically scans and removes exact duplicates',
@@ -115,7 +115,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'find-replace': {
     h1Title: 'Find and Replace in CSV Files - Bulk Text Replacement Tool',
-    metaDescription: 'Find and replace text across entire CSV files. Free bulk editor. Replace values in all columns simultaneously. 100% private.',
+    metaDescription: 'Find and replace text across entire CSV files. Replace values in all columns simultaneously. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Enter the text to find and replacement text',
@@ -147,8 +147,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'excel-to-csv': {
-    h1Title: 'Convert Excel to CSV - Free XLSX to CSV Converter with Multi-Sheet Support',
-    metaDescription: 'Convert Excel (.xlsx) files to CSV format instantly. Support for multi-sheet workbooks. Convert single sheet, all sheets, or merge sheets. 100% free and private.',
+    h1Title: 'Convert Excel to CSV - XLSX to CSV Converter with Multi-Sheet Support',
+    metaDescription: 'Convert Excel (.xlsx) files to CSV format in your browser. Support for multi-sheet workbooks. Convert single sheet, all sheets, or merge sheets. 100% free and private.',
     howToSteps: [
       'Upload your Excel (.xlsx) file',
       'Choose which sheet(s) to convert',
@@ -157,7 +157,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     ],
     whyPoints: [
       'Multi-Sheet Support - Convert single sheets, all sheets, or merge into one',
-      'Instant Conversion - Excel to CSV in seconds',
+      'Instant Conversion - Excel to CSV without installing software',
       'Preserves Data - All values converted accurately',
       'Clean Output - Standard CSV format compatible with all tools',
       'No Excel Needed - Works in any browser',
@@ -166,7 +166,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     faqs: [
       {
         question: 'Can I convert multiple Excel sheets at once?',
-        answer: 'Yes! You can convert all sheets to separate CSV files (packaged in a ZIP), convert a single sheet, or merge all sheets into one CSV with a _SHEET column identifier.'
+        answer: 'Yes. You can convert all sheets to separate CSV files (packaged in a ZIP), convert a single sheet, or merge all sheets into one CSV with a _SHEET column identifier.'
       },
       {
         question: 'How do I choose which sheet to convert?',
@@ -186,12 +186,12 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['csv-to-excel', 'json-to-csv', 'merge-csv'],
-    relatedArticles: ['convert-excel-to-csv', 'convert-multi-sheet-excel-to-csv', 'excel-vs-csv']
+    relatedArticles: ['convert-excel-to-csv', 'excel-vs-csv']
   },
 
   'csv-to-excel': {
-    h1Title: 'Convert CSV to Excel - Free CSV to XLSX Converter Online',
-    metaDescription: 'Convert CSV files to Excel (.xlsx) format instantly. Free CSV to Excel converter. Preserves data. No software needed. 100% private.',
+    h1Title: 'Convert CSV to Excel - CSV to XLSX Converter',
+    metaDescription: 'Convert CSV files to Excel (.xlsx) format in your browser. Preserves data. No software needed. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'File is automatically converted to Excel format',
@@ -202,16 +202,16 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Preserves Data - All values converted accurately with proper types',
       'No Excel Needed - Works in any browser',
       'Private & Secure - Files never uploaded to servers',
-      'Instant Conversion - CSV to Excel in seconds'
+      'Instant Conversion - CSV to Excel without installing software'
     ],
     faqs: [
       {
         question: 'Why convert CSV to Excel?',
-        answer: 'Excel files (.xlsx) support formatting, formulas, multiple sheets, and are more user-friendly. Converting CSV to Excel allows you to use advanced features and share files that open seamlessly in Excel or Google Sheets.'
+        answer: 'Excel files (.xlsx) support formatting, formulas, multiple sheets, and are more user-friendly. Converting CSV to Excel allows you to use advanced features and share files that open correctly in Excel or Google Sheets.'
       },
       {
         question: 'Can I add formatting after conversion?',
-        answer: 'Yes! The conversion creates a basic Excel file with your data. After downloading, open it in Excel or Google Sheets to add colors, formulas, charts, and other formatting.'
+        answer: 'Yes. The conversion creates a basic Excel file with your data. After downloading, open it in Excel or Google Sheets to add colors, formulas, charts, and other formatting.'
       },
       {
         question: 'Will my data types be preserved?',
@@ -219,23 +219,23 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Is this really free?',
-        answer: 'Yes! Free to use with a 100MB per-file limit. All processing happens in your browser, so there are no server costs.'
+        answer: 'Yes. All processing happens in your browser, so there are no server costs.'
       }
     ],
     relatedTools: ['excel-to-csv', 'merge-csv', 'json-to-csv'],
-    relatedArticles: ['convert-csv-to-excel-formatting', 'excel-vs-csv']
+    relatedArticles: ['convert-excel-to-csv', 'excel-vs-csv']
   },
 
   'transpose-csv': {
-    h1Title: 'Transpose CSV Data - Flip Rows and Columns Online Free',
-    metaDescription: 'Transpose CSV files instantly. Convert rows to columns and columns to rows. Free CSV transpose tool. 100% private client-side processing.',
+    h1Title: 'Transpose CSV Data - Flip Rows and Columns',
+    metaDescription: 'Transpose CSV files in your browser. Convert rows to columns and columns to rows. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Rows are automatically flipped to columns (and vice versa)',
       'Download your transposed CSV file'
     ],
     whyPoints: [
-      'Instant Transposition - Flip data structure in seconds',
+      'Instant Transposition - Flip data structure without installing software',
       'Preserves All Data - No data loss during transformation',
       'Large File Support - Handle thousands of rows and columns',
       'Client-Side Processing - Your data stays private',
@@ -260,8 +260,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'remove-empty-rows': {
-    h1Title: 'Remove Empty Rows from CSV - Clean Blank Lines Online Free',
-    metaDescription: 'Remove empty rows from CSV files instantly. Delete blank lines and rows with no data. Free CSV cleaner. 100% private processing.',
+    h1Title: 'Remove Empty Rows from CSV - Clean Blank Lines',
+    metaDescription: 'Remove empty rows from CSV files in your browser. Delete blank lines and rows with no data. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with empty rows',
       'Tool automatically detects and removes rows with no data',
@@ -281,7 +281,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Why remove empty rows?',
-        answer: 'Empty rows can cause import errors in databases, break data analysis, inflate file sizes, and make spreadsheets harder to read. Removing them ensures clean, professional data.'
+        answer: 'Empty rows can cause import errors in databases, break data analysis, inflate file sizes, and make spreadsheets harder to read. Removing them ensures consistent data.'
       },
       {
         question: 'Will this remove rows with partial data?',
@@ -293,12 +293,12 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['trim-whitespace', 'remove-duplicates', 'repair-csv'],
-    relatedArticles: ['remove-empty-rows-csv', 'how-to-clean-csv-data']
+    relatedArticles: ['how-to-clean-csv-data', 'remove-duplicates-csv']
   },
 
   'split-by-column': {
-    h1Title: 'Split CSV by Column Value - Separate Files by Category Online',
-    metaDescription: 'Split CSV file into multiple files based on column values. Free CSV splitter. Group rows by category. 100% private client-side processing.',
+    h1Title: 'Split CSV by Column Value - Separate Files by Category',
+    metaDescription: 'Split CSV file into multiple files based on column values. Group rows by category. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Select the column to split by',
@@ -329,8 +329,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'compare-files': {
-    h1Title: 'Compare Two CSV Files - Find Differences Online Free',
-    metaDescription: 'Compare two CSV files and find differences. Free CSV comparison tool. Identify missing rows, new entries, and changes. 100% private processing.',
+    h1Title: 'Compare Two CSV Files - Find Differences',
+    metaDescription: 'Compare two CSV files and find differences. Identify missing rows, new entries, and changes. processed locally in your browser.',
     howToSteps: [
       'Upload two CSV files to compare',
       'Files are compared row by row',
@@ -361,19 +361,19 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'csv-to-json': {
-    h1Title: 'Convert CSV to JSON - Free CSV to JSON Converter Online',
-    metaDescription: 'Convert CSV files to JSON format instantly. Free CSV to JSON converter. Beautiful formatting. API-ready output. 100% private client-side conversion.',
+    h1Title: 'Convert CSV to JSON - CSV to JSON Converter',
+    metaDescription: 'Convert CSV files to JSON format in your browser. Readable output. API-ready output. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'File is automatically converted to JSON array',
       'Download pretty-printed JSON file'
     ],
     whyPoints: [
-      'API-Ready Format - Perfect for web development',
+      'API-Ready Format - Suitable for web development',
       'Pretty Printed - Human-readable JSON with indentation',
       'Preserves Structure - Each row becomes a JSON object',
       'No Installation - Works in any browser',
-      'Instant Conversion - Process files in seconds'
+      'Instant Conversion - Process files without installing software'
     ],
     faqs: [
       {
@@ -394,8 +394,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'json-to-csv': {
-    h1Title: 'Convert JSON to CSV - Free JSON to CSV Converter Online',
-    metaDescription: 'Convert JSON files to CSV format instantly. Free JSON to CSV converter. Flatten nested objects. Excel-compatible output. 100% private conversion.',
+    h1Title: 'Convert JSON to CSV - JSON to CSV Converter',
+    metaDescription: 'Convert JSON files to CSV format in your browser. Flatten nested objects. Excel-compatible output. processed locally in your browser.',
     howToSteps: [
       'Upload your JSON file (array of objects)',
       'Nested objects are automatically flattened',
@@ -411,7 +411,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     faqs: [
       {
         question: 'Does it handle nested JSON?',
-        answer: 'Yes! Nested objects are flattened with dot notation (e.g., user.name, user.email). Arrays are converted to comma-separated values.'
+        answer: 'Yes. Nested objects are flattened with dot notation (e.g., user.name, user.email). Arrays are converted to comma-separated values.'
       },
       {
         question: 'What if my JSON is not an array?',
@@ -427,8 +427,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'csv-to-sql': {
-    h1Title: 'Convert CSV to SQL INSERT Statements - Free SQL Generator',
-    metaDescription: 'Generate SQL INSERT statements from CSV files. Free CSV to SQL converter. MySQL, PostgreSQL, SQLite compatible. Batch insert queries. 100% private.',
+    h1Title: 'Convert CSV to SQL INSERT Statements - SQL Generator',
+    metaDescription: 'Generate SQL INSERT statements from CSV files. MySQL, PostgreSQL, SQLite compatible. Batch insert queries. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Specify the table name (or use default "my_table")',
@@ -452,7 +452,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I customize the table name?',
-        answer: 'Yes! You can specify your table name in the configuration step. Default is "my_table".'
+        answer: 'Yes. You can specify your table name in the configuration step. Default is "my_table".'
       }
     ],
     relatedTools: ['json-to-csv', 'csv-to-json'],
@@ -461,7 +461,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'case-converter': {
     h1Title: 'Convert CSV Text Case - Change to Uppercase, Lowercase, Title Case',
-    metaDescription: 'Convert text case in CSV files. Change to uppercase, lowercase, or title case. Free CSV case converter. 100% private client-side processing.',
+    metaDescription: 'Convert text case in CSV files. Change to uppercase, lowercase, or title case. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Choose case type: UPPERCASE, lowercase, or Title Case',
@@ -492,8 +492,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'trim-whitespace': {
-    h1Title: 'Remove Whitespace from CSV - Trim Extra Spaces Online',
-    metaDescription: 'Remove leading and trailing whitespace from CSV files. Free CSV trimmer. Clean extra spaces. Fix formatting issues. 100% private processing.',
+    h1Title: 'Remove Whitespace from CSV - Trim Extra Spaces',
+    metaDescription: 'Remove leading and trailing whitespace from CSV files. Clean extra spaces. Fix formatting issues. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with extra spaces',
       'Tool automatically trims leading and trailing whitespace from all cells',
@@ -509,7 +509,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     faqs: [
       {
         question: 'What spaces are removed?',
-        answer: 'Only leading (before) and trailing (after) spaces are removed. Spaces within text are preserved. For example, "  hello world  " becomes "hello world".'
+        answer: 'Only leading (before) and trailing (after) spaces are removed. Spaces within text are preserved. For example, " hello world " becomes "hello world".'
       },
       {
         question: 'Why does whitespace matter?',
@@ -526,7 +526,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'standardize-dates': {
     h1Title: 'Standardize Date Formats in CSV - Convert to YYYY-MM-DD',
-    metaDescription: 'Standardize date formats in CSV files. Convert all dates to YYYY-MM-DD format. Free CSV date formatter. Fix inconsistent dates. 100% private.',
+    metaDescription: 'Standardize date formats in CSV files. Convert all dates to YYYY-MM-DD format. Fix inconsistent dates. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with mixed date formats',
       'Tool detects and converts dates to YYYY-MM-DD format',
@@ -557,8 +557,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'column-manager': {
-    h1Title: 'Manage CSV Columns - Select, Reorder, Remove Columns Online',
-    metaDescription: 'Select, reorder, or remove columns from CSV files. Free CSV column manager. Choose which columns to keep. 100% private client-side processing.',
+    h1Title: 'Manage CSV Columns - Select, Reorder, Remove Columns',
+    metaDescription: 'Select, reorder, or remove columns from CSV files. Choose which columns to keep. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Select, rename, and reorder the columns you want to keep',
@@ -582,12 +582,12 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['find-replace', 'case-converter'],
-    relatedArticles: ['how-to-clean-csv-data', 'remove-empty-rows-csv']
+    relatedArticles: ['how-to-clean-csv-data', 'remove-duplicates-csv']
   },
 
   'repair-csv': {
-    h1Title: 'Repair Broken CSV Files - Fix Malformed CSV Online',
-    metaDescription: 'Repair broken or malformed CSV files. Free CSV repair tool. Fix parsing errors. Handle inconsistent delimiters. 100% private processing.',
+    h1Title: 'Repair Broken CSV Files - Fix Malformed CSV',
+    metaDescription: 'Repair broken or malformed CSV files. Fix parsing errors. Handle inconsistent delimiters. processed locally in your browser.',
     howToSteps: [
       'Upload your broken or malformed CSV file',
       'Tool attempts to parse and repair structure',
@@ -619,8 +619,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'fix-encoding': {
-    h1Title: 'Fix CSV Encoding - Convert to UTF-8 Online',
-    metaDescription: 'Fix CSV file encoding issues. Convert to UTF-8. Fix garbled characters. Free encoding fixer. Preview before download. 100% private.',
+    h1Title: 'Fix CSV Encoding - Convert to UTF-8',
+    metaDescription: 'Fix CSV file encoding issues. Convert to UTF-8. Fix garbled characters. Preview before download. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with encoding issues',
       'Tool detects encoding and converts to UTF-8',
@@ -651,8 +651,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'minify-json': {
-    h1Title: 'Minify JSON - Compress JSON Files Online',
-    metaDescription: 'Minify JSON files - remove whitespace and reduce file size. Free JSON minifier. Compress for APIs. 100% private client-side processing.',
+    h1Title: 'Minify JSON - Compress JSON Files',
+    metaDescription: 'Minify JSON files - remove whitespace and reduce file size. Compress for APIs. processed locally in your browser.',
     howToSteps: [
       'Upload or paste your JSON file',
       'Tool removes all whitespace and formatting',
@@ -672,7 +672,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Is the minified JSON still valid?',
-        answer: 'Yes! Minification only removes whitespace. The JSON structure and data remain completely intact and valid.'
+        answer: 'Yes. Minification only removes whitespace. The JSON structure and data remain completely intact and valid.'
       },
       {
         question: 'Can I reverse it (beautify)?',
@@ -683,7 +683,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'anonymize-data': {
-    h1Title: 'Anonymize CSV Data - Remove Personal Information Online',
+    h1Title: 'Anonymize CSV Data - Remove Personal Information',
     metaDescription: 'Mask selected CSV values locally in your browser. Keep the first and last character where possible and review the result before sharing.',
     howToSteps: [
       'Upload your CSV file with sensitive data',
@@ -715,7 +715,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'hash-data': {
-    h1Title: 'Hash CSV Columns - SHA-256 and SHA-512 Online',
+    h1Title: 'Hash CSV Columns - SHA-256 and SHA-512',
     metaDescription: 'Replace selected CSV cell values with SHA-1, SHA-256, SHA-384, or SHA-512 hashes locally in your browser. Review pseudonymization risks.',
     howToSteps: [
       'Upload your CSV file',
@@ -748,7 +748,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'smart-split': {
     h1Title: 'Smart Split Names - Separate Full Names into First and Last',
-    metaDescription: 'Split full names into first name and last name columns. Free name splitter. Handle middle names, prefixes, suffixes. 100% private processing.',
+    metaDescription: 'Split full names into first name and last name columns. Handle middle names, prefixes, suffixes. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file with a full name column',
       'Select the column containing names',
@@ -772,7 +772,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Are original columns preserved?',
-        answer: 'Yes! The original full name column is kept, and new first_name and last_name columns are added.'
+        answer: 'Yes. The original full name column is kept, and new first_name and last_name columns are added.'
       }
     ],
     relatedTools: ['split-by-column', 'column-manager', 'find-replace'],
@@ -780,15 +780,15 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
 
   'csv-to-markdown': {
-    h1Title: 'Convert CSV to Markdown Table - Free Online Converter',
-    metaDescription: 'Convert CSV files to beautiful Markdown tables instantly. Perfect for GitHub README, docs, and blogs. Free, no upload needed. 100% private.',
+    h1Title: 'Convert CSV to Markdown Table - Converter',
+    metaDescription: 'Convert CSV files to readable Markdown tables in your browser. Suitable for GitHub README, docs, and blogs. No upload required. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'File is automatically converted to Markdown table format',
       'Copy or download your .md file'
     ],
     whyPoints: [
-      'GitHub Ready - Perfect for README files',
+      'GitHub Ready - Suitable for README files',
       'Documentation - Great for wikis and docs',
       'Blog Posts - Easy to paste in Markdown editors',
       'Pipes Escaped - Handles special characters',
@@ -801,15 +801,15 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Can I copy the output directly?',
-        answer: 'Yes! The generated Markdown can be copied and pasted directly into any Markdown editor, GitHub issue, or README file.'
+        answer: 'Yes. The generated Markdown can be copied and pasted directly into any Markdown editor, GitHub issue, or README file.'
       }
     ],
     relatedTools: ['csv-to-html', 'csv-to-json', 'merge-csv']
   },
 
   'csv-to-html': {
-    h1Title: 'Convert CSV to HTML Table - Free Online Table Generator',
-    metaDescription: 'Convert CSV files to HTML tables ready to embed in websites. Free HTML table generator from CSV. No coding required. 100% private.',
+    h1Title: 'Convert CSV to HTML Table - Table Generator',
+    metaDescription: 'Convert CSV files to HTML tables ready to embed in websites. No coding required. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Get clean, semantic HTML table code',
@@ -820,7 +820,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Website Ready - Copy and paste directly',
       'No JavaScript Needed - Pure HTML output',
       'Cell Text Escaped - Prevents HTML markup injection',
-      'Free Forever - No sign-up required'
+      'No account - No sign-up required'
     ],
     faqs: [
       {
@@ -829,22 +829,22 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Does it work with large files?',
-        answer: 'Yes! The tool can handle thousands of rows. For very large tables, consider pagination on your website.'
+        answer: 'Yes. The tool can handle thousands of rows. For very large tables, consider pagination on your website.'
       }
     ],
     relatedTools: ['csv-to-markdown', 'csv-to-json', 'excel-to-csv']
   },
 
   'csv-to-yaml': {
-    h1Title: 'Convert CSV to YAML - Free CSV to YAML Converter',
-    metaDescription: 'Convert CSV files to YAML format for configuration files. Free online converter. Perfect for DevOps and config management. 100% private.',
+    h1Title: 'Convert CSV to YAML - CSV to YAML Converter',
+    metaDescription: 'Convert CSV files to YAML format for configuration files. Suitable for DevOps and config management. processed locally in your browser.',
     howToSteps: [
       'Upload your CSV file',
       'Each row becomes a YAML object',
       'Download your .yaml configuration file'
     ],
     whyPoints: [
-      'Config Ready - Perfect for app configuration',
+      'Config Ready - Suitable for app configuration',
       'DevOps Friendly - Use in Kubernetes, Docker, CI/CD',
       'Proper Escaping - Handles special characters safely',
       'Array Format - Each row is an array item',
@@ -857,7 +857,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Are special characters handled?',
-        answer: 'Yes! Values with special characters, numbers that look like booleans, or reserved words are properly quoted to ensure valid YAML output.'
+        answer: 'Yes. Values with special characters, numbers that look like booleans, or reserved words are properly quoted to ensure valid YAML output.'
       }
     ],
     relatedTools: ['csv-to-json', 'json-to-csv', 'csv-to-sql']
@@ -865,7 +865,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'tsv-to-csv': {
     h1Title: 'Convert TSV to CSV - Tab to Comma Separator Converter',
-    metaDescription: 'Convert TSV (tab-separated) files to CSV (comma-separated) format. Free online converter. Handles special characters. 100% private.',
+    metaDescription: 'Convert TSV (tab-separated) files to CSV (comma-separated) format. Handles special characters. processed locally in your browser.',
     howToSteps: [
       'Upload your TSV or TXT file',
       'Tabs are converted to commas automatically',
@@ -885,7 +885,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       },
       {
         question: 'Will it handle data with commas?',
-        answer: 'Yes! The converter properly quotes fields that contain commas, ensuring your data remains intact in CSV format.'
+        answer: 'Yes. The converter properly quotes fields that contain commas, ensuring your data remains intact in CSV format.'
       }
     ],
     relatedTools: ['excel-to-csv', 'json-to-csv', 'repair-csv']
@@ -893,7 +893,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
   'fuzzy-duplicates': {
     h1Title: 'Find Fuzzy Duplicates - Similar Row Detection Tool',
-    metaDescription: 'Find near-duplicate rows using similarity matching. Catches typos and variations. Set your own threshold. Free and 100% private.',
+    metaDescription: 'Find near-duplicate rows using similarity matching. Catches typos and variations. Set your own threshold. ',
     howToSteps: [
       'Upload your CSV file',
       'Select the column to compare for duplicates',
@@ -928,16 +928,16 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // NEW CONVERSION TOOLS SEO
   // =====================================================
   'csv-to-xml': {
-    h1Title: 'Convert CSV to XML - Free Online Converter',
-    metaDescription: 'Convert CSV files to structured XML format instantly. Free CSV to XML converter. Well-formed XML output. 100% private processing.',
+    h1Title: 'Convert CSV to XML - Converter',
+    metaDescription: 'Convert CSV files to structured XML format in your browser. Well-formed XML output. processed locally in your browser.',
     howToSteps: ['Upload your CSV file', 'Tool converts to XML format', 'Download your XML file'],
-    whyPoints: ['Well-Formed XML - Valid structure', 'Auto-Escaping - Special characters handled', 'Fast Conversion - Process instantly', 'API Ready - Use with XML APIs', 'Client-Side Only - Data stays private'],
+    whyPoints: ['Well-Formed XML - Valid structure', 'Auto-Escaping - Special characters handled', 'Fast Conversion - Process in your browser', 'API Ready - Use with XML APIs', 'Client-Side Only - Data stays private'],
     faqs: [{ question: 'What XML structure is created?', answer: 'Each row becomes a <row> element with child elements for each column. Column names become tag names.' }],
     relatedTools: ['xml-to-csv', 'csv-to-json', 'csv-to-html']
   },
   'xml-to-csv': {
     h1Title: 'Convert XML to CSV - Extract XML Data to Spreadsheet',
-    metaDescription: 'Convert XML documents containing repeated row elements and direct child fields to CSV. Free local extractor for simple tabular XML.',
+    metaDescription: 'Convert XML documents containing repeated row elements and direct child fields to CSV. ',
     howToSteps: ['Upload your XML file', 'XML is parsed and converted', 'Download CSV file'],
     whyPoints: ['Row Elements - Reads repeated <row> records', 'Direct Fields - Uses child element names as columns', 'Excel Compatible - Open in spreadsheets', 'Private - No file upload'],
     faqs: [{ question: 'What XML structures work?', answer: 'Works best with repeated <row> elements. Each child element becomes a column.' }],
@@ -945,7 +945,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'csv-to-pdf': {
     h1Title: 'Export CSV to PDF - Create Printable Tables',
-    metaDescription: 'Export CSV data as a formatted document for printing or sharing. Free CSV to printable format converter.',
+    metaDescription: 'Export CSV data as a formatted document for printing or sharing. ',
     howToSteps: ['Upload your CSV file', 'Data is formatted for printing', 'Download and print as PDF'],
     whyPoints: ['Printable PDF - Easy to share', 'Simple Monospace Layout - Predictable columns', 'Multi-Page Output - Continues long tables', 'Free - No watermarks'],
     faqs: [{ question: 'How is the PDF formatted?', answer: 'It uses a compact monospace text table. Long values are shortened and unsupported font characters may appear as question marks.' }],
@@ -953,7 +953,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'csv-to-tsv': {
     h1Title: 'Convert CSV to TSV - Comma to Tab Separated',
-    metaDescription: 'Convert comma-separated to tab-separated values. Free CSV to TSV converter. Instant processing. 100% private.',
+    metaDescription: 'Convert comma-separated to tab-separated values. Local processing. processed locally in your browser.',
     howToSteps: ['Upload your CSV file', 'Commas are replaced with tabs', 'Download TSV file'],
     whyPoints: ['Simple Conversion - CSV to TSV', 'Preserve Data - All values intact', 'Database Friendly - Many systems prefer TSV'],
     faqs: [{ question: 'Why use TSV?', answer: 'TSV is useful when your data contains commas, making it easier to parse.' }],
@@ -961,7 +961,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'markdown-to-csv': {
     h1Title: 'Convert Markdown Table to CSV - Extract MD Tables',
-    metaDescription: 'Parse Markdown tables and convert to CSV spreadsheet format. Free Markdown to CSV converter. Perfect for docs.',
+    metaDescription: 'Parse Markdown tables and convert to CSV spreadsheet format. Suitable for docs.',
     howToSteps: ['Upload Markdown file with table', 'Table is parsed from markdown', 'Download as CSV'],
     whyPoints: ['Parse MD Tables - Extract data', 'Documentation Ready - From wikis and READMEs', 'Fast and free with a 100MB per-file limit'],
     faqs: [{ question: 'What format is supported?', answer: 'Standard GitHub-style markdown tables with | pipe separators.' }],
@@ -969,7 +969,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'html-to-csv': {
     h1Title: 'Extract HTML Table to CSV - Scrape Web Tables',
-    metaDescription: 'Extract data from HTML tables and convert to CSV. Free HTML table extractor. Web scraping tool. 100% private.',
+    metaDescription: 'Extract data from HTML tables and convert to CSV. Web scraping tool. processed locally in your browser.',
     howToSteps: ['Upload HTML file with table', 'Tables are extracted', 'Download as CSV'],
     whyPoints: ['First Table - Extracts the first standard HTML table', 'Local File Input - Save table data from an HTML file', 'Header Row - Uses the first row as columns', 'Private - Processing in browser'],
     faqs: [{ question: 'What if HTML has multiple tables?', answer: 'The first table found is converted. For multiple tables, split your HTML.' }],
@@ -977,7 +977,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'yaml-to-csv': {
     h1Title: 'Convert YAML to CSV - YAML Array to Spreadsheet',
-    metaDescription: 'Convert YAML arrays to CSV spreadsheet format. Free YAML to CSV converter. Perfect for config files. 100% private.',
+    metaDescription: 'Convert YAML arrays to CSV spreadsheet format. Suitable for config files. processed locally in your browser.',
     howToSteps: ['Upload YAML file', 'YAML is parsed to CSV', 'Download spreadsheet'],
     whyPoints: ['Parse YAML - Handle config files', 'Array Support - List of objects', 'Developer Tool - Work with configs'],
     faqs: [{ question: 'What YAML format works?', answer: 'Works best with YAML arrays of objects (list of key-value pairs).' }],
@@ -985,7 +985,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'csv-to-latex': {
     h1Title: 'Convert CSV to LaTeX Table - Academic Tables',
-    metaDescription: 'Generate LaTeX table code from CSV data. Free CSV to LaTeX converter. Perfect for academic papers.',
+    metaDescription: 'Generate LaTeX table code from CSV data. Suitable for academic papers.',
     howToSteps: ['Upload your CSV file', 'LaTeX table code is generated', 'Copy to your document'],
     whyPoints: ['Academic Ready - For papers', 'Proper Escaping - Special chars handled', 'Copy & Paste - Ready for TeX'],
     faqs: [{ question: 'Can I customize the table style?', answer: 'The output is basic tabular environment. You can modify the LaTeX code for styling.' }],
@@ -993,7 +993,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'csv-to-php': {
     h1Title: 'Convert CSV to PHP Array - Generate PHP Code',
-    metaDescription: 'Generate PHP array code from CSV data. Free CSV to PHP converter. Ready to paste in your project.',
+    metaDescription: 'Generate PHP array code from CSV data. Ready to paste in your project.',
     howToSteps: ['Upload your CSV file', 'PHP array is generated', 'Download .php file'],
     whyPoints: ['Ready to Use - Paste in PHP', 'Proper Escaping - Strings quoted', 'Developer Tool - Save time coding'],
     faqs: [{ question: 'What PHP structure?', answer: 'Creates an array of associative arrays, each row as key-value pairs.' }],
@@ -1001,7 +1001,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'csv-to-ruby': {
     h1Title: 'Convert CSV to Ruby Hash - Generate Ruby Code',
-    metaDescription: 'Generate Ruby hash array code from CSV data. Free CSV to Ruby converter. Perfect for Rails developers.',
+    metaDescription: 'Generate Ruby hash array code from CSV data. Suitable for Rails developers.',
     howToSteps: ['Upload your CSV file', 'Ruby hash array is generated', 'Download .rb file'],
     whyPoints: ['Rails Ready - Use in Ruby apps', 'Hash Array - Proper Ruby syntax', 'Developer Tool - Save coding time'],
     faqs: [{ question: 'What Ruby structure?', answer: 'Creates an array of hashes with string keys and values.' }],
@@ -1013,7 +1013,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'sql-create-table': {
     h1Title: 'Generate SQL CREATE TABLE - Schema from CSV',
-    metaDescription: 'Generate SQL CREATE TABLE schema from CSV structure. Auto-detect column types. Free SQL generator.',
+    metaDescription: 'Generate SQL CREATE TABLE schema from CSV structure. Auto-detect column types. ',
     howToSteps: ['Upload your CSV file', 'Enter table name', 'Download CREATE TABLE SQL'],
     whyPoints: ['Auto-Type Detection - INTEGER, DECIMAL, DATE, VARCHAR', 'Quoted Identifiers - Standard SQL-style names', 'Review Required - Adjust types and syntax for your database'],
     faqs: [{ question: 'How are types detected?', answer: 'The tool samples values and detects integer, decimal, date, or string types.' }],
@@ -1021,7 +1021,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'sql-update': {
     h1Title: 'Generate SQL UPDATE Statements - Bulk Updates',
-    metaDescription: 'Generate SQL UPDATE statements from CSV data. Free SQL UPDATE generator. Bulk database updates.',
+    metaDescription: 'Generate SQL UPDATE statements from CSV data. Bulk database updates.',
     howToSteps: ['Upload your CSV file', 'Select key column for WHERE', 'Download UPDATE statements'],
     whyPoints: ['Bulk Updates - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Test the dialect and statements before execution'],
     faqs: [{ question: 'How does it know what to update?', answer: 'Select a key column (like ID). Non-key columns become SET clauses.' }],
@@ -1029,7 +1029,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'sql-delete': {
     h1Title: 'Generate SQL DELETE Statements - Bulk Deletes',
-    metaDescription: 'Generate SQL DELETE statements from CSV data. Free SQL DELETE generator. Bulk record removal.',
+    metaDescription: 'Generate SQL DELETE statements from CSV data. Bulk record removal.',
     howToSteps: ['Upload your CSV file', 'Select key column', 'Download DELETE statements'],
     whyPoints: ['Bulk Deletes - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Back up and test before execution'],
     faqs: [{ question: 'Is this safe?', answer: 'Always backup before running DELETE statements. Test in dev first.' }],
@@ -1037,7 +1037,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'sql-to-csv': {
     h1Title: 'Parse SQL INSERT to CSV - Extract Data from SQL',
-    metaDescription: 'Parse SQL INSERT statements and convert to CSV. Extract embedded data from SQL files. Free SQL parser.',
+    metaDescription: 'Parse SQL INSERT statements and convert to CSV. Extract embedded data from SQL files. ',
     howToSteps: ['Upload SQL file with INSERT statements', 'Data is parsed from VALUES', 'Download as CSV'],
     whyPoints: ['Parse INSERT - Extract embedded data', 'Recover Data - From SQL backups', 'No Database - Parse files directly'],
     faqs: [{ question: 'What SQL format?', answer: 'Standard INSERT INTO table (cols) VALUES (vals) format.' }],
@@ -1049,7 +1049,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'column-statistics': {
     h1Title: 'CSV Column Statistics - Sum, Average, Min, Max',
-    metaDescription: 'Calculate statistics for numeric columns: sum, average, min, max, count, standard deviation. Free CSV stats.',
+    metaDescription: 'Calculate statistics for numeric columns: sum, average, min, max, count, standard deviation. ',
     howToSteps: ['Upload your CSV file', 'Statistics are calculated', 'Download stats report'],
     whyPoints: ['Full Stats - Sum, Avg, Min, Max, Count, StdDev', 'Numeric Columns - Auto-detected', 'Quick Analysis - No Excel needed'],
     faqs: [{ question: 'Which columns?', answer: 'Only columns with numeric values are included in statistics.' }],
@@ -1057,7 +1057,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'data-profiler': {
     h1Title: 'CSV Data Profiler - Complete Data Overview',
-    metaDescription: 'Get a complete overview of your CSV data: types, distributions, fill rates, unique values. Free data profiler.',
+    metaDescription: 'Get a complete overview of your CSV data: types, distributions, fill rates, unique values. ',
     howToSteps: ['Upload your CSV file', 'Data is analyzed', 'Download profile report'],
     whyPoints: ['Full Profile - Every column analyzed', 'Fill Rates - See completeness', 'Type Detection - Numeric vs text'],
     faqs: [{ question: 'What is profiling?', answer: 'Data profiling examines your data to understand its structure, quality, and patterns.' }],
@@ -1065,7 +1065,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'frequency-analysis': {
     h1Title: 'CSV Frequency Analysis - Value Counts',
-    metaDescription: 'Count how often each value appears in a column. Free CSV frequency counter. Find most common values.',
+    metaDescription: 'Count how often each value appears in a column. Find most common values.',
     howToSteps: ['Upload your CSV file', 'Select column to analyze', 'Download frequency report'],
     whyPoints: ['Value Counts - See all occurrences', 'Percentages - Distribution shown', 'Sorted - Most common first'],
     faqs: [{ question: 'When is this useful?', answer: 'Great for understanding categorical data distribution or finding unexpected values.' }],
@@ -1073,7 +1073,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'correlation-analysis': {
     h1Title: 'CSV Correlation Analysis - Find Relationships',
-    metaDescription: 'Find relationships between numeric columns using Pearson correlation. Free correlation calculator.',
+    metaDescription: 'Find relationships between numeric columns using Pearson correlation. ',
     howToSteps: ['Upload your CSV file', 'Numeric columns are analyzed', 'Download correlation matrix'],
     whyPoints: ['Pearson Correlation - Industry standard', 'All Pairs - Every numeric column', 'Insights - Find hidden patterns'],
     faqs: [{ question: 'What does correlation mean?', answer: 'Values near 1 or -1 indicate strong relationship. Near 0 means no correlation.' }],
@@ -1081,7 +1081,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'outlier-detection': {
     h1Title: 'Find Outliers in CSV - Statistical Outlier Detection',
-    metaDescription: 'Identify statistical outliers in numeric columns using IQR method. Free CSV outlier detector.',
+    metaDescription: 'Identify statistical outliers in numeric columns using IQR method. ',
     howToSteps: ['Upload your CSV file', 'Select column to analyze', 'Download rows with outliers'],
     whyPoints: ['IQR Method - Statistical approach', 'Auto-Detection - Find anomalies', 'Clean Data - Identify errors'],
     faqs: [{ question: 'How are outliers found?', answer: 'Using IQR method: values below Q1-1.5*IQR or above Q3+1.5*IQR are outliers.' }],
@@ -1089,7 +1089,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'quality-score': {
     h1Title: 'CSV Data Quality Score - Completeness Check',
-    metaDescription: 'Calculate data completeness and quality percentage. Free CSV quality checker. Find empty cells.',
+    metaDescription: 'Calculate data completeness and quality percentage. Find empty cells.',
     howToSteps: ['Upload your CSV file', 'Quality metrics calculated', 'View quality report'],
     whyPoints: ['Quality Score - Overall percentage', 'Completeness - Empty cell count', 'Quick Check - Instant results'],
     faqs: [{ question: 'How is score calculated?', answer: 'Score = filled cells / total cells × 100. Higher is better.' }],
@@ -1097,7 +1097,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'type-detector': {
     h1Title: 'Auto-detect CSV Column Types - Type Detection',
-    metaDescription: 'Automatically detect data types for each column: integer, decimal, date, email, boolean. Free type detector.',
+    metaDescription: 'Automatically detect data types for each column: integer, decimal, date, email, boolean. ',
     howToSteps: ['Upload your CSV file', 'Types are auto-detected', 'Download type report'],
     whyPoints: ['Auto Detection - Integer, decimal, date, email', 'Schema Help - Understand your data', 'Database Ready - Know types for import'],
     faqs: [{ question: 'What types are detected?', answer: 'Integer, decimal, boolean, date, email, and string (default).' }],
@@ -1105,7 +1105,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'missing-values': {
     h1Title: 'Find Missing Values in CSV - Empty Cell Report',
-    metaDescription: 'Identify empty cells and missing data patterns. Free missing value detector. Find incomplete data.',
+    metaDescription: 'Identify empty cells and missing data patterns. Find incomplete data.',
     howToSteps: ['Upload your CSV file', 'Missing values identified', 'Download missing value report'],
     whyPoints: ['Count Missing - Per column', 'Percentage - Fill rate shown', 'Find Problems - Data quality issues'],
     faqs: [{ question: 'What counts as missing?', answer: 'Empty, null/undefined, or whitespace-only cells are counted as missing.' }],
@@ -1117,7 +1117,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'remove-empty-columns': {
     h1Title: 'Remove Empty Columns from CSV - Clean Data',
-    metaDescription: 'Delete columns that have no data or all empty cells. Free CSV column cleaner. Reduce file size.',
+    metaDescription: 'Delete columns that have no data or all empty cells. Reduce file size.',
     howToSteps: ['Upload your CSV file', 'Empty columns detected', 'Download cleaned file'],
     whyPoints: ['Auto Detection - Finds empty columns', 'Reduce Size - Smaller files', 'Clean Data - Remove clutter'],
     faqs: [{ question: 'What is empty?', answer: 'Columns where ALL rows are empty, null, or whitespace.' }],
@@ -1125,7 +1125,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'add-row-numbers': {
     h1Title: 'Add Row Numbers to CSV - Auto Index Column',
-    metaDescription: 'Add an auto-incrementing ID/index column to your CSV. Free row number generator. 100% private.',
+    metaDescription: 'Add an auto-incrementing ID/index column to your CSV. processed locally in your browser.',
     howToSteps: ['Upload your CSV file', 'Row numbers added', 'Download with index column'],
     whyPoints: ['Auto Increment - 1, 2, 3...', 'Custom Name - Name the column', 'First Column - Added at start'],
     faqs: [{ question: 'Where is the column added?', answer: 'The row number column is added as the first column.' }],
@@ -1133,7 +1133,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'reverse-rows': {
     h1Title: 'Reverse CSV Row Order - Flip Data Order',
-    metaDescription: 'Flip the order of all rows in your CSV file. Free row reverser. Last becomes first. 100% private.',
+    metaDescription: 'Flip the order of all rows in your CSV file. Last becomes first. processed locally in your browser.',
     howToSteps: ['Upload your CSV file', 'Rows are reversed', 'Download reversed file'],
     whyPoints: ['Instant Flip - Reverse order', 'Keep Headers - Header stays first', 'Simple Tool - One click'],
     faqs: [{ question: 'Are headers affected?', answer: 'No, the header row stays at the top. Only data rows are reversed.' }],
@@ -1141,7 +1141,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'sort-csv': {
     h1Title: 'Sort CSV by Column - Order Data Ascending/Descending',
-    metaDescription: 'Sort CSV rows by one or more columns, ascending or descending. Free CSV sorter. Numbers and text.',
+    metaDescription: 'Sort CSV rows by one or more columns, ascending or descending. Numbers and text.',
     howToSteps: ['Upload your CSV file', 'Select column and order', 'Download sorted file'],
     whyPoints: ['Asc/Desc - Both directions', 'Smart Sort - Numbers vs text', 'Clear column selection before processing'],
     faqs: [{ question: 'How are numbers sorted?', answer: 'Numbers are sorted numerically. Text is sorted alphabetically.' }],
@@ -1149,7 +1149,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'filter-rows': {
     h1Title: 'Filter CSV Rows - Keep Matching Data',
-    metaDescription: 'Filter CSV rows based on conditions. Keep only rows that match criteria. Free CSV filter tool.',
+    metaDescription: 'Filter CSV rows based on conditions. Keep only rows that match criteria. ',
     howToSteps: ['Upload your CSV file', 'Set filter conditions', 'Download filtered results'],
     whyPoints: ['Multiple Conditions - Equals, contains, etc.', 'Numeric Filters - Greater/less than', 'Empty Check - Find blank cells'],
     faqs: [{ question: 'What conditions are available?', answer: 'Equals, contains, starts with, ends with, greater than, less than, empty, not empty.' }],
@@ -1157,7 +1157,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'sample-rows': {
     h1Title: 'Random Sample CSV Rows - Extract Subset',
-    metaDescription: 'Extract a random subset of rows from your CSV. Free random sampler. Test data generation.',
+    metaDescription: 'Extract a random subset of rows from your CSV. Test data generation.',
     howToSteps: ['Upload your CSV file', 'Set sample size', 'Download random sample'],
     whyPoints: ['Random Selection - Browser pseudo-random sample', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
     faqs: [{ question: 'Is it cryptographically random?', answer: 'No. It uses a browser pseudo-random Fisher-Yates sample intended for ordinary analysis and test subsets.' }],
@@ -1165,7 +1165,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'head-tail': {
     h1Title: 'Get First or Last N Rows - Head/Tail CSV',
-    metaDescription: 'Extract the first or last N rows from your CSV. Free head/tail tool. Preview large files.',
+    metaDescription: 'Extract the first or last N rows from your CSV. Preview large files.',
     howToSteps: ['Upload your CSV file', 'Choose head or tail, set N', 'Download extracted rows'],
     whyPoints: ['Head - First N rows', 'Tail - Last N rows', 'Preview - Quick look at large files'],
     faqs: [{ question: 'What is head vs tail?', answer: 'Head returns the first N rows. Tail returns the last N rows.' }],
@@ -1173,7 +1173,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'pivot-table': {
     h1Title: 'Create Pivot Table from CSV - Summarize Data',
-    metaDescription: 'Summarize CSV data by grouping and aggregating values. Free pivot table generator. Sum, average, count.',
+    metaDescription: 'Summarize CSV data by grouping and aggregating values. Sum, average, count.',
     howToSteps: ['Upload your CSV file', 'Select row, column, value fields', 'Download pivot table'],
     whyPoints: ['Group Data - By categories', 'Aggregate - Sum, avg, count, min, max', 'Excel Alternative - No Excel needed'],
     faqs: [{ question: 'What is a pivot table?', answer: 'A summary table that groups data by one field and spreads values across columns.' }],
@@ -1181,7 +1181,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'unpivot': {
     h1Title: 'Unpivot CSV - Wide to Long Format',
-    metaDescription: 'Transform wide format to long format. Unpivot columns to rows. Free CSV melt/unpivot tool.',
+    metaDescription: 'Transform wide format to long format. Unpivot columns to rows. ',
     howToSteps: ['Upload your CSV file', 'Select ID columns', 'Download long format'],
     whyPoints: ['Melt Data - Wide to long', 'Database Ready - For analysis', 'Undo Pivot - Reverse pivoting'],
     faqs: [{ question: 'What is unpivot?', answer: 'Converts columns into rows, creating variable/value pairs from multiple columns.' }],
@@ -1189,7 +1189,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'column-calculator': {
     h1Title: 'CSV Column Calculator - Add Calculated Column',
-    metaDescription: 'Add a new column with calculated values using math formulas. Free CSV calculator. Column math.',
+    metaDescription: 'Add a new column with calculated values using math formulas. Column math.',
     howToSteps: ['Upload your CSV file', 'Enter formula', 'Download with new column'],
     whyPoints: ['Math Formulas - +, -, *, /', 'Reference Columns - [ColumnName] syntax', 'New Column - Keep original data'],
     faqs: [{ question: 'How do I reference columns?', answer: 'Use [ColumnName] in your formula, e.g., [Price] * [Quantity].' }],
@@ -1201,7 +1201,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'mock-data-generator': {
     h1Title: 'Generate Mock CSV Data - Fake Data Generator',
-    metaDescription: 'Generate realistic fake data for testing: names, emails, phones, addresses. Free mock data generator.',
+    metaDescription: 'Generate realistic fake data for testing: names, emails, phones, addresses. ',
     howToSteps: ['Configure columns and row count', 'Click Generate', 'Download mock CSV'],
     whyPoints: ['Realistic Data - Names, emails, phones', 'Customizable - Choose data types', 'Testing Ready - For development'],
     faqs: [{ question: 'What data types?', answer: 'Names, emails, phones, cities, countries, dates, numbers, booleans, UUIDs.' }],
@@ -1209,7 +1209,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'prettify-json': {
     h1Title: 'Format JSON - Pretty Print with Indentation',
-    metaDescription: 'Format JSON with proper indentation and line breaks. Free JSON beautifier. Easy to read output.',
+    metaDescription: 'Format JSON with proper indentation and line breaks. Easy to read output.',
     howToSteps: ['Upload JSON file', 'JSON is formatted', 'Download pretty JSON'],
     whyPoints: ['Pretty Print - Readable format', '2-Space Indent - Clean output', 'Valid JSON - Structure preserved'],
     faqs: [{ question: 'What about minified JSON?', answer: 'Use our Minify JSON tool to compress, this tool expands for readability.' }],
@@ -1217,7 +1217,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'regex-replace': {
     h1Title: 'Regex Find & Replace - Pattern Matching in CSV',
-    metaDescription: 'Use regular expressions for powerful pattern matching and replacement in CSV. Free regex replace tool.',
+    metaDescription: 'Use regular expressions for powerful pattern matching and replacement in CSV. ',
     howToSteps: ['Upload your CSV file', 'Enter regex pattern and replacement', 'Download modified file'],
     whyPoints: ['Regex Power - Complex patterns', 'Global Replace - All matches', 'Flags Support - Case insensitive option'],
     faqs: [{ question: 'Is this advanced?', answer: 'Yes, requires regex knowledge. For simple replacements, use Find & Replace.' }],
@@ -1225,7 +1225,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'extract-emails': {
     h1Title: 'Extract Email Addresses from CSV - Email Extractor',
-    metaDescription: 'Find and extract all email addresses from your data. Free email extractor. Unique emails only.',
+    metaDescription: 'Find and extract all email addresses from your data. Unique emails only.',
     howToSteps: ['Upload file with emails', 'Emails are extracted', 'Download email list'],
     whyPoints: ['Find All Emails - In any column', 'Unique Only - Duplicates removed', 'Valid Format - Email regex matching'],
     faqs: [{ question: 'What format?', answer: 'Standard email regex: user@domain.tld format.' }],
@@ -1233,7 +1233,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'extract-phones': {
     h1Title: 'Extract Phone Numbers from CSV - Phone Extractor',
-    metaDescription: 'Find and extract all phone numbers from your data. Free phone number extractor. Multiple formats.',
+    metaDescription: 'Find and extract all phone numbers from your data. Multiple formats.',
     howToSteps: ['Upload file with phones', 'Phone numbers extracted', 'Download phone list'],
     whyPoints: ['Multiple Formats - Various phone formats', 'International - Country codes supported', 'Unique Only - Duplicates removed'],
     faqs: [{ question: 'What formats?', answer: 'Handles various formats: (555) 123-4567, 555-1234, +1-555-123-4567, etc.' }],
@@ -1241,7 +1241,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'extract-urls': {
     h1Title: 'Extract URLs from CSV - Link Extractor',
-    metaDescription: 'Find and extract all URLs and links from your data. Free URL extractor. HTTP and HTTPS.',
+    metaDescription: 'Find and extract all URLs and links from your data. HTTP and HTTPS.',
     howToSteps: ['Upload file with URLs', 'Links are extracted', 'Download URL list'],
     whyPoints: ['HTTP & HTTPS - Both protocols', 'Unique Only - No duplicates', 'Full URLs - Complete links'],
     faqs: [{ question: 'What URLs are found?', answer: 'URLs starting with http:// or https:// including paths and parameters.' }],
@@ -1249,7 +1249,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'validate-json': {
     h1Title: 'Validate JSON File - Check JSON Syntax',
-    metaDescription: 'Check if your JSON file is valid and find syntax errors. Free JSON validator. Detailed error messages.',
+    metaDescription: 'Check if your JSON file is valid and find syntax errors. Detailed error messages.',
     howToSteps: ['Upload JSON file', 'JSON is validated', 'View validation report'],
     whyPoints: ['Syntax Check - Find errors', 'Error Messages - Know what is wrong', 'Valid Confirmation - Peace of mind'],
     faqs: [{ question: 'What errors are found?', answer: 'Missing brackets, commas, invalid strings, and other JSON syntax errors.' }],
@@ -1257,7 +1257,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'validate-csv': {
     h1Title: 'Validate CSV Structure - CSV Syntax Checker',
-    metaDescription: 'Check CSV for formatting issues, inconsistent columns, and parsing errors. Free CSV validator.',
+    metaDescription: 'Check CSV for formatting issues, inconsistent columns, and parsing errors. ',
     howToSteps: ['Upload CSV file', 'Structure is checked', 'View validation report'],
     whyPoints: ['Column Check - Consistent count', 'Parse Errors - Find problems', 'Quality Report - Overall status'],
     faqs: [{ question: 'What issues are found?', answer: 'Inconsistent column counts, unclosed quotes, encoding issues, etc.' }],
@@ -1269,7 +1269,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'encrypt-csv': {
     h1Title: 'Encrypt CSV File - AES-256 Encryption',
-    metaDescription: 'Encrypt your CSV data with AES-256 encryption. Password protected. Free file encryption. 100% private.',
+    metaDescription: 'Encrypt your CSV data with AES-256 encryption. Password protected. processed locally in your browser.',
     howToSteps: ['Upload CSV file', 'Enter strong password', 'Download encrypted file'],
     whyPoints: ['AES-256 - Military grade', 'Password Protected - You control access', 'Private - Encrypted locally'],
     faqs: [{ question: 'Is it secure?', answer: 'Uses AES-256-GCM, the same standard used by banks and governments.' }],
@@ -1277,7 +1277,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'decrypt-csv': {
     h1Title: 'Decrypt CSV File - Unlock Encrypted CSVs',
-    metaDescription: 'Decrypt previously encrypted CSV files with your password. Free CSV decryption. AES-256 support.',
+    metaDescription: 'Decrypt previously encrypted CSV files with your password. AES-256 support.',
     howToSteps: ['Upload encrypted file', 'Enter password', 'Download decrypted CSV'],
     whyPoints: ['Password Required - Same password used', 'AES-256 - Compatible decryption', 'Private - Done locally'],
     faqs: [{ question: 'I forgot my password?', answer: 'Passwords cannot be recovered. Without the password, data cannot be decrypted.' }],
@@ -1285,7 +1285,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'redact-patterns': {
     h1Title: 'Redact Sensitive Data - Mask SSN, Credit Cards',
-    metaDescription: 'Automatically redact SSNs, credit card numbers, and phone numbers. Free data redaction. Privacy tool.',
+    metaDescription: 'Automatically redact SSNs, credit card numbers, and phone numbers. Privacy tool.',
     howToSteps: ['Upload CSV file', 'Sensitive patterns detected', 'Download redacted file'],
     whyPoints: ['Pattern Matching - Common SSN, card, and US phone formats', 'Replace with [REDACTED]', 'Review Required - Other formats and indirect identifiers can remain'],
     faqs: [{ question: 'What patterns are detected?', answer: 'SSN (123-45-6789), credit cards (16 digits), US phone numbers.' }],
@@ -1305,7 +1305,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   // =====================================================
   'unix-timestamp': {
     h1Title: 'Unix Timestamp Converter - Date to Epoch',
-    metaDescription: 'Convert Unix timestamps to readable dates or dates to Unix time. Free timestamp converter.',
+    metaDescription: 'Convert Unix timestamps to readable dates or dates to Unix time. ',
     howToSteps: ['Upload CSV with timestamps', 'Select direction', 'Download converted file'],
     whyPoints: ['Both Directions - Unix to date, date to Unix', 'Column Aware - Select target column', 'ISO Format - Standard date output'],
     faqs: [{ question: 'What is Unix timestamp?', answer: 'Seconds since Jan 1, 1970. Used by databases and APIs.' }],
@@ -1313,7 +1313,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'number-formatter': {
     h1Title: 'Format Numbers in CSV - Add Separators',
-    metaDescription: 'Add thousand separators, decimal places, and format numbers. Free number formatter. Locale aware.',
+    metaDescription: 'Add thousand separators, decimal places, and format numbers. Locale aware.',
     howToSteps: ['Upload CSV file', 'Select column and format', 'Download formatted file'],
     whyPoints: ['Thousand Separators - 1,000,000', 'Decimal Places - Control precision', 'Locale Support - 1.000.000 or 1,000,000'],
     faqs: [{ question: 'What locales?', answer: 'US (1,234.56), EU (1.234,56), and other standard locales.' }],
@@ -1321,7 +1321,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'currency-converter': {
     h1Title: 'Convert Currency in CSV - Exchange Rate Calculator',
-    metaDescription: 'Convert currency values in CSV using custom exchange rates. Free bulk currency converter.',
+    metaDescription: 'Convert currency values in CSV using custom exchange rates. ',
     howToSteps: ['Upload CSV file', 'Enter rate and currencies', 'Download converted file'],
     whyPoints: ['Custom Rate - You provide the rate', 'Bulk Convert - All rows at once', 'New Column - Original preserved'],
     faqs: [{ question: 'Where do I get rates?', answer: 'Use current rates from Google Finance, XE, or your bank.' }],
@@ -1329,7 +1329,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'unit-converter': {
     h1Title: 'Convert Units in CSV - Measurement Converter',
-    metaDescription: 'Convert measurement units in CSV: length, weight, temperature, etc. Free bulk unit converter.',
+    metaDescription: 'Convert measurement units in CSV: length, weight, temperature, etc. ',
     howToSteps: ['Upload CSV file', 'Enter conversion factor', 'Download converted file'],
     whyPoints: ['Any Unit - You provide factor', 'Bulk Convert - All rows', 'New Column - Shows converted values'],
     faqs: [{ question: 'What factor for km to miles?', answer: '0.621371. For miles to km, use 1.60934.' }],
@@ -1337,7 +1337,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'slugify': {
     h1Title: 'Slugify Text - URL-Friendly Slugs',
-    metaDescription: 'Convert text to URL-friendly slugs: lowercase, dashes, no special chars. Free slug generator.',
+    metaDescription: 'Convert text to URL-friendly slugs: lowercase, dashes, no special chars. ',
     howToSteps: ['Upload CSV file', 'Select column', 'Download with slug column'],
     whyPoints: ['URL Safe - No special characters', 'Lowercase - Consistent format', 'Dashes - Spaces become dashes'],
     faqs: [{ question: 'What is a slug?', answer: '"Hello World!" becomes "hello-world". Used in URLs.' }],
@@ -1345,7 +1345,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
   },
   'pdf-to-csv': {
     h1Title: 'Convert PDF to CSV - Extract Tables in Your Browser',
-    metaDescription: 'Extract selectable text from a PDF and save it as CSV. Free browser-based PDF to CSV converter with local processing.',
+    metaDescription: 'Extract selectable text from a PDF and save it as CSV. ',
     howToSteps: ['Upload a text-based PDF file', 'Review the extracted rows and columns', 'Download the CSV and check the result before importing it'],
     whyPoints: ['Local Processing - The PDF stays in your browser', 'CSV Output - Continue cleaning in a spreadsheet', 'Clear Limitation - Scanned images may need OCR first', 'Review First - Extraction quality depends on PDF layout'],
     faqs: [
@@ -1356,8 +1356,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedTools: ['image-to-excel', 'repair-csv', 'validate-csv']
   },
   'image-to-excel': {
-    h1Title: 'Convert Image to Excel - OCR Table Extraction Online',
-    metaDescription: 'Extract text and table data from PNG, JPEG, and WebP images into an Excel workbook. Free browser-based OCR with local processing.',
+    h1Title: 'Convert Image to Excel - OCR Table Extraction',
+    metaDescription: 'Extract text and table data from PNG, JPEG, and WebP images into an Excel workbook. ',
     howToSteps: ['Upload a clear PNG, JPEG, or WebP image', 'Wait for local OCR to recognize the visible text', 'Review the workbook and download it for cleanup'],
     whyPoints: ['Browser OCR - Image processing happens on your device', 'Excel Output - Continue editing in a spreadsheet', 'Supported Images - PNG, JPEG, and WebP inputs', 'Review Required - OCR accuracy depends on image quality and layout'],
     faqs: [
@@ -1368,16 +1368,16 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedTools: ['pdf-to-csv', 'csv-to-excel', 'validate-csv']
   },
   'csv-viewer': {
-    h1Title: 'Open and View CSV Files Online',
+    h1Title: 'Open and View CSV Files',
     metaDescription: 'Open a CSV file in a private browser-based viewer with searchable columns and a readable table preview. No upload or sign-up required.',
     howToSteps: ['Choose a CSV file from your device', 'Search and inspect the rows and columns locally', 'Download a copy when you are finished'],
     whyPoints: ['Spreadsheet-style preview', 'Private browser processing', 'Works without Excel', 'Clear large-file limits'],
     faqs: [{ question: 'Is my CSV uploaded?', answer: 'No. The file is read and displayed in your browser.' }, { question: 'Can I edit the file?', answer: 'Use the CSV Editor tool when you need to change cells.' }],
     relatedTools: ['csv-editor', 'csv-diagnostic', 'csv-to-excel'],
-    relatedArticles: ['how-to-open-csv-files', 'csv-file-size-limits', 'csv-viewer-vs-editor']
+    relatedArticles: ['how-to-open-csv-files', 'csv-file-size-limits', 'how-to-open-csv-files']
   },
   'csv-editor': {
-    h1Title: 'Edit CSV Files Online',
+    h1Title: 'Edit CSV Files',
     metaDescription: 'Edit CSV cells in a private browser workspace, undo changes, and download a clean CSV without sending data to a server.',
     howToSteps: ['Upload a CSV file', 'Click a cell to edit and review your changes', 'Download the edited CSV'],
     whyPoints: ['Inline cell editing', 'Undo support', 'No upload required', 'Safe CSV export'],
@@ -1485,7 +1485,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedArticles: ['convert-csv-to-sqlite']
   },
   'csv-to-parquet': {
-    h1Title: 'Convert CSV to Parquet Online',
+    h1Title: 'Convert CSV to Parquet',
     metaDescription: 'Convert CSV data to Apache Parquet in your browser for DuckDB, Python, analytics, and data pipelines without uploading your file.',
     howToSteps: ['Upload a CSV file', 'Review the inferred columns', 'Download a Parquet file'],
     whyPoints: ['Analytics-ready columnar output', 'Runs locally in a worker', 'Works with DuckDB and Python', 'No account required'],
@@ -1494,7 +1494,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedArticles: ['convert-csv-to-parquet']
   },
   'parquet-to-csv': {
-    h1Title: 'Convert Parquet to CSV Online',
+    h1Title: 'Convert Parquet to CSV',
     metaDescription: 'Open a Parquet file locally and export its rows to CSV for inspection, spreadsheets, and data sharing.',
     howToSteps: ['Choose a Parquet file', 'Review the decoded table', 'Download the CSV'],
     whyPoints: ['Reads Apache Parquet', 'Exports spreadsheet-ready CSV', 'Private browser processing', 'Useful for quick inspection'],
@@ -1521,7 +1521,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedArticles: ['diagnose-csv-file-errors']
   },
   'change-csv-delimiter': {
-    h1Title: 'Change a CSV Delimiter Online',
+    h1Title: 'Change a CSV Delimiter',
     metaDescription: 'Convert comma, tab, semicolon, or pipe-delimited files into the delimiter your spreadsheet or import system expects.',
     howToSteps: ['Choose the input delimiter or use auto-detect', 'Select the delimiter your destination expects', 'Download the converted CSV and verify a few rows'],
     whyPoints: ['Supports comma, tab, semicolon, and pipe', 'Quotes fields correctly', 'Useful for regional spreadsheet settings', 'Private browser processing'],
@@ -1530,7 +1530,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     relatedArticles: ['csv-delimiters-explained']
   },
   'csv-stats': {
-    h1Title: 'Count CSV Rows and Columns Online',
+    h1Title: 'Count CSV Rows and Columns',
     metaDescription: 'Count rows and columns, inspect headers, and check CSV file size privately in your browser.',
     howToSteps: ['Choose a CSV file', 'Review its row count, column count, and headers', 'Download the small JSON report if needed'],
     whyPoints: ['Instant file profile', 'Useful before imports', 'No upload required', 'Simple JSON report'],
@@ -1565,13 +1565,13 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
 
 function createFallbackSEO(tool: ToolConfig): ToolSEO {
   const relatedTools = TOOLS
-    .filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug)
-    .slice(0, 3)
-    .map((candidate) => candidate.slug);
+  .filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug)
+  .slice(0, 3)
+  .map((candidate) => candidate.slug);
 
   return {
-    h1Title: `${tool.title} Online - Free ${tool.category} Tool | HappyCSV`,
-    metaDescription: `${tool.description} Process your data privately in your browser with HappyCSV. Free and no sign-up required.`,
+    h1Title: `${tool.title} - category} Tool | HappyCSV`,
+    metaDescription: `${tool.description} Process your data privately in your browser with HappyCSV. `,
     howToSteps: [
       `Upload a supported file for ${tool.title.toLowerCase()}.`,
       `Review the available ${tool.category.toLowerCase()} options and configure the tool.`,

@@ -1,7 +1,8 @@
 ---
 title: "Import CSV to HubSpot (Contacts & Companies)"
 description: "A complete guide to importing contacts, companies, and deals into HubSpot from CSV. Learn how to map properties, handle associations, and fix errors."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: hubspot import csv, hubspot contacts csv, import companies hubspot, hubspot data import
 ---
@@ -98,14 +99,23 @@ You tried to import "Lead" into a Dropdown property that only has options "Subsc
 
 ### 3. Date Format Issues
 
-HubSpot prefers `DD/MM/YYYY` or `MM/DD/YYYY` depending on your portal settings.
-**Fix:** Check your account defaults or use `YYYY-MM-DD` (safest).
+HubSpot accepts several documented date formats, but every value must be valid for the destination property type and any property validation rules. Use one unambiguous format throughout the file and confirm it during field mapping.
 
 ## Best Practices
 
-- **Deduplication:** HubSpot automatically deduplicates Contacts by **Email** and Companies by **Domain Name**. Always include these.
+- **Unique identifiers:** Include Email, Company domain name, Record ID, or a custom unique-value property as appropriate for the object and import mode. Confirm whether the import should create, update, or do both.
 - **Lists:** You can choose to add all imported contacts to a static list during the import. Do this! It makes it easy to find them later ("Import Date = Today").
-- **GDPR:** Ensure you have a column for "Legal Basis for Processing" if you are in a GDPR zone.
+- **Consent and lawful use:** Import only records your organization is permitted to store and contact. CRM property configuration does not replace a privacy or consent review.
+
+## Test the import before committing the full file
+
+HubSpot supports CSV, XLSX and XLS files with one sheet and a header row. File and daily limits depend on the subscription. Do not design a workflow around a remembered limit; check the current account allowance on HubSpot's [import file requirements](https://knowledge.hubspot.com/import-and-export/set-up-your-import-file).
+
+Download HubSpot's example file for the object you are importing. It reveals the required properties and mapping labels for the current interface. Remove instructional rows from the example before upload.
+
+Run a small import containing new records, existing records and intentionally blank optional fields. Review the mapping screen carefully, especially fields HubSpot did not match automatically. After completion, open the import record, compare created and updated counts, and download the error file. HubSpot's import history can also be used to locate or remove records created by a specific import.
+
+Associations require stable identifiers on both objects. A contact-to-company import, for example, needs enough information to identify each record and establish the intended relationship. Do not rely on names alone when names can repeat.
 
 ---
 

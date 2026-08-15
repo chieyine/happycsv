@@ -27,6 +27,7 @@ export default function Navbar() {
           <div className="hidden items-center gap-1 md:flex">
             <NavLink href="/" active={pathname === '/'}>Workspace</NavLink>
             <NavLink href="/guides" active={pathname?.startsWith('/guides')}>Guides</NavLink>
+            <NavLink href="/fix" active={pathname?.startsWith('/fix')}>Error fixes</NavLink>
             <NavLink href="/blog" active={pathname?.startsWith('/blog')}>Journal</NavLink>
           </div>
           <Link href="/tool/merge-csv" className="ml-2 inline-flex items-center gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">

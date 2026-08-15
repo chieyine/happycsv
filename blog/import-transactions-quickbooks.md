@@ -1,7 +1,8 @@
 ---
 title: "Import Transactions to QuickBooks Online"
 description: "How to import bank transactions into QuickBooks Online using CSV files. Format your dates and amounts correctly to avoid errors."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: quickbooks csv import, import bank transactions, quickbooks online upload, qbo csv format
 ---
@@ -89,6 +90,24 @@ If you import a date range that overlaps with existing transactions, QBO usually
 
 - **Limit:** Max 350KB file size (approx 3,000 lines). If larger, split the file.
 - **Description:** Combine columns if needed. If your bank gives "Payee" and "Memo" in separate columns, merge them into one "Description" column before import, as QBO only maps one description field.
+
+## Protect the account history
+
+Download or preserve the original bank statement before editing the CSV. Import one short, non-overlapping date range first. On the mapping screen, confirm which sign represents money spent and money received; banks do not all use the same convention.
+
+QuickBooks Online currently accepts a three-column layout (`Date`, `Description`, `Amount`) or a four-column layout (`Date`, `Description`, `Credit`, `Debit`) for transaction-list uploads. Use one layout, not a mixture. Keep the date format consistent, leave zero-only amount cells blank where required, and remove summary rows such as opening balance or statement total unless they are genuine transactions.
+
+After upload, the entries still need review in **Bank transactions**. Compare the imported row count and date range with the source statement before adding or matching transactions. If the upload overlaps a connected bank feed, review possible duplicates manually rather than assuming they will all be detected.
+
+QuickBooks products and regional editions do not share identical import paths. These instructions concern bank transactions in QuickBooks Online. Check Intuit's current [manual transaction upload instructions](https://quickbooks.intuit.com/learn-support/en-us/help-article/import-transactions/manually-upload-transactions-quickbooks-online/L0rE9OXBz_US_en_US) before preparing a production file.
+
+## Reconcile before accepting transactions
+
+An accepted upload is not the same as an accurate ledger. Compare the opening and closing dates, transaction count, total credits and total debits with the original statement. Investigate differences before categorizing or matching entries.
+
+Keep debits and credits consistent with the selected layout. Do not convert all values to positive numbers unless the import template explicitly separates credit and debit columns. Preserve enough description text to identify the bank entry, but remove account numbers or sensitive notes that QuickBooks does not need.
+
+If you must retry an upload, first determine which rows from the previous attempt were accepted. Uploading the entire file again can create duplicates. A short batch with a unique date range is easier to inspect and reverse than a year of mixed transactions.
 
 ---
 

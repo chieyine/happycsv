@@ -8,6 +8,7 @@ import { getPostBySlug } from '@/lib/blog';
 import ToolShellLoader from '@/components/ToolShellLoader';
 import { serializeJsonLd } from '@/lib/json-ld';
 import { getToolGuidance } from '@/lib/tool-guidance';
+import { getProblemPagesForTool } from '@/lib/problem-pages';
 
 function RelatedArticleCard({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -64,9 +65,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           url: canonicalPath,
           siteName: 'HappyCSV',
           locale: 'en_US',
-          images: [{ url: '/icon.png', width: 512, height: 512, alt: title }],
+          images: [{ url: `/tool/${slug}/opengraph-image`, width: 1200, height: 630, alt: title }],
         },
-        twitter: { card: 'summary_large_image', title, description, images: ['/icon.png'] },
+        twitter: { card: 'summary_large_image', title, description, images: [`/tool/${slug}/opengraph-image`] },
       };
     }
   }
@@ -89,13 +90,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonicalPath,
       siteName: 'HappyCSV',
       locale: 'en_US',
-      images: [{ url: '/icon.png', width: 512, height: 512, alt: tool.title }],
+      images: [{ url: `/tool/${slug}/opengraph-image`, width: 1200, height: 630, alt: tool.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/icon.png'],
+      images: [`/tool/${slug}/opengraph-image`],
     },
   };
 }
@@ -118,7 +119,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   if (!tool) notFound();
 
   const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
-  const guidance = getToolGuidance(slug);
+  const guidance = getToolGuidance(slug, tool.description);
+  const problemPages = getProblemPagesForTool(tool.slug);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -288,6 +290,21 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               {seoContent.relatedArticles.filter(articleSlug => Boolean(getPostBySlug(articleSlug))).map((articleSlug) => {
                 return <RelatedArticleCard key={articleSlug} slug={articleSlug} />;
               })}
+            </div>
+          </article>
+        )}
+
+        {problemPages.length > 0 && (
+          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
+            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Problems this tool can help diagnose</h2>
+            <p className="mb-6 leading-7 text-[#60716d]">Use the symptom-specific walkthrough before changing a production file.</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {problemPages.map((page) => (
+                <Link key={page.slug} href={`/fix/${page.slug}`} className="rounded-xl border border-[#dfe7e2] p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
+                  <h3 className="font-semibold text-[#263b37]">{page.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#60716d]">{page.description}</p>
+                </Link>
+              ))}
             </div>
           </article>
         )}

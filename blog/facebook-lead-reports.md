@@ -1,7 +1,8 @@
 ---
 title: "How to Combine Facebook Lead Reports (The Fast Way)"
 description: "Merge multiple Facebook lead export files into one master list. Step-by-step guide for marketers dealing with monthly or campaign-based lead downloads."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: facebook leads export, combine facebook leads, merge facebook csv, facebook lead reports
 ---
@@ -12,7 +13,7 @@ If you run Facebook Lead Ads, you know the drill: Every month (or campaign), you
 
 Fun.
 
-Before you start the copy-paste marathon in Excel, let me show you how to merge all those files in about 30 seconds.
+Copying the rows by hand is difficult to audit and easy to repeat. A controlled merge keeps the source exports intact and makes the final row count explainable.
 
 ## Why Facebook Exports Are Annoying
 

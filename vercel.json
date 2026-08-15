@@ -26,5 +26,87 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/blog/convert-ndjson-to-csv/",
+      "destination": "/tool/ndjson-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-parquet-to-csv/",
+      "destination": "/tool/parquet-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/csv-viewer-vs-editor/",
+      "destination": "/blog/how-to-open-csv-files/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-vcf-to-csv/",
+      "destination": "/tool/vcf-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-tsv-to-csv/",
+      "destination": "/tool/tsv-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-csv-to-html/",
+      "destination": "/tool/csv-to-html/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-csv-to-markdown/",
+      "destination": "/tool/csv-to-markdown/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-csv-to-yaml/",
+      "destination": "/tool/csv-to-yaml/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-csv-to-excel-formatting/",
+      "destination": "/tool/csv-to-excel/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/remove-empty-rows-csv/",
+      "destination": "/tool/remove-empty-rows/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/combine-csv-multiple-folders/",
+      "destination": "/blog/merge-multiple-csv-files/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-multi-sheet-excel-to-csv/",
+      "destination": "/blog/convert-excel-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/best-free-csv-viewers/",
+      "destination": "/blog/how-to-open-csv-files/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/batch-convert-excel-to-csv/",
+      "destination": "/blog/convert-excel-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/convert-csv-to-xml/",
+      "destination": "/tool/csv-to-xml/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/split-csv-by-date/",
+      "destination": "/tool/split-csv-by-date/",
+      "permanent": true
+    }
   ]
 }

@@ -1,14 +1,15 @@
 ---
 title: "Merge Mailchimp Exports (Email Marketing Guide)"
 description: "How to combine multiple Mailchimp CSV exports into one master list. Clean duplicates, merge tags, and prepare for re-import."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: mailchimp csv, merge mailchimp lists, combine email lists, mailchimp export
 ---
 
 # Merge Mailchimp Exports (Email Marketing Guide)
 
-You have three different audiences in Mailchimp. Or you exported your "Unsubscribed" list separately from your "Cleaned" list. Now you need them all in one place—maybe to move to a new platform, or just to analyze your total reach.
+You have three different audiences in Mailchimp. Or you exported your "Unsubscribed" list separately from your "Cleaned" list. Now you need them all in one place-maybe to move to a new platform, or just to analyze your total reach.
 
 Merging Mailchimp CSV exports is a common task, but it requires care to avoid duplicates and data loss.
 
@@ -22,7 +23,7 @@ Mailchimp exports usually come as ZIP files containing multiple CSVs:
 
 Or you might have exports from different dates.
 
-Simply copy-pasting them together isn't enough because:
+Copying the rows together without reconciliation creates several problems:
 
 1. **Duplicates:** A person might be "Subscribed" in List A but "Unsubscribed" in List B.
 2. **Columns:** Different lists might have different merge tags (columns).
@@ -112,6 +113,14 @@ If you are merging to re-import:
 4. **Deduplicate** carefully (respect Unsubscribes).
 5. **Clean** before re-importing.
 
+## Preserve suppression decisions
+
+The most serious merging mistake is restoring someone who previously unsubscribed or was cleaned because of delivery problems. Build a suppression set from every export before choosing the surviving profile. If an address appears as subscribed in one file and unsubscribed in another, investigate the event dates and apply Mailchimp’s current rules; do not let a simple “latest non-empty row” rule resubscribe it.
+
+Normalize email addresses for matching, but retain the original values for review. Decide how to handle aliases, role accounts and changed addresses rather than treating fuzzy email matches as certain identities. Merge tags and profile fields only when their meanings are compatible across audiences.
+
+Import a small tagged batch first. Confirm field mapping, marketing status and tag behaviour inside Mailchimp before uploading the full list. Keep the merge crosswalk and import result so a disputed record can be traced back to its source export.
+
 ---
 
-**Merging lists?** [HappyCSV](https://happycsv.com/tool/merge-csv) can combine multiple Mailchimp exports in seconds, handling headers automatically.
+**Merging lists?** [HappyCSV](https://happycsv.com/tool/merge-csv) can combine multiple Mailchimp exports with matching headers without installing software. Align different headers and preserve suppression status before merging.

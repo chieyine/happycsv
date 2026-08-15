@@ -1,7 +1,8 @@
 ---
 title: "Import Products to WooCommerce via CSV"
 description: "Bulk upload products to WooCommerce using the built-in CSV importer. Handle images, variations, categories, and attributes correctly."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: woocommerce csv import, woocommerce product upload, import products woocommerce, woocommerce bulk edit
 ---
@@ -10,7 +11,7 @@ keywords: woocommerce csv import, woocommerce product upload, import products wo
 
 Adding products one by one in WordPress is slow. If you have a catalog of 500 items, you need CSV import.
 
-WooCommerce has a built-in product importer that is surprisingly robust. It handles simple products, variable products (size/color), and even images.
+WooCommerce includes a product CSV importer and exporter. It supports simple products, variations, attributes, categories and remote image URLs when the file follows the expected schema.
 
 ## The CSV Format
 
@@ -93,8 +94,7 @@ This requires multiple rows.
 
 ### 1. "Invalid file type"
 
-WordPress security sometimes blocks CSV uploads.
-**Fix:** Add `define('ALLOW_UNFILTERED_UPLOADS', true);` to `wp-config.php` (temporary) or use a plugin to enable CSV uploads.
+Use WooCommerce's built-in importer under **Products > All Products > Import**. Do not enable unrestricted uploads in WordPress to work around an error. Confirm that the file is a real UTF-8 CSV, not an Excel workbook renamed with a `.csv` extension.
 
 ### 2. Images Not Importing
 
@@ -102,7 +102,17 @@ WordPress security sometimes blocks CSV uploads.
 
 ### 3. Timeout / Memory Limit
 
-**Fix:** If importing 10,000 products, split the CSV into chunks of 500. Or increase PHP `max_execution_time`.
+**Fix:** Test a small batch first, then split a large catalog into manageable files. Server limits vary, so use the import log and hosting diagnostics before changing PHP settings.
+
+## Use an export as your template
+
+Create one simple product and one variable product manually, then export them from WooCommerce. That file reflects the columns and conventions supported by your installed version and extensions. Work from a copy and keep the original export for rollback.
+
+For updates, retain `ID` or `SKU` and select the option to update existing products. Check that each identifier is unique. An incorrect identifier can update the wrong product, while a missing one can create duplicates.
+
+Categories use `>` for hierarchy, such as `Clothing > Shirts`. Multiple categories are comma-separated, which means the CSV serializer must quote the whole field. Variation rows need a stable parent reference and consistent attribute names. Test one parent and two variations before importing the full catalog.
+
+After import, review the WooCommerce results screen and error log. Check prices, tax status, stock, images, categories and at least one variable product on the storefront. The official [WooCommerce Product CSV Importer and Exporter documentation](https://woocommerce.com/document/product-csv-importer-exporter/) remains the authority for supported columns and current behaviour.
 
 ---
 

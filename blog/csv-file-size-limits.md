@@ -1,7 +1,8 @@
 ---
 title: "CSV File Size Limits (Excel, Sheets, Databases)"
 description: "What is the maximum size for a CSV file? Learn the limits of Excel, Google Sheets, and databases, and how to handle files that are too big."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv file size limit, max csv rows, excel row limit, google sheets limit
 ---
@@ -10,7 +11,7 @@ keywords: csv file size limit, max csv rows, excel row limit, google sheets limi
 
 "File too large." "Not all data loaded." "Application not responding."
 
-We've all been there. You try to open a CSV, and your computer chokes.
+A CSV has no built-in row limit. The practical limit comes from the application, available memory, and what you need to do with the file.
 
 Technically, **CSV files have no size limit.** A CSV is just text. It can be 1KB or 1TB. The limit comes from the **software you use to open it.**
 
@@ -45,7 +46,7 @@ Here are the hard limits for the most common tools.
 
 **Notepad (Windows):** Struggles with files > 500MB.
 **Notepad++:** Can handle larger files (up to 2GB on 64-bit), but gets slow.
-**VS Code:** Optimized for code, not huge data. Will warn you on large files.
+**VS Code:** Optimized for code, not large data. Will warn you on large files.
 **Vim / Sublime Text:** Generally handle large files better than standard editors.
 
 **The Limit:** Usually limited by your computer's RAM. If you have 16GB RAM, you can't open a 20GB text file in a standard editor because it tries to load it all into memory.
@@ -58,7 +59,7 @@ Here are the hard limits for the most common tools.
 **The Behavior:** Databases are designed for this. A table can hold billions of rows.
 **Import Limit:** The `LOAD DATA` command has no inherent limit, though server configurations (`max_allowed_packet`) might need tweaking.
 
-**Solution:** This is the correct place for large data. Import your huge CSV into a database, then query just the slice you need.
+**Solution:** This is the correct place for large data. Import your large CSV into a database, then query just the slice you need.
 
 ## 5. Python (Pandas)
 
@@ -68,7 +69,7 @@ Here are the hard limits for the most common tools.
 **Solution:** Process in chunks.
 
 ```python
-for chunk in pd.read_csv('huge_file.csv', chunksize=10000):
+for chunk in pd.read_csv('large_file.csv', chunksize=10000):
     process(chunk)
 ```
 
@@ -88,6 +89,14 @@ for chunk in pd.read_csv('huge_file.csv', chunksize=10000):
 2. **Filter It:** Use a command line tool or script to extract only the rows you need (e.g., "Only rows from 2024").
 3. **Database It:** Import to SQL and use queries.
 
+## Measure the file before choosing a method
+
+File size alone is a poor predictor of memory use. A narrow 500 MB file of simple numbers may be easier to process than a smaller file containing very long quoted text. Parsers also create in-memory objects that can require several times the bytes stored on disk.
+
+Start by recording the byte size, approximate record count, column count and longest fields. Decide whether you need every column and row. Filtering at the source is usually faster than downloading everything and discarding most of it later.
+
+For a repeatable pipeline, process in chunks and write each result incrementally. Avoid accumulating every chunk in one list, which defeats the purpose of chunking. Reconcile the processed record count against the source and log rejected records separately. If the work needs joins, repeated queries or concurrent access, load the data into a database or a columnar format instead of repeatedly scanning CSV.
+
 ---
 
-**File too big for Excel?** [HappyCSV's Split Tool](https://happycsv.com/tool/split-large-file) can chop your massive CSV into Excel-safe chunks in seconds.
+**File too big for Excel?** [HappyCSV's Split Tool](https://happycsv.com/tool/split-large-file) can chop your large CSV into Excel-safe chunks without installing software.

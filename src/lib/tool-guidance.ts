@@ -137,6 +137,10 @@ const GUIDANCE: Record<string, ToolGuidance> = {
   },
 };
 
-export function getToolGuidance(slug: string) {
-  return GUIDANCE[slug] ?? null;
+export function getToolGuidance(slug: string, description?: string) {
+  return GUIDANCE[slug] ?? {
+    bestFor: description || "A focused transformation where you want to review the result before downloading it.",
+    workflow: ["Choose a supported file or use sample data when available.", "Set the options shown for this workflow.", "Process the file locally, inspect the result, and download a new copy."],
+    output: "A new file or report produced locally in your browser.",
+  };
 }

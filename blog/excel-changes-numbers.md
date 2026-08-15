@@ -1,380 +1,150 @@
 ---
-title: "Excel Changed My CSV Numbers (How to Stop This)"
-description: "Fix Excel's annoying auto-formatting that removes leading zeros, turns numbers into dates, and displays scientific notation. Keep your data intact."
-date: 2025-12-05
+title: "Stop Excel Changing Numbers in CSV Files"
+description: "Prevent Excel from removing leading zeros, rounding long IDs, and turning codes into dates when you open or import a CSV."
+datePublished: 2026-08-15
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: excel csv numbers, excel removing zeros, excel changes numbers, excel csv formatting
 ---
 
-# Excel Changed My CSV Numbers (How to Stop This)
+# Stop Excel Changing Numbers in CSV Files
 
-You open a CSV file in Excel. Your data looks perfect.
+You open a CSV in Excel and a column changes before you touch it. `00127` becomes `127`. A 16-digit identifier ends in zeros. `3-5` appears as a date.
 
-You close and save. Reopen the file.
+The CSV may still be correct. Excel has interpreted the text while opening it.
 
-Wait... where did all the leading zeros go? Why is "1-2-3" now "Jan 2, 2003"? Why is that long number showing as `1.23E+15`?
+That distinction matters because some changes affect only how a cell is displayed, while others alter the stored value. Widening a column can reveal a number hidden behind scientific notation. It cannot restore digits that Excel has already replaced.
 
-Excel "helped" by auto-formatting your data. Without asking. And now it's ruined.
+## First, do not save over the source file
 
-Let me show you how to stop this madness and keep your data exactly as it is.
+If the file is still open and the values look wrong, close it without saving. Make a copy of the original before trying again.
 
-## What Excel Auto-Changes
+Opening a CSV is not always harmless in Excel. Saving the workbook back to CSV serializes Excel's interpreted values. Once that overwrites the original, the lost characters may be unrecoverable without another copy of the data.
 
-Here's what Excel does when you open a CSV:
+## What Excel changes and why
 
-### Leading Zeros Disappear
+CSV contains text. It does not label a column as “identifier,” “date,” or “decimal.” Excel therefore guesses when it opens the file.
 
-**Your data:** `007`, `00123`, `00456`  
-**Excel shows:** `7`, `123`, `456`
+### Leading zeros disappear
 
-**Why this sucks:** Product codes, ZIP codes, employee IDs all broken.
+Values such as postal codes, product codes, case numbers, and staff IDs may contain only digits but still be text.
 
-### Numbers Become Scientific Notation
-
-**Your data:** `123456789012345`  
-**Excel shows:** `1.23E+14`
-
-**Why this sucks:** Order IDs, tracking numbers, large serial numbers now unreadable.
-
-### Text Becomes Dates
-
-**Your data:** `1-2-3` (aisle-shelf-position), `3-5` (product version)  
-**Excel shows:** `Jan 2, 2003`, `Mar 5, 2024`
-
-**Why this sucks:** Your warehouse codes are now random dates.
-
-### Phone Numbers Get Reformatted
-
-**Your data:** `5551234567`  
-**Excel shows:** `555-123-4567` or `5.55E+09`
-
-**Why this sucks:** Format changed or became scientific notation.
-
-### Fractions Become Dates
-
-**Your data:** `1/2` (half an inch)  
-**Excel shows:** `Jan 2` (current year)
-
-**Why this sucks:** Measurement data destroyed.
-
-## Why Excel Does This
-
-Excel tries to be "helpful" by guessing data types:
-
-- Looks like a number → Make it a number
-- Looks like a date → Make it a date
-- Number looks big → Simplify with scientific notation
-
-**The problem:** Excel guesses wrong. Often.
-
-And there's no undo once you've saved and closed the file.
-
-## The Right Way: Import, Don't Open
-
-**Never** double-click CSV files with important number formatting.
-
-### Method: Use Text Import Wizard
-
-**Step 1: Start with blank Excel**
-
-Don't open the CSV directly. Open Excel first (blank workbook).
-
-**Step 2: Import the CSV**
-
-Excel for Windows:
-
-- Data → Get Data → From Text/CSV
-
-Excel for Mac:
-
-- Data → Get External Data → Import Text File
-
-**Step 3: Select your CSV file**
-
-**Step 4: In the preview window:**
-
-- Don't click "Load" yet
-- Click "Transform Data" or "Edit"
-
-**Step 5: Set columns to Text format**
-
-This is the crucial step:
-
-1. Click the column with leading zeros (or dates that aren't dates)
-2. Right-click column header
-3. Change Type → Text
-
-Do this for every column that needs to stay exactly as-is.
-
-**Columns to usually set as Text:**
-
-- ZIP codes (05401, not 5401)
-- Product codes (007, not 7)
-- Large IDs (long numbers)
-- Version numbers (1-2-3, not Jan 2)
-- Phone numbers
-- Account numbers
-
-**Step 6: Load the data**
-
-Now click "Close & Load"
-
-Your data loads into Excel with formatting preserved.
-
-## Quick Fix: Add Apostrophe
-
-If you're creating the CSV (not just opening it), add an apostrophe before numbers you want to keep as text.
-
-**In Excel before saving:**
-
-```
-'007
-'00123
-'5551234567
+```text
+00127  →  127
 ```
 
-The apostrophe tells Excel "this is text" and gets hidden when displayed.
+Once Excel treats the value as a number, leading zeros have no numerical meaning and are removed.
 
-**Result in CSV file:**
+### Long identifiers lose precision
 
+Excel stores ordinary numbers with a maximum precision of 15 significant digits. Microsoft documents this limit in its [Excel specifications](https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3).
+
+```text
+12345678901234567  →  12345678901234500
 ```
-'007
-```
 
-**When someone opens this CSV:** Excel sees the apostrophe and keeps it as text. Leading zero preserved.
+Changing the cell format to Text after import does not bring the final digits back. The value has already been rounded.
 
-**Downside:** Apostrophes are visible if you open the CSV in text editor or import to database.
+### Codes and labels become dates
 
-## Already Lost Data? Recovery Options
+Values such as `3-5`, `SEP1`, or `1/2` can resemble dates to Excel. The interpretation depends on the Excel version, locale, and automatic-conversion settings.
 
-### If You Haven't Saved Yet
+This is especially damaging in scientific names, stock codes, version labels, and category fields where a date was never intended.
 
-**Stop! Don't save!**
+### Scientific notation may be only a display choice
 
-1. Close without saving (click "Don't Save")
-2. Reopen properly using Import method above
+A value displayed as `1.23457E+11` may still be stored accurately if it has no more than 15 significant digits. Select the cell and inspect the formula bar, or widen the column.
 
-### If You've Saved and Closed
+For identifiers longer than 15 digits, assume there is a data-loss risk and compare with the original text.
 
-Bad news: The original data is gone. Excel overwrote it.
+## The reliable approach: import the CSV
 
-**Your options:**
+Do not double-click an important CSV. Start with a blank workbook and import it with control over column types.
 
-**1. Re-download from source**
-If the CSV came from a system (CRM, database, export), regenerate it.
+### Excel for Microsoft 365 or recent desktop Excel
 
-**2. Restore from backup**
-Check your backup drives, cloud storage, previous versions.
+1. Open a blank workbook.
+2. Go to **Data → From Text/CSV**.
+3. Select the source file.
+4. Check the delimiter and file origin in the preview.
+5. Choose **Transform Data** rather than loading immediately.
+6. In Power Query, select every identifier column.
+7. Set its data type to **Text**.
+8. Review date and decimal columns, using the correct locale where necessary.
+9. Choose **Close & Load**.
 
-**3. Check "Previousversions"**
-Windows:
+Microsoft's [CSV import guidance](https://support.microsoft.com/en-us/office/import-or-export-text-txt-or-csv-files-5250ac4c-663c-47ce-937b-339e391393ba) recommends the import route when you need control over column formats, including columns with leading zeros.
 
-- Right-click file → Restore previous versions
-- See if system had a restore point
+Power Query may add a `Changed Type` step automatically. Inspect it. If it assigned a number or date type to an identifier, remove that step or change the affected column to Text before loading.
 
-**4. It's gone**
-If no backup exists, the data is lost. Sorry.
+### Using the legacy Text Import Wizard
 
-**This is why you backup before opening.**
+Some Excel installations still expose **From Text (Legacy)**. If it is unavailable, Microsoft explains how to enable the legacy wizard under **File → Options → Data**.
 
-## Preventing Data Loss
+In the wizard:
 
-### Rule 1: Never Double-Click CSVs with Important Data
+1. choose the correct delimiter;
+2. select each identifier column in the preview; and
+3. set its column data format to **Text**.
 
-Always use the Import method. Takes 30 extra seconds. Saves hours of data recovery.
+The current Power Query route is usually easier for repeatable work, but either method can preserve text when configured correctly.
 
-### Rule 2: Keep the Original
+## Recent Excel versions include conversion controls
 
-Before opening/editing:
+Some Microsoft 365 builds provide **Automatic Data Conversion** settings under Excel's data options. These can stop removal of leading zeros, conversion of long numbers to scientific notation, and some letter-number conversions.
 
-1. Make a copy
-2. Rename to `original_backup.csv`
-3. Work on the copy
+The availability and wording depend on the installed version. Treat these settings as useful protection, not as a substitute for reviewing column types during an important import. Microsoft describes the controls in [Data import and analysis options](https://support.microsoft.com/en-us/office/data-import-and-analysis-options-3ea52160-08bc-45ac-acd9-bc4a11bcc2a2).
 
-If you mess up, you still have the original.
+## Things that do not reliably solve the problem
 
-### Rule 3: Verify Before Saving
+### Quoting the CSV field
 
-Before clicking Save:
-
-1. Scroll through your data
-2. Check for:
-   - Missing leading zeros
-   - Unexpected dates
-   - Scientific notation
-   - Reformatted phone numbers
-
-If you see problems, Don't Save. Close and reopen properly.
-
-### Rule 4: Save As Excel Format First
-
-If you're editing data:
-
-1. Import CSV properly (formats preserved)
-2. Save as Excel Workbook (.xlsx)
-3. Work in Excel format
-4. Only export to CSV when done
-
-Excel format preserves your formatting choices. CSV doesn't.
-
-## For People Sharing CSVs: How to Protect Your Data
-
-If you're creating a CSV for others:
-
-### Option 1: Add Quotes
-
-Wrap fields that need to stay as text:
+This is valid CSV:
 
 ```csv
-"007","00123","5551234567"
+name,staff_id
+Ada,"00127"
 ```
 
-Some versions of Excel respect quotes and keep data as text.
+The quotes tell a CSV parser that the field boundaries are protected. They do not universally tell Excel to preserve the value as text. Excel may still import `00127` as a number.
 
-### Option 2: Use Different Format
+### Formatting the column after opening
 
-If possible:
+Changing a cell to Text after Excel has removed zeros or rounded a long number preserves the already-changed value. It does not reconstruct the original.
 
-- Share as Excel file (.xlsx) instead of CSV
-- Or share as Google Sheet (link)
-- Both preserve formatting better than CSV
+### Prefixing values with an apostrophe
 
-### Option 3: Include Instructions
+Typing `'00127` directly into an Excel cell is a familiar way to enter text. Placing the apostrophe in a CSV changes the file's data: other systems may receive the apostrophe as a literal character. It is not a clean interchange solution.
 
-Include a README.txt:
+### Adding formulas such as `="00127"`
 
-```
-IMPORTANT: Do not double-click this CSV file.
+That may make Excel display the intended text, but the CSV now contains a formula rather than the original value. It can break imports and create spreadsheet-formula security concerns. Do not use it for files distributed to others.
 
-To open properly:
-1. Open Excel (blank workbook)
-2. Data → From Text/CSV
-3. Select this file
-4. Set columns A, C, and F to Text format
-5. Then load
+## If the file has already been saved
 
-This preserves leading zeros and prevents date conversion.
-```
+Recovery depends on what changed.
 
-### Option 4: Use Text Format for Everything
+- **Display-only scientific notation:** widen the column or apply a different number format.
+- **Known-width codes:** if every code should have the same length and the underlying number is intact, a formula such as `=TEXT(A2,"00000")` can reconstruct the padding.
+- **Rounded values longer than 15 digits:** obtain the original export or restore a previous version. The lost digits cannot be inferred safely.
+- **Codes converted to dates:** return to the original source. Reversing the displayed date does not reliably reveal the exact source text.
 
-When exporting from your system:
+Check version history in OneDrive, SharePoint, your backup system, or the application that generated the export.
 
-- Force all columns to export as text (quoted)
-- Add leading apostrophe to number columns
-- Convert dates to text before export
+## Saving after a safe import
 
-Makes the CSV uglier but safer.
+If you need to work on the data in Excel, save a working copy as `.xlsx`. That format keeps the column types, formulas, and workbook settings.
 
-## Special Cases
+Export a new CSV only when another system requires it. Then reopen the exported CSV in a plain-text viewer or [CSV Viewer](/tool/csv-viewer/) and verify a few high-risk fields against the original:
 
-### Case 1: ZIP Codes
+- the first and last identifier;
+- a value with leading zeros;
+- a value longer than 15 digits;
+- a date near the start of a month; and
+- a non-ASCII name.
 
-**Problem:** `05401` becomes `5401`
+## A safer rule for future files
 
-**Fix before import:** Set as Text
-**Or:** Store with leading apostrophe `'05401`
-**Or:** Format as ZIP Code style (Excel has this)
+Decide which columns are identifiers before opening the CSV. Import those columns as Text, keep the untouched source, and validate the exported copy.
 
-### Case 2: Large Order IDs
-
-**Problem:** `123456789012345` becomes `1.23E+14`
-
-**Fix before import:** Set column to Text
-**Or:** Split into chunks separated by dash (prevents number interpretation)
-
-### Case 3: Version Numbers
-
-**Problem:** `1-2-3` becomes `Jan 2, 2003`
-
-**Fix before import:** Set as Text
-**Or:** Use different separator: `1.2.3` or `v1-2-3`
-**Or:** Quote in CSV: `"1-2-3"`
-
-### Case 4: Phone Numbers
-
-**Problem:** Various formatting issues
-
-**Best practice:**
-
-- Store with dashes or parentheses: `(555) 123-4567`
-- Or with country code: `+1-555-123-4567`
-- Prevents Excel from treating as pure number
-
-## Alternative: Use Google Sheets
-
-Google Sheets is better at preserving CSV data as-is.
-
-**Advantages:**
-
-- Doesn't auto-format leading zeros as aggressively
-- Less likely to convert text to dates
-- Easier to force text format
-
-**How:**
-
-1. Go to sheets.google.com
-2. File → Import
-3. Upload CSV
-4. Choose "Import" (not "Replace")
-5. Data usually preserved better than Excel
-
-**Then export:**
-
-- File → Download → CSV
-- Opens cleaner in Excel
-
-## When Excel's Auto-Formatting Is Actually Helpful
-
-Fair question: Is Excel's behavior ever useful?
-
-**Yes, when:**
-
-- You have actual dates you want as dates
-- You have actual numbers you want to calculate with
-- You want pretty formatting for viewing (not data processing)
-
-**No, when:**
-
-- Text that looks like numbers (codes, IDs)
-- Numbers that shouldn't be calculated (ZIP, phone)
-- Data being passed to other systems
-- Exact preservation of source data required
-
-**Rule of thumb:** If the data goes anywhere else (database, system import, sharing), preserve as text. If it's just for viewing/calculations in Excel, auto-formatting is fine.
-
-## The Bottom Line
-
-**Excel changes CSV numbers because:**
-
-- It guesses data types automatically
-- It assumes you want formatting help
-- There's no way to disable this when double-clicking
-
-**How to prevent:**
-
-1. Import, don't open (use Data → From Text/CSV)
-2. Set problem columns to Text format
-3. Backup original before opening
-4. Verify data before saving
-
-**How to protect CSVs you create:**
-
-1. Add quotes around text
-   fields
-2. Use apostrophe prefix for numbers-as-text
-3. Include opening instructions
-4. Consider sending .xlsx instead
-
-**Already lost data?**
-
-- Check backups
-- Redownload from source
-- Check file previous versions
-- Or accept it's gone and prevent next time
-
-**Pro tip:** For critical data, never use CSV if you can avoid it. Use Excel format (.xlsx), database, or another format that respects data types. CSV is great for compatibility, terrible for preserving exact formatting.
-
----
-
-**Working with CSV files?** [HappyCSV's tools](https://happycsv.com) avoid Excel's display auto-formatting and leave the source file untouched. Converted or cleaned downloads can still differ by design, so verify identifiers, dates, and formula-like text.
+Excel is useful for analysing CSV data. It simply cannot know that `00127` is an identity rather than a quantity unless you tell it.

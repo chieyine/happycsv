@@ -20,13 +20,13 @@ export const metadata: Metadata = {
     title: 'HappyCSV - Private CSV, Excel & Data Tools',
     description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
     locale: 'en_US',
-    images: [{ url: '/icon.png', width: 512, height: 512, alt: 'HappyCSV' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'HappyCSV - Private CSV, Excel & Data Tools',
     description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
-    images: ['/icon.png'],
+    images: ['/opengraph-image'],
   },
   robots: {
     index: true,
@@ -98,6 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/contact" className="transition hover:text-[#b6ed76]">Contact</Link>
               <Link href="/changelog" className="transition hover:text-[#b6ed76]">Changelog</Link>
               <Link href="/guides" className="transition hover:text-[#b6ed76]">Guides</Link>
+              <Link href="/fix" className="transition hover:text-[#b6ed76]">Error fixes</Link>
               <Link href="/blog" className="transition hover:text-[#b6ed76]">Journal</Link>
             </div>
           </div>

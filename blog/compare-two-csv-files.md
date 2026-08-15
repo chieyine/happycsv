@@ -1,7 +1,8 @@
 ---
 title: "Compare Two CSV Files (Find Differences)"
 description: "How to compare two CSV files to find added, removed, or changed rows. Methods using Excel, command line, and diff tools."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: compare csv files, csv diff, find differences in csv, compare two excel sheets
 ---
@@ -97,12 +98,16 @@ print("Deleted Rows:", len(deleted_rows))
 
 ## Tips for Accurate Comparison
 
+### 1. Choose a stable key
+
+Sorting entire rows is not enough when records have been reordered or updated. Use an order ID, customer ID, SKU or another unique key to align the two versions. First confirm that the key is present, non-empty and unique in each file. Duplicate keys turn a one-to-one comparison into an ambiguous many-to-many problem.
+
 ### 1. Sort Your Data First
 
 If File A is sorted by ID and File B is sorted by Name, every line will look different to a simple diff tool.
 **Always sort both files by a unique key (ID, Email) before comparing.**
 
-### 2. Ignore Headers
+### 2. Keep headers out of the data
 
 Ensure you aren't comparing the header row as data.
 
@@ -124,6 +129,26 @@ Computers might see these as different. Use a tool that allows "fuzzy" numeric c
 - **Data Analysis:** Use Python/Pandas.
 - **Crucial Step:** Sort both files before starting!
 
+## Classify differences, do not just count them
+
+A useful comparison separates:
+
+- keys present only in the old file;
+- keys present only in the new file;
+- matched keys with changed values;
+- unchanged records;
+- duplicate or missing keys that prevent a reliable comparison.
+
+For changed records, output the key, column name, old value and new value. This makes the result reviewable and allows someone to filter by sensitive columns such as status or price. Decide whether blank and missing mean the same thing, whether case matters, and what numeric tolerance is acceptable before running the comparison.
+
+Finally, reconcile the counts. Old-only, new-only, changed and unchanged groups should account for the source keys after duplicates have been handled. Save the comparison rules beside the result so the same process can be repeated later.
+
+## Preserve evidence for important comparisons
+
+When the comparison supports an audit, migration or financial review, keep the two untouched source files with the result. Record the key column, normalization rules, ignored columns, numeric tolerance and the time the comparison was run. A result without its rules is difficult to reproduce.
+
+Be careful with personal data in difference reports. A compact report containing the record key and changed fields is easier to review and safer to share than two complete customer exports. Restrict access to the same level as the source data, and delete temporary copies when the review is finished.
+
 ---
 
-**Need to see the difference?** [HappyCSV's Compare Tool](https://happycsv.com/tool/compare-files) visualizes changes instantly in your browser.
+**Need to see the difference?** [HappyCSV's Compare Tool](https://happycsv.com/tool/compare-files) visualizes changes locally in your browser.

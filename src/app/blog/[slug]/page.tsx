@@ -11,6 +11,8 @@ import { TableOfContents } from '@/components/TableOfContents';
 import { RelatedArticles } from '@/components/RelatedArticles';
 import { createHeadingIdGenerator } from '@/lib/headings';
 import { Children, isValidElement, ReactNode } from 'react';
+import { getArticleTool } from '@/lib/article-config';
+import { getTool } from '@/lib/registry';
 
 function nodeText(node: ReactNode): string {
   return Children.toArray(node).map((child) => {
@@ -33,10 +35,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return {};
 
   const url = `https://happycsv.com/blog/${slug}/`;
-  const imageUrl = 'https://happycsv.com/icon.png';
+  const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image`;
 
   return {
-    title: `${post.title} | HappyCSV Blog`,
+    title: post.title,
     description: post.description,
     keywords: post.keywords,
     authors: [{ name: post.author }],
@@ -44,12 +46,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: post.title,
       description: post.description,
       type: 'article',
-      publishedTime: post.date,
+      publishedTime: post.datePublished,
+      modifiedTime: post.dateModified,
       authors: [post.author],
       url,
       images: [{ 
         url: imageUrl, 
-        width: 1200, 
+        width: 1200,
         height: 630,
         alt: post.title
       }],
@@ -74,6 +77,10 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
   if (!post) notFound();
   const nextHeadingId = createHeadingIdGenerator();
+  const published = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.datePublished));
+  const modified = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.dateModified));
+  const recommendedToolSlug = getArticleTool(slug);
+  const recommendedTool = recommendedToolSlug ? getTool(recommendedToolSlug) : null;
 
   return (
     <main className="min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
@@ -101,6 +108,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   </>
                 )}
                 <span>By <Link href="/authors/chieyine-nelson" className="text-[#2f7d57] hover:underline">{post.author}</Link></span>
+                <span className="text-slate-400">•</span>
+                <span>Published {published}</span>
+                {post.dateModified !== post.datePublished && <><span className="text-slate-400">•</span><span>Reviewed {modified}</span></>}
               </div>
               <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-[#10211f] md:text-6xl">
                 {post.title}
@@ -150,17 +160,17 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             <div className="mt-16 pt-10 border-t border-slate-200">
               <div className="rounded-[1.75rem] bg-[#dff2bd] p-8 text-center md:p-10">
                 <h3 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">
-                  Need to handle CSV files?
+                  {recommendedTool ? `Use the ${recommendedTool.title}` : 'Continue with HappyCSV'}
                 </h3>
                 <p className="mx-auto mb-8 max-w-2xl text-lg text-[#51715a]">
-                  HappyCSV is the free, secure way to merge, split, and clean your data — all in your browser.
+                  {recommendedTool ? `${recommendedTool.description} Your file is processed locally in the browser.` : 'Choose a focused browser-based tool for the next step in your workflow.'}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Link 
-                    href="/"
+                    href={recommendedToolSlug ? `/tool/${recommendedToolSlug}` : '/'}
                     className="content-button-primary inline-flex items-center justify-center px-8 py-4"
                   >
-                    Try HappyCSV Tools
+                    {recommendedTool ? `Open ${recommendedTool.title}` : 'Browse HappyCSV tools'}
                   </Link>
                   <Link 
                     href="/blog"

@@ -1,19 +1,15 @@
 ---
 title: "CSV Delimiters Explained (Comma, Tab, Semicolon)"
 description: "Why do some CSVs use semicolons? What is a delimiter? Learn about commas, tabs, pipes, and how to handle different CSV formats."
-date: 2025-12-05
+datePublished: 2025-12-05
+dateModified: 2026-08-15
 author: Chieyine Nelson
 keywords: csv delimiter, csv separator, semicolon separated csv, tsv vs csv
 ---
 
 # CSV Delimiters Explained (Comma, Tab, Semicolon)
 
-"CSV" stands for **Comma** Separated Values.
-
-So why do you open a file and see `Name;Email;Phone`? That's a semicolon!
-Or `Name|Email|Phone`? That's a pipe!
-
-Welcome to the confusing world of delimiters. Here is why they exist and how to handle them.
+A file named `.csv` may separate fields with commas, semicolons, tabs or pipes. The choice often comes from regional spreadsheet settings or the system that produced the export. The separator matters because choosing the wrong one can put an entire row into one column or split values in the wrong places.
 
 ## What is a Delimiter?
 
@@ -42,7 +38,7 @@ A delimiter is the character that marks the boundary between two data fields. It
 ### 4. The Pipe (`|`)
 
 - **Usage:** Technical data, legacy systems.
-- **Pros:** Extremely rare in normal text, making it a very robust delimiter.
+- **Pros:** Less common in ordinary prose than commas or semicolons.
 - **Cons:** Harder to type.
 
 ## How to Handle Different Delimiters
@@ -103,6 +99,27 @@ Standard practice is to wrap that field in double quotes (`"`).
 
 The parser ignores the comma inside the quotes.
 
+Quotes inside a quoted field are represented by doubling them:
+
+```csv
+name,note
+Ada,"She said ""send it today"""
+```
+
+A quoted field may also contain a line break. That means a valid CSV record can occupy more than one physical line. Use a CSV parser for counting or splitting records rather than treating every newline as a row boundary.
+
+## Detecting a delimiter safely
+
+Automatic detection is an informed guess. Sample several records, count candidate separators outside quoted fields, and reject a result that produces inconsistent field counts. A comma in prose or a pipe in a log message can otherwise be mistaken for the separator.
+
+If a file opens in one spreadsheet column, import it through the application's data-import dialog and select the encoding and delimiter explicitly. Do not replace every semicolon or comma in a text editor; the same character may be part of a legitimate value.
+
+## Locale and spreadsheet behaviour
+
+Spreadsheet applications may use the operating system's list separator when saving a delimited file. In locales where a comma is the decimal separator, semicolon-delimited exports are common. The filename may still end in `.csv`.
+
+When producing a file for another system, follow that system's specification. A pipe or tab is not automatically safer: any chosen separator must still be quoted or escaped correctly when it occurs in the data.
+
 ## Summary
 
 - CSV doesn't always mean Comma.
@@ -113,4 +130,4 @@ The parser ignores the comma inside the quotes.
 
 ---
 
-**Wrong delimiter?** [HappyCSV](https://happycsv.com) auto-detects delimiters and converts them to standard formats instantly.
+**Wrong delimiter?** [HappyCSV](https://happycsv.com) auto-detects delimiters and converts them to standard formats in your browser.

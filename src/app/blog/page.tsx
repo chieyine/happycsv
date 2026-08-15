@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getAllPosts } from '@/lib/blog';
 import { Metadata } from 'next';
+import { ARTICLE_TOPICS } from '@/lib/article-config';
 
 export const metadata: Metadata = {
   title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
@@ -29,8 +30,15 @@ export default function BlogIndex() {
           </p>
         </div>
 
-        <div className="grid gap-8 md:grid-cols-2">
-          {posts.map((post) => (
+        <nav aria-label="Article topics" className="mb-12 flex flex-wrap gap-2">
+          {Object.entries(ARTICLE_TOPICS).map(([key, topic]) => <a key={key} href={`#${key}`} className="rounded-full border border-[#cfe5d3] bg-white px-4 py-2 text-sm font-semibold text-[#2f7d57] hover:bg-[#eef8ed]">{topic.label}</a>)}
+        </nav>
+
+        <div className="space-y-16">
+          {Object.entries(ARTICLE_TOPICS).map(([key, topic]) => {
+            const topicPosts = topic.slugs.map((slug) => posts.find((post) => post.slug === slug)).filter((post): post is NonNullable<typeof post> => Boolean(post));
+            if (!topicPosts.length) return null;
+            return <section key={key} id={key} className="scroll-mt-28"><h2 className="mb-7 border-b border-[#dfe7e2] pb-4 text-3xl font-semibold tracking-[-0.05em] text-[#10211f]">{topic.label}</h2><div className="grid gap-8 md:grid-cols-2">{topicPosts.map((post) => (
             <Link 
               key={post.slug} 
               href={`/blog/${post.slug}`}
@@ -50,7 +58,8 @@ export default function BlogIndex() {
                 </div>
               </div>
             </Link>
-          ))}
+          ))}</div></section>;
+          })}
         </div>
       </div>
     </main>
