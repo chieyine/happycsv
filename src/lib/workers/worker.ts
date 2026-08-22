@@ -1,9 +1,10 @@
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
-import _ from 'lodash';
+import groupBy from 'lodash/groupBy';
 import { parseFullName } from 'parse-full-name';
 import { safeSpreadsheetValue, sanitizeTabularData } from '@/lib/export-safety';
+import { applyArrayHandling, coerceArrayHandling, normalizeJsonRows } from '@/lib/json-flatten';
 import { VCARD_ALIASES, normalizeContactHeader } from '@/lib/contact-mapping';
 // Heavy libraries loaded dynamically when needed to reduce initial bundle size
 // PDF.js and Tesseract.js are only imported when their respective actions are called
@@ -541,6 +542,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         });
       }
       const headers = Array.from(new Set([...left.headers, ...rightHeaders]));
+      self.postMessage({ status: 'PROGRESS', progress: 75, message: `${rows.length} joined rows created.` });
       const output = safeUnparse(rows, { columns: headers });
       self.postMessage({ status: 'DONE', blob: new Blob([output], { type: 'text/csv' }), fileName: 'joined.csv', message: `${rows.length} joined rows created.` });
       return;
@@ -879,9 +881,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         headers.forEach(header => { normalized[header] = row[header] ?? ''; });
         return normalized;
       }));
+      self.postMessage({ status: 'PROGRESS', progress: 90, message: 'Writing merged output…' });
       const output = safeUnparse(rows, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
-      self.postMessage({ status: 'DONE', blob, fileName: 'happy_merged.csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'happy_merged.csv', message: `${rows.length} merged rows.` });
     }
 
     // ==========================================
@@ -971,7 +974,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
 
       const { data, headers } = await parseFile(files[0]);
       if (!headers.includes(column)) throw new Error(`Column "${column}" was not found in the file.`);
-      const grouped = _.groupBy(data, column);
+      const grouped = groupBy(data, column);
       const zip = new JSZip();
       const usedNames = new Set<string>();
 
@@ -1048,25 +1051,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ACTION: JSON TO CSV
     // ==========================================
     else if (action === 'JSON_TO_CSV') {
-      const flattenJson = (value: unknown, prefix = '', result: Row = {}): Row => {
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
-          Object.entries(value).forEach(([key, nested]) => {
-            const path = prefix ? `${prefix}.${key}` : key;
-            if (nested && typeof nested === 'object' && !Array.isArray(nested)) flattenJson(nested, path, result);
-            else result[path] = Array.isArray(nested) ? JSON.stringify(nested) : nested;
-          });
-        } else if (prefix) {
-          result[prefix] = value;
-        }
-        return result;
-      };
-      const normalizeJsonRows = (value: unknown): Row[] => {
-        const rows = Array.isArray(value) ? value : [value];
-        if (!rows.every(row => row && typeof row === 'object' && !Array.isArray(row))) {
-          throw new Error('JSON must be an object or an array of objects.');
-        }
-        return rows.map(row => flattenJson(row));
-      };
+      const arrayHandling = coerceArrayHandling(options?.arrayHandling);
+      const transformRows = (value: unknown): Row[] => applyArrayHandling(normalizeJsonRows(value), arrayHandling);
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
           const text = await readAsText(file);
@@ -1076,11 +1062,12 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           } catch (e) {
             throw new Error("Invalid JSON file.");
           }
-          const output = safeUnparse(normalizeJsonRows(jsonData));
+          const output = safeUnparse(transformRows(jsonData));
           const blob = new Blob([output], { type: 'text/csv' });
           return { blob, fileName: 'converted.csv' };
         });
       } else {
+        self.postMessage({ status: 'PROGRESS', progress: 30, message: 'Parsing JSON…' });
         const text = await readAsText(files[0]);
         let jsonData;
         try {
@@ -1088,9 +1075,11 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         } catch (e) {
           throw new Error("Invalid JSON file.");
         }
-        const output = safeUnparse(normalizeJsonRows(jsonData));
+        const rows = transformRows(jsonData);
+        self.postMessage({ status: 'PROGRESS', progress: 70, message: `Building CSV from ${rows.length} row(s)…` });
+        const output = safeUnparse(rows);
         const blob = new Blob([output], { type: 'text/csv' });
-        self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv' });
+        self.postMessage({ status: 'DONE', blob, fileName: 'converted.csv', message: `${rows.length} row(s) converted.` });
       }
     }
 
@@ -2225,9 +2214,6 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
     // ==========================================
     // ACTION: PDF TO CSV
     // ==========================================
-    // ==========================================
-    // ACTION: PDF TO CSV
-    // ==========================================
     else if (action === 'PDF_TO_CSV') { // Renamed from PDF_TABLE_CSV
       // Dynamic import to reduce initial bundle size
       const pdfjsLib = await import('pdfjs-dist');
@@ -2801,6 +2787,7 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
         }
         return order === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
       });
+      self.postMessage({ status: 'PROGRESS', progress: 70, message: `Sorted ${sorted.length} rows.` });
       const output = safeUnparse(sorted, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
       self.postMessage({ status: 'DONE', blob, fileName: 'sorted.csv' });
@@ -2829,9 +2816,10 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
           default: return cellVal.includes(value);
         }
       });
+      self.postMessage({ status: 'PROGRESS', progress: 70, message: `Matched ${filtered.length} of ${data.length} rows.` });
       const output = safeUnparse(filtered, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
-      self.postMessage({ status: 'DONE', blob, fileName: 'filtered.csv' });
+      self.postMessage({ status: 'DONE', blob, fileName: 'filtered.csv', message: `${filtered.length} row(s) matched the filter.` });
     }
 
     // ==========================================
@@ -3540,8 +3528,8 @@ self.onmessage = async (e: MessageEvent<WorkerMessage>) => {
       if (vals.length < 4) throw new Error(`Column "${targetCol}" needs at least four numeric values for outlier analysis.`);
       vals.sort((a, b) => a.val - b.val);
       
-      const q1 = vals[Math.floor(vals.length * 0.25)]?.val || 0;
-      const q3 = vals[Math.floor(vals.length * 0.75)]?.val || 0;
+      const q1 = vals[Math.floor(vals.length * 0.25)]?.val ?? 0;
+      const q3 = vals[Math.floor(vals.length * 0.75)]?.val ?? 0;
       const iqr = q3 - q1;
       const lower = q1 - 1.5 * iqr;
       const upper = q3 + 1.5 * iqr;

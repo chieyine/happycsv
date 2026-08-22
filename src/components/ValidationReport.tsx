@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
-import { motion } from "framer-motion";
 import { 
   AlertTriangle, 
   CheckCircle, 
@@ -262,10 +261,8 @@ export default function ValidationReport({ file, className }: ValidationReportPr
   };
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn("space-y-4", className)}
+    <div
+      className={cn("anim-fade-up space-y-4", className)}
     >
       {/* Score Card */}
       <div className={cn("bg-gradient-to-r p-4 rounded-xl text-white flex items-center justify-between", getScoreColor(result.score))}>
@@ -285,17 +282,15 @@ export default function ValidationReport({ file, className }: ValidationReportPr
       {/* Issues List */}
       <div className="space-y-2">
         {result.issues.map((issue, index) => (
-          <motion.div
+          <div
             key={index}
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: index * 0.1 }}
             className={cn(
-              "p-4 rounded-xl border flex items-start gap-3",
+              "anim-fade-up p-4 rounded-xl border flex items-start gap-3",
               issue.type === 'error' && "bg-red-50 border-red-200",
               issue.type === 'warning' && "bg-amber-50 border-amber-200",
               issue.type === 'info' && "bg-blue-50 border-blue-200"
             )}
+            style={{ animationDelay: `${index * 60}ms` }}
           >
             {/* Icon */}
             {issue.type === 'error' && <XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />}
@@ -322,9 +317,9 @@ export default function ValidationReport({ file, className }: ValidationReportPr
                 </Link>
               )}
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }

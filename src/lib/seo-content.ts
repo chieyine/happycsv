@@ -110,6 +110,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Headers are automatically preserved and not considered for duplication. Only data rows are deduplicated.'
       }
     ],
+    relatedArticles: ['remove-duplicates-csv'],
     relatedTools: ['merge-csv', 'compare-files', 'trim-whitespace']
   },
 
@@ -271,7 +272,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Smart Detection - Finds rows that are completely empty or only whitespace',
       'Worker Processing - Keeps the interface responsive during larger jobs',
       'Preserves Data - Only removes truly empty rows',
-      'Worker Processing - Keeps the page responsive during larger jobs',
+      'Instant Download - Get your cleaned CSV file immediately',
       'Client-Side Only - Your data never leaves your browser'
     ],
     faqs: [
@@ -325,6 +326,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Currently, you can split by one column at a time. For complex splitting needs, try the Smart Split tool.'
       }
     ],
+    relatedArticles: ['split-large-csv-files'],
     relatedTools: ['split-large-file', 'merge-csv', 'smart-split']
   },
 
@@ -357,6 +359,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'The comparison identifies rows that are unique to each file. It does not provide a cell-by-cell change report.'
       }
     ],
+    relatedArticles: ['compare-two-csv-files'],
     relatedTools: ['merge-csv', 'remove-duplicates', 'find-replace']
   },
 
@@ -390,7 +393,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       }
     ],
     relatedTools: ['json-to-csv', 'excel-to-csv'],
-    relatedArticles: ['csv-to-json', 'convert-csv-to-xml', 'convert-csv-to-yaml']
+    relatedArticles: ['csv-to-json', 'convert-json-to-csv', 'convert-csv-to-ndjson']
   },
 
   'json-to-csv': {
@@ -471,8 +474,8 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       'Three Case Options - Upper, lower, or title case',
       'All Columns - Converts text in every column',
       'Preserve Numbers - Only affects text, not numbers',
-      'Worker Processing - Keeps the interface responsive during larger jobs',
-      'Worker Processing - Keeps the page responsive during larger jobs'
+      'Consistent Output - Applies your chosen case to every cell',
+      'Private Processing - Your file stays in this browser'
     ],
     faqs: [
       {
@@ -488,6 +491,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Currently, all columns are converted. Use Column Manager first to isolate specific columns if needed.'
       }
     ],
+    relatedArticles: ['how-to-clean-csv-data'],
     relatedTools: ['trim-whitespace', 'find-replace', 'column-manager']
   },
 
@@ -553,6 +557,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'It\'s the ISO 8601 international standard, sorts correctly alphabetically, and is universally accepted by databases and programming languages.'
       }
     ],
+    relatedArticles: ['import-transactions-quickbooks'],
     relatedTools: ['trim-whitespace', 'find-replace', 'repair-csv']
   },
 
@@ -647,6 +652,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'If the original encoding is detected correctly, yes! If characters are already corrupted in the source file, they cannot be recovered.'
       }
     ],
+    relatedArticles: ['fix-csv-encoding-issues'],
     relatedTools: ['repair-csv', 'trim-whitespace', 'excel-to-csv']
   },
 
@@ -679,6 +685,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Yes, use any JSON beautifier or formatter to add formatting back. The data is unchanged, only the whitespace is removed.'
       }
     ],
+    relatedArticles: ['csv-to-json'],
     relatedTools: ['csv-to-json', 'json-to-csv', 'repair-csv']
   },
 
@@ -711,6 +718,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'For lower-risk test data and demonstrations after you review whether the masking is sufficient for your use case. It does not by itself establish legal compliance.'
       }
     ],
+    relatedArticles: ['anonymize-csv-data'],
     relatedTools: ['hash-data', 'column-manager', 'remove-duplicates']
   },
 
@@ -743,6 +751,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'SHA-256 is a practical default. SHA-1 is retained for compatibility and should not be used where collision resistance matters.'
       }
     ],
+    relatedArticles: ['anonymize-csv-data'],
     relatedTools: ['anonymize-data', 'column-manager', 'find-replace']
   },
 
@@ -804,6 +813,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Yes. The generated Markdown can be copied and pasted directly into any Markdown editor, GitHub issue, or README file.'
       }
     ],
+    relatedArticles: ['what-is-csv-file'],
     relatedTools: ['csv-to-html', 'csv-to-json', 'merge-csv']
   },
 
@@ -832,6 +842,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Yes. The tool can handle thousands of rows. For very large tables, consider pagination on your website.'
       }
     ],
+    relatedArticles: ['what-is-csv-file'],
     relatedTools: ['csv-to-markdown', 'csv-to-json', 'excel-to-csv']
   },
 
@@ -860,6 +871,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Yes. Values with special characters, numbers that look like booleans, or reserved words are properly quoted to ensure valid YAML output.'
       }
     ],
+    relatedArticles: ['csv-to-json'],
     relatedTools: ['csv-to-json', 'json-to-csv', 'csv-to-sql']
   },
 
@@ -888,6 +900,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Yes. The converter properly quotes fields that contain commas, ensuring your data remains intact in CSV format.'
       }
     ],
+    relatedArticles: ['csv-delimiters-explained'],
     relatedTools: ['excel-to-csv', 'json-to-csv', 'repair-csv']
   },
 
@@ -921,6 +934,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
         answer: 'Two columns are added: _DUPLICATE_GROUP (numbers matching rows) and _SIMILARITY (score from 0-1). Only rows with matches are included.'
       }
     ],
+    relatedArticles: ['find-fuzzy-duplicates'],
     relatedTools: ['remove-duplicates', 'compare-files', 'find-replace']
   },
 
@@ -933,6 +947,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Tool converts to XML format', 'Download your XML file'],
     whyPoints: ['Well-Formed XML - Valid structure', 'Auto-Escaping - Special characters handled', 'Fast Conversion - Process in your browser', 'API Ready - Use with XML APIs', 'Client-Side Only - Data stays private'],
     faqs: [{ question: 'What XML structure is created?', answer: 'Each row becomes a <row> element with child elements for each column. Column names become tag names.' }],
+    relatedArticles: ['what-is-csv-file'],
     relatedTools: ['xml-to-csv', 'csv-to-json', 'csv-to-html']
   },
   'xml-to-csv': {
@@ -941,6 +956,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your XML file', 'XML is parsed and converted', 'Download CSV file'],
     whyPoints: ['Row Elements - Reads repeated <row> records', 'Direct Fields - Uses child element names as columns', 'Excel Compatible - Open in spreadsheets', 'Private - No file upload'],
     faqs: [{ question: 'What XML structures work?', answer: 'Works best with repeated <row> elements. Each child element becomes a column.' }],
+    relatedArticles: ['csv-delimiters-explained'],
     relatedTools: ['csv-to-xml', 'json-to-csv', 'html-to-csv']
   },
   'csv-to-pdf': {
@@ -949,6 +965,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Data is formatted for printing', 'Download and print as PDF'],
     whyPoints: ['Printable PDF - Easy to share', 'Simple Monospace Layout - Predictable columns', 'Multi-Page Output - Continues long tables', 'Free - No watermarks'],
     faqs: [{ question: 'How is the PDF formatted?', answer: 'It uses a compact monospace text table. Long values are shortened and unsupported font characters may appear as question marks.' }],
+    relatedArticles: ['how-to-open-csv-files'],
     relatedTools: ['csv-to-markdown', 'csv-to-html', 'csv-to-excel']
   },
   'csv-to-tsv': {
@@ -957,6 +974,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Commas are replaced with tabs', 'Download TSV file'],
     whyPoints: ['Simple Conversion - CSV to TSV', 'Preserve Data - All values intact', 'Database Friendly - Many systems prefer TSV'],
     faqs: [{ question: 'Why use TSV?', answer: 'TSV is useful when your data contains commas, making it easier to parse.' }],
+    relatedArticles: ['csv-delimiters-explained'],
     relatedTools: ['tsv-to-csv', 'csv-to-excel', 'csv-to-json']
   },
   'markdown-to-csv': {
@@ -965,6 +983,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload Markdown file with table', 'Table is parsed from markdown', 'Download as CSV'],
     whyPoints: ['Parse MD Tables - Extract data', 'Documentation Ready - From wikis and READMEs', 'Fast and free with a 100MB per-file limit'],
     faqs: [{ question: 'What format is supported?', answer: 'Standard GitHub-style markdown tables with | pipe separators.' }],
+    relatedArticles: ['what-is-csv-file'],
     relatedTools: ['csv-to-markdown', 'html-to-csv', 'json-to-csv']
   },
   'html-to-csv': {
@@ -973,6 +992,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload HTML file with table', 'Tables are extracted', 'Download as CSV'],
     whyPoints: ['First Table - Extracts the first standard HTML table', 'Local File Input - Save table data from an HTML file', 'Header Row - Uses the first row as columns', 'Private - Processing in browser'],
     faqs: [{ question: 'What if HTML has multiple tables?', answer: 'The first table found is converted. For multiple tables, split your HTML.' }],
+    relatedArticles: ['how-to-open-csv-files'],
     relatedTools: ['csv-to-html', 'xml-to-csv', 'json-to-csv']
   },
   'yaml-to-csv': {
@@ -981,6 +1001,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload YAML file', 'YAML is parsed to CSV', 'Download spreadsheet'],
     whyPoints: ['Parse YAML - Handle config files', 'Array Support - List of objects', 'Developer Tool - Work with configs'],
     faqs: [{ question: 'What YAML format works?', answer: 'Works best with YAML arrays of objects (list of key-value pairs).' }],
+    relatedArticles: ['csv-to-json'],
     relatedTools: ['csv-to-yaml', 'json-to-csv', 'xml-to-csv']
   },
   'csv-to-latex': {
@@ -989,6 +1010,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'LaTeX table code is generated', 'Copy to your document'],
     whyPoints: ['Academic Ready - For papers', 'Proper Escaping - Special chars handled', 'Copy & Paste - Ready for TeX'],
     faqs: [{ question: 'Can I customize the table style?', answer: 'The output is basic tabular environment. You can modify the LaTeX code for styling.' }],
+    relatedArticles: ['what-is-csv-file'],
     relatedTools: ['csv-to-markdown', 'csv-to-html', 'csv-to-pdf']
   },
   'csv-to-php': {
@@ -997,6 +1019,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'PHP array is generated', 'Download .php file'],
     whyPoints: ['Ready to Use - Paste in PHP', 'Proper Escaping - Strings quoted', 'Developer Tool - Save time coding'],
     faqs: [{ question: 'What PHP structure?', answer: 'Creates an array of associative arrays, each row as key-value pairs.' }],
+    relatedArticles: ['csv-to-json'],
     relatedTools: ['csv-to-ruby', 'csv-to-json', 'mock-data-generator']
   },
   'csv-to-ruby': {
@@ -1005,6 +1028,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Ruby hash array is generated', 'Download .rb file'],
     whyPoints: ['Rails Ready - Use in Ruby apps', 'Hash Array - Proper Ruby syntax', 'Developer Tool - Save coding time'],
     faqs: [{ question: 'What Ruby structure?', answer: 'Creates an array of hashes with string keys and values.' }],
+    relatedArticles: ['csv-to-json'],
     relatedTools: ['csv-to-php', 'csv-to-json', 'mock-data-generator']
   },
 
@@ -1017,6 +1041,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Enter table name', 'Download CREATE TABLE SQL'],
     whyPoints: ['Auto-Type Detection - INTEGER, DECIMAL, DATE, VARCHAR', 'Quoted Identifiers - Standard SQL-style names', 'Review Required - Adjust types and syntax for your database'],
     faqs: [{ question: 'How are types detected?', answer: 'The tool samples values and detects integer, decimal, date, or string types.' }],
+    relatedArticles: ['generate-sql-insert-from-csv'],
     relatedTools: ['csv-to-sql', 'sql-update', 'sql-delete']
   },
   'sql-update': {
@@ -1025,6 +1050,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select key column for WHERE', 'Download UPDATE statements'],
     whyPoints: ['Bulk Updates - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Test the dialect and statements before execution'],
     faqs: [{ question: 'How does it know what to update?', answer: 'Select a key column (like ID). Non-key columns become SET clauses.' }],
+    relatedArticles: ['import-csv-database'],
     relatedTools: ['sql-create-table', 'sql-delete', 'csv-to-sql']
   },
   'sql-delete': {
@@ -1033,6 +1059,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select key column', 'Download DELETE statements'],
     whyPoints: ['Bulk Deletes - Generate one statement per row', 'Key Column - Builds a WHERE clause', 'Review Required - Back up and test before execution'],
     faqs: [{ question: 'Is this safe?', answer: 'Always backup before running DELETE statements. Test in dev first.' }],
+    relatedArticles: ['import-csv-database'],
     relatedTools: ['sql-update', 'sql-create-table', 'csv-to-sql']
   },
   'sql-to-csv': {
@@ -1041,6 +1068,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload SQL file with INSERT statements', 'Data is parsed from VALUES', 'Download as CSV'],
     whyPoints: ['Parse INSERT - Extract embedded data', 'Recover Data - From SQL backups', 'No Database - Parse files directly'],
     faqs: [{ question: 'What SQL format?', answer: 'Standard INSERT INTO table (cols) VALUES (vals) format.' }],
+    relatedArticles: ['import-csv-database'],
     relatedTools: ['csv-to-sql', 'sql-create-table', 'json-to-csv']
   },
 
@@ -1053,6 +1081,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Statistics are calculated', 'Download stats report'],
     whyPoints: ['Full Stats - Sum, Avg, Min, Max, Count, StdDev', 'Numeric Columns - Auto-detected', 'Quick Analysis - No Excel needed'],
     faqs: [{ question: 'Which columns?', answer: 'Only columns with numeric values are included in statistics.' }],
+    relatedArticles: ['prepare-csv-for-pandas'],
     relatedTools: ['data-profiler', 'frequency-analysis', 'outlier-detection']
   },
   'data-profiler': {
@@ -1061,6 +1090,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Data is analyzed', 'Download profile report'],
     whyPoints: ['Full Profile - Every column analyzed', 'Fill Rates - See completeness', 'Type Detection - Numeric vs text'],
     faqs: [{ question: 'What is profiling?', answer: 'Data profiling examines your data to understand its structure, quality, and patterns.' }],
+    relatedArticles: ['how-to-clean-csv-data'],
     relatedTools: ['column-statistics', 'missing-values', 'quality-score']
   },
   'frequency-analysis': {
@@ -1069,6 +1099,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select column to analyze', 'Download frequency report'],
     whyPoints: ['Value Counts - See all occurrences', 'Percentages - Distribution shown', 'Sorted - Most common first'],
     faqs: [{ question: 'When is this useful?', answer: 'Great for understanding categorical data distribution or finding unexpected values.' }],
+    relatedArticles: ['clean-email-lists'],
     relatedTools: ['column-statistics', 'data-profiler', 'remove-duplicates']
   },
   'correlation-analysis': {
@@ -1077,6 +1108,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Numeric columns are analyzed', 'Download correlation matrix'],
     whyPoints: ['Pearson Correlation - Industry standard', 'All Pairs - Every numeric column', 'Insights - Find hidden patterns'],
     faqs: [{ question: 'What does correlation mean?', answer: 'Values near 1 or -1 indicate strong relationship. Near 0 means no correlation.' }],
+    relatedArticles: ['prepare-csv-for-pandas'],
     relatedTools: ['column-statistics', 'data-profiler', 'outlier-detection']
   },
   'outlier-detection': {
@@ -1085,6 +1117,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select column to analyze', 'Download rows with outliers'],
     whyPoints: ['IQR Method - Statistical approach', 'Auto-Detection - Find anomalies', 'Clean Data - Identify errors'],
     faqs: [{ question: 'How are outliers found?', answer: 'Using IQR method: values below Q1-1.5*IQR or above Q3+1.5*IQR are outliers.' }],
+    relatedArticles: ['prepare-csv-for-pandas'],
     relatedTools: ['column-statistics', 'quality-score', 'remove-duplicates']
   },
   'quality-score': {
@@ -1101,6 +1134,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Types are auto-detected', 'Download type report'],
     whyPoints: ['Auto Detection - Integer, decimal, date, email', 'Schema Help - Understand your data', 'Database Ready - Know types for import'],
     faqs: [{ question: 'What types are detected?', answer: 'Integer, decimal, boolean, date, email, and string (default).' }],
+    relatedArticles: ['diagnose-csv-file-errors'],
     relatedTools: ['data-profiler', 'sql-create-table', 'column-statistics']
   },
   'missing-values': {
@@ -1109,6 +1143,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Missing values identified', 'Download missing value report'],
     whyPoints: ['Count Missing - Per column', 'Percentage - Fill rate shown', 'Find Problems - Data quality issues'],
     faqs: [{ question: 'What counts as missing?', answer: 'Empty, null/undefined, or whitespace-only cells are counted as missing.' }],
+    relatedArticles: ['how-to-clean-csv-data'],
     relatedTools: ['quality-score', 'data-profiler', 'remove-empty-rows']
   },
 
@@ -1129,6 +1164,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Row numbers added', 'Download with index column'],
     whyPoints: ['Auto Increment - 1, 2, 3...', 'Custom Name - Name the column', 'First Column - Added at start'],
     faqs: [{ question: 'Where is the column added?', answer: 'The row number column is added as the first column.' }],
+    relatedArticles: ['how-to-clean-csv-data'],
     relatedTools: ['column-manager', 'sort-csv', 'merge-csv']
   },
   'reverse-rows': {
@@ -1161,6 +1197,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Set sample size', 'Download random sample'],
     whyPoints: ['Random Selection - Browser pseudo-random sample', 'Custom Size - Choose how many', 'Testing - Create test datasets'],
     faqs: [{ question: 'Is it cryptographically random?', answer: 'No. It uses a browser pseudo-random Fisher-Yates sample intended for ordinary analysis and test subsets.' }],
+    relatedArticles: ['csv-file-size-limits'],
     relatedTools: ['head-tail', 'filter-rows', 'split-large-file']
   },
   'head-tail': {
@@ -1177,6 +1214,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select row, column, value fields', 'Download pivot table'],
     whyPoints: ['Group Data - By categories', 'Aggregate - Sum, avg, count, min, max', 'Excel Alternative - No Excel needed'],
     faqs: [{ question: 'What is a pivot table?', answer: 'A summary table that groups data by one field and spreads values across columns.' }],
+    relatedArticles: ['transpose-csv-data'],
     relatedTools: ['column-statistics', 'frequency-analysis', 'unpivot']
   },
   'unpivot': {
@@ -1185,6 +1223,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Select ID columns', 'Download long format'],
     whyPoints: ['Melt Data - Wide to long', 'Database Ready - For analysis', 'Undo Pivot - Reverse pivoting'],
     faqs: [{ question: 'What is unpivot?', answer: 'Converts columns into rows, creating variable/value pairs from multiple columns.' }],
+    relatedArticles: ['transpose-csv-data'],
     relatedTools: ['pivot-table', 'transpose-csv', 'column-manager']
   },
   'column-calculator': {
@@ -1193,6 +1232,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Enter formula', 'Download with new column'],
     whyPoints: ['Math Formulas - +, -, *, /', 'Reference Columns - [ColumnName] syntax', 'New Column - Keep original data'],
     faqs: [{ question: 'How do I reference columns?', answer: 'Use [ColumnName] in your formula, e.g., [Price] * [Quantity].' }],
+    relatedArticles: ['excel-changes-numbers'],
     relatedTools: ['column-statistics', 'column-manager', 'find-replace']
   },
 
@@ -1221,6 +1261,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload your CSV file', 'Enter regex pattern and replacement', 'Download modified file'],
     whyPoints: ['Regex Power - Complex patterns', 'Global Replace - All matches', 'Flags Support - Case insensitive option'],
     faqs: [{ question: 'Is this advanced?', answer: 'Yes, requires regex knowledge. For simple replacements, use Find & Replace.' }],
+    relatedArticles: ['find-and-replace-in-csv'],
     relatedTools: ['find-replace', 'extract-emails', 'extract-urls']
   },
   'extract-emails': {
@@ -1237,6 +1278,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload file with phones', 'Phone numbers extracted', 'Download phone list'],
     whyPoints: ['Multiple Formats - Various phone formats', 'International - Country codes supported', 'Unique Only - Duplicates removed'],
     faqs: [{ question: 'What formats?', answer: 'Handles various formats: (555) 123-4567, 555-1234, +1-555-123-4567, etc.' }],
+    relatedArticles: ['clean-email-lists'],
     relatedTools: ['extract-emails', 'extract-urls', 'regex-replace']
   },
   'extract-urls': {
@@ -1289,6 +1331,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload CSV file', 'Sensitive patterns detected', 'Download redacted file'],
     whyPoints: ['Pattern Matching - Common SSN, card, and US phone formats', 'Replace with [REDACTED]', 'Review Required - Other formats and indirect identifiers can remain'],
     faqs: [{ question: 'What patterns are detected?', answer: 'SSN (123-45-6789), credit cards (16 digits), US phone numbers.' }],
+    relatedArticles: ['anonymize-csv-data'],
     relatedTools: ['anonymize-data', 'gdpr-remove', 'hash-data']
   },
   'gdpr-remove': {
@@ -1297,6 +1340,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload a CSV file', 'Common PII header names are removed', 'Review every remaining column before using the output'],
     whyPoints: ['Header Matching - Finds common PII terms', 'Local Processing - File contents stay in the browser', 'Review Required - Custom or indirect identifiers may remain'],
     faqs: [{ question: 'What columns are removed?', answer: 'Columns with "name", "email", "phone", "address", "ssn", "birth" in the header.' }],
+    relatedArticles: ['anonymize-csv-data'],
     relatedTools: ['anonymize-data', 'redact-patterns', 'column-manager']
   },
 
@@ -1317,6 +1361,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload CSV file', 'Select column and format', 'Download formatted file'],
     whyPoints: ['Thousand Separators - 1,000,000', 'Decimal Places - Control precision', 'Locale Support - 1.000.000 or 1,000,000'],
     faqs: [{ question: 'What locales?', answer: 'US (1,234.56), EU (1.234,56), and other standard locales.' }],
+    relatedArticles: ['excel-changes-numbers'],
     relatedTools: ['currency-converter', 'column-calculator', 'case-converter']
   },
   'currency-converter': {
@@ -1325,6 +1370,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload CSV file', 'Enter rate and currencies', 'Download converted file'],
     whyPoints: ['Custom Rate - You provide the rate', 'Bulk Convert - All rows at once', 'New Column - Original preserved'],
     faqs: [{ question: 'Where do I get rates?', answer: 'Use current rates from Google Finance, XE, or your bank.' }],
+    relatedArticles: ['import-transactions-quickbooks'],
     relatedTools: ['unit-converter', 'number-formatter', 'column-calculator']
   },
   'unit-converter': {
@@ -1353,6 +1399,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       { question: 'Will every table be perfectly aligned?', answer: 'PDF layouts vary. Always review the extracted CSV because columns may need manual cleanup when the source uses complex layouts.' },
       { question: 'Is my PDF uploaded?', answer: 'No. Extraction runs in your browser and the file is not sent to a HappyCSV server.' },
     ],
+    relatedArticles: ['how-to-open-csv-files'],
     relatedTools: ['image-to-excel', 'repair-csv', 'validate-csv']
   },
   'image-to-excel': {
@@ -1365,6 +1412,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
       { question: 'Is OCR always accurate?', answer: 'No OCR system is perfect. Clear, high-resolution images with good contrast produce the best results; review the workbook before relying on it.' },
       { question: 'Is my image uploaded?', answer: 'No. OCR runs in your browser and your image is not sent to a HappyCSV server.' },
     ],
+    relatedArticles: ['convert-excel-to-csv'],
     relatedTools: ['pdf-to-csv', 'csv-to-excel', 'validate-csv']
   },
   'csv-viewer': {
@@ -1374,7 +1422,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['Spreadsheet-style preview', 'Private browser processing', 'Works without Excel', 'Clear large-file limits'],
     faqs: [{ question: 'Is my CSV uploaded?', answer: 'No. The file is read and displayed in your browser.' }, { question: 'Can I edit the file?', answer: 'Use the CSV Editor tool when you need to change cells.' }],
     relatedTools: ['csv-editor', 'csv-diagnostic', 'csv-to-excel'],
-    relatedArticles: ['how-to-open-csv-files', 'csv-file-size-limits', 'how-to-open-csv-files']
+    relatedArticles: ['how-to-open-csv-files', 'csv-file-size-limits']
   },
   'csv-editor': {
     h1Title: 'Edit CSV Files',
@@ -1419,7 +1467,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['Extracts common contact fields', 'CSV-ready output', 'Private local processing', 'Useful for contact cleanup'],
     faqs: [{ question: 'Does it support multiple contacts?', answer: 'Yes. Multiple vCards in a single VCF are converted into multiple CSV rows.' }, { question: 'Are custom fields preserved?', answer: 'Recognized standard fields are normalized; other fields are retained using their property names when possible.' }],
     relatedTools: ['csv-to-vcf', 'csv-editor', 'remove-duplicates'],
-    relatedArticles: ['convert-vcf-to-csv']
+    relatedArticles: ['convert-csv-to-vcf']
   },
   'csv-to-ndjson': {
     h1Title: 'Convert CSV to NDJSON JSON Lines',
@@ -1437,7 +1485,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['Supports JSONL and NDJSON', 'Flattens nested objects', 'Private processing', 'Useful for logs and APIs'],
     faqs: [{ question: 'What happens if one line is invalid?', answer: 'Processing stops and reports the line number so you can fix the source file.' }, { question: 'Are nested fields preserved?', answer: 'Nested object paths are represented as dotted column names.' }],
     relatedTools: ['csv-to-ndjson', 'json-to-csv', 'csv-diagnostic'],
-    relatedArticles: ['convert-ndjson-to-csv']
+    relatedArticles: ['convert-json-to-csv']
   },
   'csv-to-geojson': {
     h1Title: 'Convert CSV Latitude and Longitude to GeoJSON',
@@ -1500,7 +1548,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     whyPoints: ['Reads Apache Parquet', 'Exports spreadsheet-ready CSV', 'Private browser processing', 'Useful for quick inspection'],
     faqs: [{ question: 'Does it upload the Parquet file?', answer: 'No. The file is decoded locally in a browser worker.' }, { question: 'Can I use large Parquet files?', answer: 'The practical limit depends on your device memory; use the diagnostic preview and split large datasets when necessary.' }],
     relatedTools: ['csv-to-parquet', 'csv-viewer', 'csv-diagnostic'],
-    relatedArticles: ['convert-parquet-to-csv']
+    relatedArticles: ['convert-csv-to-parquet', 'prepare-csv-for-pandas']
   },
   'csv-schema': {
     h1Title: 'Generate a JSON Schema from CSV',
@@ -1535,6 +1583,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Choose a CSV file', 'Review its row count, column count, and headers', 'Download the small JSON report if needed'],
     whyPoints: ['Instant file profile', 'Useful before imports', 'No upload required', 'Simple JSON report'],
     faqs: [{ question: 'Does the count include the header row?', answer: 'The row count reports data rows and treats the first row as headers.' }],
+    relatedArticles: ['how-to-clean-csv-data'],
     relatedTools: ['csv-diagnostic', 'csv-viewer', 'data-profiler']
   },
   'csv-unique-values': {
@@ -1543,6 +1592,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload a CSV', 'Choose the column to inspect', 'Download the unique-value list'],
     whyPoints: ['Removes duplicates', 'Skips blank values', 'Sorts for easy review', 'Runs locally'],
     faqs: [{ question: 'Are values case-sensitive?', answer: 'Distinct values are retained as written, then sorted case-insensitively for readability.' }],
+    relatedArticles: ['remove-duplicates-csv'],
     relatedTools: ['csv-stats', 'csv-editor', 'csv-diagnostic']
   },
   'csv-fix-headers': {
@@ -1551,6 +1601,7 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload the CSV', 'Review normalized lowercase headers', 'Download the repaired file'],
     whyPoints: ['Removes awkward punctuation', 'Creates names for blank headers', 'Adds stable suffixes to duplicates', 'Preserves row values'],
     faqs: [{ question: 'Will data rows be changed?', answer: 'Only the header names are changed; cell values and row order are preserved.' }],
+    relatedArticles: ['fix-csv-parsing-errors'],
     relatedTools: ['csv-duplicate-columns', 'csv-diagnostic', 'csv-viewer']
   },
   'csv-duplicate-columns': {
@@ -1559,18 +1610,410 @@ export const SEO_CONTENT: Record<string, ToolSEO> = {
     howToSteps: ['Upload the CSV', 'Review duplicate and empty header findings', 'Fix headers or download the JSON report'],
     whyPoints: ['Finds repeated names', 'Counts empty headers', 'Leaves source untouched', 'Useful before database imports'],
     faqs: [{ question: 'Does this change my CSV?', answer: 'No. It produces a report only. Use Fix CSV Headers when you want a repaired copy.' }],
+    relatedArticles: ['remove-duplicates-csv'],
     relatedTools: ['csv-fix-headers', 'csv-diagnostic', 'csv-stats']
   },
 };
+
+// Enriched rewrites for previously thin entries. Checked before SEO_CONTENT.
+export const SEO_ENRICHED: Record<string, ToolSEO> = {
+
+  'slugify': {
+    h1Title: 'CSV Slugify Tool - Turn Any Column into URL Slugs',
+    metaDescription: 'Generate clean URL slugs from any CSV column in your browser. Lowercase, strip symbols, collapse spaces, and add a slug column without touching the original data.',
+    howToSteps: [
+      'Upload the CSV that contains titles, names, or phrases.',
+      'Choose the column to convert, or leave the default first column.',
+      'Run the tool to add a new <column>_slug column alongside your data.',
+      'Preview the slugs and download the finished CSV.',
+    ],
+    whyPoints: [
+      'Non-Destructive - The original column stays untouched',
+      'Consistent Rules - Lowercase, trimmed, hyphenated output every time',
+      'CMS Ready - Slugs work for WordPress, Shopify, and static sites',
+      'Private - Files are processed locally in your browser',
+    ],
+    faqs: [
+      {
+        question: 'What happens to accented characters?',
+        answer: 'Accents are normalized first (é becomes e), then remaining symbols are stripped so slugs stay ASCII-safe for URLs.'
+      },
+      {
+        question: 'Will two rows ever get the same slug?',
+        answer: 'Yes, if the source text matches after normalization. Deduplicate the source column or handle collisions in your CMS before publishing.'
+      },
+      {
+        question: 'Does it change my original column?',
+        answer: 'No. The slug is written to a new column ending in _slug, so you can always verify against the original values.'
+      },
+    ],
+    relatedTools: ['find-replace', 'case-converter', 'trim-whitespace'],
+    relatedArticles: ['how-to-clean-csv-data', 'what-is-csv-file']
+  },
+  'head-tail': {
+    h1Title: 'CSV Head and Tail - Preview First or Last Rows',
+    metaDescription: 'Show the first or last N rows of a CSV in your browser. Sample big files instantly and download exactly the rows you inspected.',
+    howToSteps: [
+      'Upload a CSV of any size up to 100MB.',
+      'Pick head (first rows) or tail (last rows) and set the row count.',
+      'Review the sampled output in the result preview.',
+      'Download the sample as a new CSV file.',
+    ],
+    whyPoints: [
+      'Instant Sampling - Check structure before committing to a full import',
+      'Exact Counts - You choose precisely how many rows to keep',
+      'Header Safe - The header row is always preserved',
+      'No Uploads - Parsing happens locally on your device',
+    ],
+    faqs: [
+      {
+        question: 'Does the header row count toward N?',
+        answer: 'No. N counts data rows only; the header is always included in the output so samples stay usable.'
+      },
+      {
+        question: 'Can I use this to split off test data?',
+        answer: 'Yes. Head is a common way to carve a small test file from a production export before running riskier transformations.'
+      },
+      {
+        question: 'How is tail different from Excel?',
+        answer: 'Excel slows down dramatically past 100k rows, while this tool parses the file in the browser and slices the end directly.'
+      },
+    ],
+    relatedTools: ['sample-rows', 'sort-csv', 'split-large-file'],
+    relatedArticles: ['csv-file-size-limits', 'how-to-open-csv-files']
+  },
+  'sort-csv': {
+    h1Title: 'Sort CSV Rows by Any Column - Online CSV Sorter',
+    metaDescription: 'Sort CSV files by any column ascending or descending. Numeric-aware ordering keeps 2 before 10, and nothing leaves your browser.',
+    howToSteps: [
+      'Upload the CSV you want to reorder.',
+      'Choose the sort column from the detected headers.',
+      'Select ascending or descending order.',
+      'Download the sorted CSV with all original columns intact.',
+    ],
+    whyPoints: [
+      'Numeric Aware - 9 sorts before 10 instead of text order',
+      'Stable Layout - Only row order changes, never columns',
+      'Any Size - Handles files far beyond spreadsheet limits',
+      'Private Processing - Your data never touches a server',
+    ],
+    faqs: [
+      {
+        question: 'How are numbers versus text handled?',
+        answer: 'If both cells parse as numbers they compare numerically; otherwise the sort falls back to locale-aware text comparison, so mixed columns stay sensible.'
+      },
+      {
+        question: 'Where do empty cells go?',
+        answer: 'Empty cells are treated as empty strings and sort to the top in ascending order. Filter them out first if you need them excluded.'
+      },
+      {
+        question: 'Can I sort by date?',
+        answer: 'ISO dates (2026-01-31) sort correctly as text. Ambiguous formats like 31/01/2026 should be standardized first with the Standardize Dates tool.'
+      },
+    ],
+    relatedTools: ['filter-rows', 'reverse-rows', 'remove-duplicates'],
+    relatedArticles: ['how-to-clean-csv-data', 'remove-duplicates-csv']
+  },
+  'extract-emails': {
+    h1Title: 'Extract Email Addresses from Any File',
+    metaDescription: 'Pull every unique email address out of CSV exports, text dumps, or mixed files directly in your browser. Download a clean one-column list.',
+    howToSteps: [
+      'Upload or paste any text-based file containing emails.',
+      'The tool scans the entire content with an email pattern.',
+      'Duplicates are removed automatically and results are sorted.',
+      'Download the deduplicated list as a CSV.',
+    ],
+    whyPoints: [
+      'Deduplicated - One row per unique address',
+      'Format Agnostic - Finds emails anywhere in messy content',
+      'CRM Ready - Output drops straight into mailing tools',
+      'Local Only - Contact data never leaves your device',
+    ],
+    faqs: [
+      {
+        question: 'Does it validate that emails are real?',
+        answer: 'It extracts addresses matching proper email syntax. Deliverability checks require sending infrastructure — use our cleaning guides next.'
+      },
+      {
+        question: 'Are similar addresses like a@mail.com and A@mail.com merged?',
+        answer: 'Extraction is case-sensitive, so capitalized duplicates may both appear. Run Remove Duplicates on the result if you need case-insensitive merging.'
+      },
+      {
+        question: 'Can it process a 100MB log file?',
+        answer: 'Yes, within the browser memory limit. For very large logs, split the file first and extract per part.'
+      },
+    ],
+    relatedTools: ['extract-phones', 'extract-urls', 'remove-duplicates'],
+    relatedArticles: ['clean-email-lists', 'anonymize-csv-data']
+  },
+  'extract-urls': {
+    h1Title: 'Extract URLs from Text and CSV Files',
+    metaDescription: 'Collect every unique http(s) link from any file in your browser. Perfect for backlink audits, migration checklists, and content inventories.',
+    howToSteps: [
+      'Upload a CSV export, crawl dump, or any text file.',
+      'The tool scans for http and https links across all content.',
+      'Unique URLs are collected and returned in one column.',
+      'Download the list as CSV for spreadsheets or scripts.',
+    ],
+    whyPoints: [
+      'Unique Output - No duplicate links in your list',
+      'Migration Ready - Build redirect checklists in seconds',
+      'Works on Messy Data - Finds links inside prose and cells',
+      'Browser Only - Nothing is uploaded anywhere',
+    ],
+    faqs: [
+      {
+        question: 'Does it capture tracking parameters?',
+        answer: 'Yes, URLs are extracted exactly as written including UTM parameters. Clean them afterwards with Find and Replace if needed.'
+      },
+      {
+        question: 'Are non-http protocols included?',
+        answer: 'Only http and https links match. FTP, mailto, and javascript links are ignored intentionally.'
+      },
+      {
+        question: 'Can I count how often each domain appears?',
+        answer: 'Extract once, then use Frequency Analysis on the downloaded column to rank domains by appearances.'
+      },
+    ],
+    relatedTools: ['extract-emails', 'frequency-analysis', 'find-replace'],
+    relatedArticles: ['compare-two-csv-files', 'how-to-clean-csv-data']
+  },
+  'prettify-json': {
+    h1Title: 'Pretty Print JSON - Format JSON Files Online',
+    metaDescription: 'Turn minified JSON into readable, consistently indented formatting in your browser. Syntax errors surface immediately with clear messages.',
+    howToSteps: [
+      'Upload a .json file or minified API response.',
+      'The tool parses and re-serializes with 2-space indentation.',
+      'Invalid JSON stops immediately with the parser error shown.',
+      'Download the formatted file or copy it into your editor.',
+    ],
+    whyPoints: [
+      'Readable Diffing - Formatted JSON works with git and code review',
+      'Validation Included - Broken JSON is reported, not silently mangled',
+      'Key Order Preserved - Object keys keep their original sequence',
+      'Private - Sensitive payloads stay on your machine',
+    ],
+    faqs: [
+      {
+        question: 'Will formatting change my data?',
+        answer: 'No. Whitespace is the only change — values, keys, and ordering are byte-identical apart from indentation.'
+      },
+      {
+        question: 'How large can the file be?',
+        answer: 'Up to roughly 100MB within browser memory. Minified API dumps of a few MB format instantly.'
+      },
+      {
+        question: 'Is this different from Minify JSON?',
+        answer: 'Yes — prettifying adds whitespace for readability, minifying strips every avoidable byte for transport.'
+      },
+    ],
+    relatedTools: ['minify-json', 'validate-json', 'json-to-csv'],
+    relatedArticles: ['convert-json-to-csv', 'csv-to-json']
+  },
+  'validate-json': {
+    h1Title: 'JSON Validator - Check JSON Syntax Online',
+    metaDescription: 'Validate JSON files in your browser and get the exact parser error position when syntax breaks. No upload, no account, instant verdict.',
+    howToSteps: [
+      'Upload your .json file.',
+      'The tool runs a full strict JSON parse.',
+      'Valid files return a clean pass report.',
+      'Broken files show the exact error message so you can fix the line.',
+    ],
+    whyPoints: [
+      'Precise Errors - Parser messages pinpoint what broke',
+      'Strict Spec - Catches trailing commas and unquoted keys',
+      'Instant Feedback - Results appear as fast as the parse runs',
+      'Confidential - Validate sensitive configs locally',
+    ],
+    faqs: [
+      {
+        question: 'Does it validate against a schema?',
+        answer: 'It checks syntax only. Generate a schema for your CSV-derived data with the CSV Schema tool, then validate elsewhere against it.'
+      },
+      {
+        question: 'Why does valid-looking JSON fail?',
+        answer: 'Common culprits are trailing commas, single quotes, comments, or hidden BOM characters copied from word processors.'
+      },
+      {
+        question: 'Is my API key exposed?',
+        answer: 'Never. The file is read by your browser only — nothing is transmitted, logged, or cached on any server.'
+      },
+    ],
+    relatedTools: ['prettify-json', 'minify-json', 'json-to-csv'],
+    relatedArticles: ['csv-to-json', 'diagnose-csv-file-errors']
+  },
+  'encrypt-csv': {
+    h1Title: 'Encrypt CSV Files with AES-GCM Password Protection',
+    metaDescription: 'Password-protect CSV files using AES-GCM encryption entirely in your browser. PBKDF2 key derivation, random salt and IV, zero uploads.',
+    howToSteps: [
+      'Upload the CSV you want to protect.',
+      'Enter a password of at least eight characters.',
+      'The file is encrypted with AES-GCM using a fresh random salt and IV.',
+      'Store the .enc file and share the password through a separate channel.',
+    ],
+    whyPoints: [
+      'Strong Crypto - AES-GCM 256 with PBKDF2-SHA256 at 100k iterations',
+      'Random Per File - New salt and IV for every encryption',
+      'Tamper Evident - GCM authentication rejects modified ciphertext',
+      'Zero Trust - Encryption happens on your device, not a server',
+    ],
+    faqs: [
+      {
+        question: 'What if I lose the password?',
+        answer: 'The file cannot be recovered — there is no backdoor or server-side copy. Keep passwords in a manager.'
+      },
+      {
+        question: 'Who can decrypt the file?',
+        answer: 'Anyone with our Decrypt tool and the password. Recipients open it in their own browser; the plaintext never exists on any server.'
+      },
+      {
+        question: 'Why at least eight characters?',
+        answer: 'PBKDF2 raises the cost of guessing, but short passwords still fall to brute force. Use long passphrases for valuable data.'
+      },
+    ],
+    relatedTools: ['decrypt-csv', 'hash-data', 'anonymize-data'],
+    relatedArticles: ['anonymize-csv-data']
+  },
+  'decrypt-csv': {
+    h1Title: 'Decrypt Encrypted CSV Files in Your Browser',
+    metaDescription: 'Open HappyCSV .enc files with the correct password. AES-GCM decryption runs locally — wrong passwords fail safely without corrupting anything.',
+    howToSteps: [
+      'Upload the .enc file you received or created earlier.',
+      'Enter the password used during encryption.',
+      'Decryption verifies the GCM authentication tag automatically.',
+      'Download the restored plaintext CSV.',
+    ],
+    whyPoints: [
+      'Authenticated - Tampered files refuse to decrypt',
+      'Fast Failure - Wrong passwords error immediately and safely',
+      'No Server Round-Trip - Plaintext exists only in your tab',
+      'Same Engine - Fully compatible with files from Encrypt CSV',
+    ],
+    faqs: [
+      {
+        question: 'What does an authentication error mean?',
+        answer: 'Almost always a wrong password. It can also mean the file was truncated or modified in transit.'
+      },
+      {
+        question: 'Can you recover files if I forgot the password?',
+        answer: 'No. By design there is no recovery path, which is exactly what makes the encryption trustworthy.'
+      },
+      {
+        question: 'Does decryption reveal the password strength?',
+        answer: 'No. Decryption either succeeds with the exact password or fails; it never leaks information about near-misses.'
+      },
+    ],
+    relatedTools: ['encrypt-csv', 'validate-csv', 'csv-viewer'],
+    relatedArticles: ['anonymize-csv-data']
+  },
+  'quality-score': {
+    h1Title: 'Data Quality Score - Grade Your CSV Completeness',
+    metaDescription: 'Score any CSV for completeness in seconds. See filled versus empty cells across thousands of rows and download a shareable quality report.',
+    howToSteps: [
+      'Upload the dataset you want graded.',
+      'The tool samples up to 10,000 rows and counts filled cells.',
+      'Your completeness percentage is calculated cell by cell.',
+      'Download the plain-text report for tickets or reviews.',
+    ],
+    whyPoints: [
+      'One Number - A single score stakeholders understand',
+      'Cell Level Precision - Not just empty rows but empty fields',
+      'Fast Sampling - Large files scored without full loads',
+      'Shareable Output - Plain-text report attaches anywhere',
+    ],
+    faqs: [
+      {
+        question: 'What is a good score?',
+        answer: 'Above 95% is excellent for imports. Scores under 80% usually mean optional columns or broken exports worth investigating.'
+      },
+      {
+        question: 'Does a high score mean the data is correct?',
+        answer: 'No — completeness measures presence, not validity. Pair it with Type Detection and Missing Values for deeper checks.'
+      },
+      {
+        question: 'Which rows are sampled?',
+        answer: 'The first 10,000 rows. For representative scoring of very large files, run Sample Rows first and score the random sample.'
+      },
+    ],
+    relatedTools: ['data-profiler', 'missing-values', 'type-detector'],
+    relatedArticles: ['how-to-clean-csv-data', 'diagnose-csv-file-errors']
+  },
+  'mock-data-generator': {
+    h1Title: 'Mock Data Generator - Create Sample CSV Data',
+    metaDescription: 'Generate realistic fake CSV data — names, emails, phones, UUIDs, dates — for testing imports, demos, and schemas. No input file needed.',
+    howToSteps: [
+      'Open the generator; no file upload required.',
+      'Pick columns and types such as name, email, phone, city, UUID.',
+      'Set the number of rows up to 10,000.',
+      'Download the generated CSV and feed it to your tests.',
+    ],
+    whyPoints: [
+      'Instant Fixtures - Test data without copying production records',
+      'Realistic Shapes - Names, domains, and cities look plausible',
+      'Safe by Design - No real personal data involved',
+      'Schema Friendly - Great for testing SQL and CRM imports',
+    ],
+    faqs: [
+      {
+        question: 'Can I control which columns are generated?',
+        answer: 'Yes — choose names plus types per column, or accept the default identity-style set of six columns.'
+      },
+      {
+        question: 'Are generated emails safe to send to?',
+        answer: 'They follow valid syntax but mix real domains with example ones. Never email generated addresses.'
+      },
+      {
+        question: 'Is the randomness cryptographically secure?',
+        answer: 'No — it uses standard Math.random, which is ideal for fixtures but not for secrets or lottery-style draws.'
+      },
+    ],
+    relatedTools: ['validate-csv', 'data-profiler', 'csv-diagnostic'],
+    relatedArticles: ['what-is-csv-file', 'import-csv-database']
+  },
+  'unix-timestamp': {
+    h1Title: 'Unix Timestamp Converter for CSV Columns',
+    metaDescription: 'Convert CSV dates to Unix timestamps or timestamps back to ISO dates in your browser. Handles whole columns with invalid-value reporting.',
+    howToSteps: [
+      'Upload a CSV containing the date or timestamp column.',
+      'Choose the column and direction (to Unix or from Unix).',
+      'Run the conversion to add a converted column.',
+      'Download the enriched CSV with originals intact.',
+    ],
+    whyPoints: [
+      'Both Directions - Dates to epoch seconds and back',
+      'Originals Kept - Converted values land in a new column',
+      'Invalid Safe - Unparseable values stay blank, not wrong',
+      'UTC Consistent - ISO output uses unambiguous UTC',
+    ],
+    faqs: [
+      {
+        question: 'Seconds or milliseconds?',
+        answer: 'The converter expects epoch seconds, the most common database format. Divide millisecond columns by 1000 first, or use Find and Replace.'
+      },
+      {
+        question: 'What timezone is used?',
+        answer: 'Parsing follows ISO 8601 rules; strings without timezone info are treated as local time per JavaScript semantics, so prefer ISO inputs.'
+      },
+      {
+        question: 'Why is my converted column empty?',
+        answer: 'The source value was not parseable as a date or integer. Blank beats incorrect — fix the source with Standardize Dates first.'
+      },
+    ],
+    relatedTools: ['standardize-dates', 'number-formatter', 'column-calculator'],
+    relatedArticles: ['import-transactions-quickbooks', 'prepare-csv-for-pandas']
+  },
+};
+
 
 function createFallbackSEO(tool: ToolConfig): ToolSEO {
   const relatedTools = TOOLS
   .filter((candidate) => candidate.category === tool.category && candidate.slug !== tool.slug)
   .slice(0, 3)
   .map((candidate) => candidate.slug);
+  const acceptedFormats = Object.values(tool.accepts).flat().join(', ');
 
   return {
-    h1Title: `${tool.title} - category} Tool | HappyCSV`,
+    h1Title: `${tool.title} - ${tool.category} Tool | HappyCSV`,
     metaDescription: `${tool.description} Process your data privately in your browser with HappyCSV. `,
     howToSteps: [
       `Upload a supported file for ${tool.title.toLowerCase()}.`,
@@ -1591,7 +2034,9 @@ function createFallbackSEO(tool: ToolConfig): ToolSEO {
       },
       {
         question: 'Which files can I use?',
-        answer: `This tool accepts ${Object.values(tool.accepts).flat().join(', ')} files. The exact accepted formats are shown in the uploader.`,
+        answer: acceptedFormats
+          ? `This tool accepts ${acceptedFormats} files. The exact accepted formats are shown in the uploader.`
+          : `${tool.title} does not require an input file — configure the options and generate the result directly.`,
       },
       {
         question: 'Is there a file size limit?',
@@ -1604,6 +2049,7 @@ function createFallbackSEO(tool: ToolConfig): ToolSEO {
 
 // Helper to get SEO content for every registered tool, including newly added tools.
 export function getToolSEO(slug: string): ToolSEO | null {
+  if (SEO_ENRICHED[slug]) return SEO_ENRICHED[slug];
   if (SEO_CONTENT[slug]) return SEO_CONTENT[slug];
   const tool = getTool(slug);
   return tool ? createFallbackSEO(tool) : null;

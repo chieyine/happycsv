@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
 import { Loader2, FileSpreadsheet, AlertCircle, Search } from "lucide-react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface FilePreviewProps {
@@ -132,10 +131,8 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
     : rows;
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      className={cn("w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm", className)}
+    <div
+      className={cn("anim-fade-up w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">File Preview</span>
@@ -174,6 +171,6 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
           <span className="text-xs text-slate-400 italic">Showing first {maxRows} rows</span>
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

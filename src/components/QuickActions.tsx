@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   Scissors, 
   Eraser, 
@@ -186,15 +185,12 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
       {loading ? (
         <p className="text-xs text-slate-500">Analyzing a small sample…</p>
       ) : <div className="flex flex-wrap gap-2">
-        <AnimatePresence mode="popLayout">
-          {actions.map((action, index) => (
-            <motion.div
-              key={action.slug}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ delay: index * 0.1 }}
-            >
+        {actions.map((action, index) => (
+          <div
+            key={action.slug}
+            className="anim-fade-up"
+            style={{ animationDelay: `${index * 60}ms` }}
+          >
               <Link
                 href={`/tool/${action.slug}`}
                 className={cn(
@@ -211,9 +207,8 @@ export default function QuickActions({ file, className }: QuickActionsProps) {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 )}
               </Link>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
       </div>}
     </div>
   );

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
 import { 
   BarChart2, 
   Hash, 
@@ -67,11 +66,8 @@ function ColumnCard({ column, index }: { column: ColumnStats; index: number }) {
   const [expanded, setExpanded] = useState(false);
   
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      className="bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-shadow"
+    <div
+      className="anim-fade-up bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-shadow"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
@@ -144,7 +140,7 @@ function ColumnCard({ column, index }: { column: ColumnStats; index: number }) {
           ))}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }
 
@@ -210,46 +206,35 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
     <div className={cn("space-y-6", className)}>
       {/* Overview Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+        <div
           className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{summary.rowCount.toLocaleString()}</div>
           <div className="text-emerald-100 text-sm">Total Rows</div>
-        </motion.div>
+        </div>
         
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1 }}
+        <div
           className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{summary.columnCount}</div>
           <div className="text-blue-100 text-sm">Columns</div>
-        </motion.div>
+        </div>
         
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2 }}
+        <div
           className="bg-gradient-to-br from-purple-500 to-pink-600 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{formatBytes(summary.fileSize)}</div>
           <div className="text-purple-100 text-sm">File Size</div>
-        </motion.div>
+        </div>
         
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
+        <div
           className="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">
             {summary.columns.filter(c => c.emptyPercent > 0).length}
           </div>
           <div className="text-amber-100 text-sm">Columns w/ Gaps</div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Column Analysis */}

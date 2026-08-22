@@ -5,7 +5,6 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { ToolConfig, ICON_MAP, TOOLS } from "@/lib/registry";
 import { useDropzone } from "react-dropzone";
 import { Upload, FileText, X, Download, RefreshCw, AlertCircle, Settings, ArrowLeft, ArrowRight, Check, Sparkles, BarChart2, ShieldCheck, Eye, History, Edit3 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { formatBytes, cn } from "@/lib/utils";
 import Papa from "papaparse";
 import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_SIZE, MAX_FILE_SIZE, WARN_FILE_SIZE } from "@/lib/constants";
@@ -24,6 +23,7 @@ import WorkflowStepper from "./WorkflowStepper";
 import PrivacyTrustPanel from "./PrivacyTrustPanel";
 import ResultPreview from "./ResultPreview";
 import { detectContactMapping, findHeaderByAliases, VCARD_FIELDS, type VCardField, type VCardMapping } from "@/lib/contact-mapping";
+import { useResumeSession } from "@/lib/use-resume-session";
 
 type ToolState = "IDLE" | "CONFIGURE" | "READY" | "PROCESSING" | "SUCCESS" | "ERROR";
 type ToolResult = { blob: Blob; fileName: string } | null;
@@ -179,11 +179,36 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const filesRef = useRef<File[]>([]);
   const processingStartedAtRef = useRef<number | null>(null);
   const resultViewedRef = useRef(false);
+  const { savedSession, saveSession, clearSession } = useResumeSession(tool.slug);
+  const processShortcutRef = useRef<(() => void) | null>(null);
+  const downloadShortcutRef = useRef<(() => void) | null>(null);
   const currentStep = (status === 'SUCCESS' ? 3 : status === 'PROCESSING' ? 3 : status === 'CONFIGURE' || status === 'READY' ? 2 : 1) as 1 | 2 | 3;
 
   useEffect(() => {
     track('tool_viewed', { tool: tool.slug, category: tool.category });
   }, [tool.category, tool.slug]);
+
+  // Restore a shareable setup link (?options=<base64url JSON>) once on mount.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const encoded = params.get('options');
+    if (!encoded) return;
+    try {
+      const decoded = JSON.parse(atob(encoded.replace(/-/g, '+').replace(/_/g, '/')));
+      if (decoded && typeof decoded === 'object' && !Array.isArray(decoded)) {
+        const safeOptions: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(decoded)) {
+          if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key)) continue;
+          if (value !== null && typeof value !== 'object') safeOptions[key] = value;
+        }
+        setOptions((current: Record<string, unknown>) => ({ ...current, ...safeOptions }));
+      }
+    } catch {
+      // Malformed payload — ignore silently.
+    }
+    window.history.replaceState({}, '', window.location.pathname);
+  }, []);
 
   useEffect(() => {
     if (tool.action !== 'CSV_TO_VCF' || headers.length === 0) return;
@@ -230,6 +255,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           setResult({ blob, fileName });
           setNotice(message || null);
           setStatus("SUCCESS");
+          void clearSession();
           const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
           processingStartedAtRef.current = null;
           track('tool_completed', {
@@ -285,7 +311,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       workerRef.current?.terminate();
       workerRef.current = null;
     };
-  }, [tool.slug, tool.title]);
+  }, [tool.slug, tool.title, clearSession]);
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     setError(null);
@@ -487,6 +513,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setProgress(0);
     setError(null);
     processingStartedAtRef.current = Date.now();
+    void saveSession(files, processingOptions as Record<string, unknown>);
     track('tool_configured', { tool: tool.slug, file_count: files.length, batch_mode: batchMode });
     track('tool_started', { tool: tool.slug, file_count: files.length });
     if (!workerRef.current) {
@@ -517,6 +544,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setAnalysisTab('preview');
     resultViewedRef.current = false;
     processingStartedAtRef.current = null;
+    void clearSession();
   };
 
   const handleCancel = () => {
@@ -548,14 +576,58 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     }
   };
 
+  const handleCopySetupLink = async () => {
+    try {
+      const entries = Object.entries(options).filter(([, value]) => value !== null && value !== undefined && typeof value !== 'object' && String(value) !== '');
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const url = entries.length > 0 ? `${base}?options=${btoa(JSON.stringify(Object.fromEntries(entries))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}` : base;
+      await navigator.clipboard.writeText(url);
+      track('setup_link_copied', { tool: tool.slug, option_count: entries.length });
+      window.setTimeout(() => setShareState('idle'), 2200);
+      setShareState('copied');
+    } catch {
+      setShareState('error');
+      window.setTimeout(() => setShareState('idle'), 2200);
+    }
+  };
+
+  // Keyboard shortcuts: ⌘/Ctrl+Enter to process, ⌘/Ctrl+S to download.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        processShortcutRef.current?.();
+      } else if (event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        downloadShortcutRef.current?.();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Keep shortcut targets fresh without re-binding the window listener.
+  useEffect(() => {
+    processShortcutRef.current = () => {
+      if (status === 'CONFIGURE' || status === 'READY') handleProcess();
+    };
+    downloadShortcutRef.current = () => {
+      if (status === 'SUCCESS' && result) {
+        const url = URL.createObjectURL(result.blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = result.fileName;
+        anchor.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+    };
+  });
+
   return (
     <div className="workspace-shell mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
       {/* HEADER */}
-      <motion.div 
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-10 text-left"
-      >
+      <div className="anim-fade-up mb-10 text-left">
         <Link href="/" className="mb-6 inline-flex items-center text-sm font-semibold text-[#60716d] transition-colors hover:text-[#2f7d57]">
           <ArrowLeft className="w-4 h-4 mr-2" />
           Back to Tools
@@ -574,21 +646,49 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
           </div>
           <div className="workspace-privacy-badge"><ShieldCheck className="h-4 w-4" /> Processed on your device</div>
         </div>
-      </motion.div>
+      </div>
 
       <WorkflowStepper currentStep={currentStep} />
 
       {/* MAIN CARD */}
-      <motion.div 
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
+      <div
         className="workspace-card relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.28)]"
       >
         {/* Background Gradients */}
         <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500"></div>
 
         {/* STATE: IDLE (Upload) */}
+        {status === 'IDLE' && savedSession && (
+          <div className="anim-fade-in mx-4 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4" role="status">
+            <div className="text-sm text-emerald-900">
+              <p className="font-semibold">Resume your last {tool.title} session?</p>
+              <p className="mt-0.5 text-xs text-emerald-700">
+                {savedSession.files.length} file(s) from {new Date(savedSession.savedAt).toLocaleString()} are still stored in this browser.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="rounded-lg bg-[#10211f] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#24433d]"
+                onClick={async () => {
+                  const restored = savedSession;
+                  await clearSession();
+                  await onDrop(restored.files);
+                  setOptions((current: Record<string, unknown>) => ({ ...current, ...restored.options }));
+                }}
+              >
+                Resume
+              </button>
+              <button
+                type="button"
+                className="rounded-lg border border-emerald-300 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                onClick={() => void clearSession()}
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
         {status === 'IDLE' && (
           <div
             {...getRootProps({
@@ -641,12 +741,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
         {/* STATE: CONFIGURE */}
         {status === 'CONFIGURE' && (
-          <motion.div
+          <div
             key="configure"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="p-8 md:p-12"
+            className="anim-fade-up p-8 md:p-12"
           >
             {/* File Queue - Drag & Drop Reordering */}
             <FileQueue
@@ -788,11 +885,21 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   <p className="text-slate-500 text-sm">Customize how your files are processed</p>
                 </div>
               </div>
-              <TemplateManager
-                toolSlug={tool.slug}
-                currentOptions={options}
-                onApplyTemplate={(opts) => setOptions(opts)}
-              />
+              <div className="flex items-center gap-2">
+                <TemplateManager
+                  toolSlug={tool.slug}
+                  currentOptions={options}
+                  onApplyTemplate={(opts) => setOptions(opts)}
+                />
+                <button
+                  type="button"
+                  onClick={handleCopySetupLink}
+                  className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-emerald-400 hover:text-emerald-700"
+                  title="Copy a link that restores these settings on any device"
+                >
+                  {shareState === 'copied' ? 'Link copied' : 'Copy setup link'}
+                </button>
+              </div>
             </div>
             
             {/* Quick Actions */}
@@ -968,6 +1075,24 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               )}
 
               {/* ... (Include other tools logic here, ensuring styling) ... */}
+              {tool.action === 'JSON_TO_CSV' && (
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Arrays inside JSON</label>
+                  <select
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white appearance-none"
+                    value={options.arrayHandling || 'stringify'}
+                    onChange={(e) => setOptions({ ...options, arrayHandling: e.target.value })}
+                  >
+                    <option value="stringify">Keep as JSON text in one cell</option>
+                    <option value="explode">Explode into one row per item</option>
+                    <option value="first">Keep only the first item</option>
+                  </select>
+                  <p className="text-xs text-slate-500 mt-2">
+                    Explode duplicates the parent row for each array element and adds an “_index” column.
+                  </p>
+                </div>
+              )}
+
                {tool.action === 'CSV_TO_SQL' && (
                 <div className="space-y-4">
                   <label className="block text-sm font-bold text-slate-700 mb-2">Table Name</label>
@@ -1747,7 +1872,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 Process privately <ArrowRight className="w-5 h-5" />
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* STATE: READY */}
@@ -1893,7 +2018,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </button>
           </div>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

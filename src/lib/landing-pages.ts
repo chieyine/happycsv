@@ -47,7 +47,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'csv-to-excel',
     seo: {
       h1Title: 'Convert WooCommerce CSV to Excel - Manage Products',
-      metaDescription: 'Convert WooCommerce product exports to Excel. Edit your inventory in a spreadsheet. ',
+      metaDescription: 'Convert WooCommerce product exports to Excel. Edit your inventory in a spreadsheet.',
       howToSteps: ['Export products from WooCommerce', 'Upload CSV here', 'Download as Excel file'],
       whyPoints: ['Bulk Edit - Easier to edit in Excel', 'Fix Formatting - Clean up messy exports', 'Private - Store data stays local', 'Free - 100MB per-file limit'],
       faqs: [{question: 'Can I import back to Woo?', answer: 'Yes, save your Excel file as CSV after editing to import it back.'}],
@@ -137,7 +137,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'fix-encoding',
     seo: {
       h1Title: 'Prepare CSV for Salesforce Import - Fix Encoding (UTF-8)',
-      metaDescription: 'Fix CSV encoding for Salesforce Data Loader. Convert to UTF-8 to prevent import errors. ',
+      metaDescription: 'Fix CSV encoding for Salesforce Data Loader. Convert to UTF-8 to prevent import errors.',
       howToSteps: ['Upload your import file', 'Tool converts to UTF-8 encoding', 'Download file compatible with Data Loader'],
       whyPoints: ['Prevent Errors - Fix "Invalid Encoding" errors', 'UTF-8 Standard - The required format for Salesforce', 'Preserve Characters - Keep accents and symbols', 'Fast - Process browser-sized exports', 'Secure - No data upload'],
       faqs: [{question: 'Why does Salesforce reject my file?', answer: 'Salesforce requires UTF-8 encoding. Excel often saves as ANSI, causing errors. This tool fixes that.'}, {question: 'Is this safe for sensitive leads?', answer: 'Yes, processing is local. We never see your data.'}],
@@ -214,7 +214,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'csv-to-excel',
     seo: {
       h1Title: 'Convert Bank Statement CSV to Excel - Format for Accounting',
-      metaDescription: 'Convert bank statement CSV downloads to Excel. Format transactions for QuickBooks or Xero. ',
+      metaDescription: 'Convert bank statement CSV downloads to Excel. Format transactions for QuickBooks or Xero.',
       howToSteps: ['Download CSV from your bank', 'Upload here', 'Download as formatted Excel file'],
       whyPoints: ['Readable Layout - Easier to review transactions', 'Accounting Ready - Prepare for reconciliation', 'Secure - Financial data stays private', 'Universal - Works with all banks', 'Free - No subscription'],
       faqs: [{question: 'Is it safe for bank data?', answer: 'The file is processed in your browser memory. It is never sent to our servers.'}, {question: 'Can I merge multiple months?', answer: 'Yes. Use the Merge Files tool to combine multiple statement CSVs.'}],
@@ -227,7 +227,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'standardize-dates',
     seo: {
       h1Title: 'Format CSV for QuickBooks - Fix Date Formats',
-      metaDescription: 'Fix CSV date formats for QuickBooks import. Convert to standard format. Prevent import failures. ',
+      metaDescription: 'Fix CSV date formats for QuickBooks import. Convert to standard format. Prevent import failures.',
       howToSteps: ['Upload your transaction CSV', 'Tool standardizes dates to YYYY-MM-DD', 'Download file ready for QBO'],
       whyPoints: ['Fix Date Errors - A common import problem', 'Standardize - Unify recognized date formats', 'Reviewable Output - Inspect the resulting CSV before import', 'Private - Secure financial processing', 'Fast - Local browser conversion'],
       faqs: [{question: 'What date format does QuickBooks need?', answer: 'It prefers MM/DD/YYYY or YYYY-MM-DD. This tool standardizes everything to ISO format.'}, {question: 'Can I remove empty rows too?', answer: 'Yes, use the Remove Empty Rows tool to clean up the file.'}],
@@ -334,7 +334,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'fix-encoding',
     seo: {
       h1Title: 'Convert Outlook CSV to Google Contacts - Fix Encoding',
-      metaDescription: 'Fix Outlook CSV encoding for Google Contacts import. Solve garbled names and characters. ',
+      metaDescription: 'Fix Outlook CSV encoding for Google Contacts import. Solve garbled names and characters.',
       howToSteps: ['Export contacts from Outlook', 'Upload CSV here to fix encoding', 'Import the result into Google Contacts'],
       whyPoints: ['Fix Garbled Names - Solves the "" character issue', 'UTF-8 Conversion - Makes Outlook files compatible', 'Preserve Details - Keep all phone numbers/emails', 'Private - Contacts stay on your device', 'Simple - One click fix'],
       faqs: [{question: 'Why do my contacts look weird in Google?', answer: 'Outlook exports in ANSI encoding, but Google expects UTF-8. This tool converts it.'}, {question: 'Does it map fields?', answer: 'No, it fixes the file format. Google usually auto-detects the fields if the file is readable.'}],
@@ -367,7 +367,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     indexable: false,
     seo: {
       h1Title: 'Convert CSV to MySQL INSERT - Generate SQL Queries',
-      metaDescription: 'Generate MySQL INSERT statements from CSV. Create bulk import scripts. Handle escaping and types..',
+      metaDescription: 'Generate MySQL INSERT statements from CSV. Create bulk import scripts. Handle escaping and types.',
       howToSteps: ['Upload CSV data', 'Enter a valid table name', 'Download the SQL file and review it for your database dialect'],
       whyPoints: ['MySQL Compatible - Correct syntax and escaping', 'Bulk Inserts - Optimized for speed', 'Auto-Typing - Detects numbers vs strings', 'Private - Database data stays local', 'Free - Generate queries locally'],
       faqs: [{question: 'Does it handle NULLs?', answer: 'Missing values become NULL; empty CSV cells remain empty strings.'}, {question: 'Can I change the table name?', answer: 'Yes, you can specify a validated target table name.'}],
@@ -381,7 +381,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     indexable: false,
     seo: {
       h1Title: 'Convert CSV to PostgreSQL INSERT - Generate SQL',
-      metaDescription: 'Generate PostgreSQL INSERT statements from CSV. Create migration scripts. Handle Postgres types..',
+      metaDescription: 'Generate PostgreSQL INSERT statements from CSV. Create migration scripts. Handle Postgres types.',
       howToSteps: ['Upload CSV data', 'Select SQL output', 'Download .sql file'],
       whyPoints: ['Postgres Ready - Compatible syntax', 'Bulk Loading - Efficient queries', 'Safe - Correctly escapes strings', 'Private - Secure data handling', 'Free - 100MB per-file limit'],
       faqs: [{question: 'Is it better than COPY command?', answer: 'COPY is faster for large files, but INSERT statements are more portable and easier to debug for smaller datasets.'}, {question: 'Does it handle boolean values?', answer: 'Yes, true/false strings are handled correctly.'}],
@@ -395,7 +395,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     indexable: false,
     seo: {
       h1Title: 'Convert CSV to SQLite INSERT - Mobile Dev Tool',
-      metaDescription: 'Generate SQLite INSERT statements from CSV. Populate mobile app databases. ',
+      metaDescription: 'Generate SQLite INSERT statements from CSV. Populate mobile app databases.',
       howToSteps: ['Upload CSV', 'Download SQL script', 'Run in SQLite'],
       whyPoints: ['Mobile Ready - Populate Android/iOS DBs', 'Lightweight - Clean SQL output', 'Private - Code stays local'],
       faqs: [{question: 'Does it work with Room/CoreData?', answer: 'Yes, you can use the generated SQL to pre-populate your app database.'}],
@@ -433,15 +433,15 @@ export const LANDING_PAGES: LandingPageConfig[] = [
   },
   {
     slug: 'format-json-file',
-    toolSlug: 'csv-to-json', // Actually we don't have a JSON formatter, but CSV->JSON produces formatted JSON
+    toolSlug: 'prettify-json',
     seo: {
-      h1Title: 'Convert CSV to Formatted JSON - Pretty Print',
-      metaDescription: 'Convert CSV to pretty-printed JSON. Create readable data structures. ',
-      howToSteps: ['Upload CSV', 'Tool converts to JSON with indentation', 'Download formatted file'],
-      whyPoints: ['Readable - Easy to debug', 'Structured - Proper nesting', 'Private - Data stays local'],
+      h1Title: 'Format JSON Files Online - Pretty Print JSON',
+      metaDescription: 'Format JSON files online with pretty printing and consistent indentation. Make minified data readable again.',
+      howToSteps: ['Upload JSON file', 'Tool formats it with indentation', 'Download the readable file'],
+      whyPoints: ['Readable Output - Consistent indentation', 'Valid JSON - Structure is preserved', 'Private - Data stays local'],
       faqs: [{question: 'Is it minified?', answer: 'No, this tool produces human-readable JSON. Use Minify JSON if you want compression.'}],
       relatedTools: ['minify-json', 'json-to-csv'],
-      relatedArticles: ['csv-to-json']
+      relatedArticles: ['convert-json-to-csv']
     }
   },
 
@@ -455,7 +455,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'split-large-file',
     seo: {
       h1Title: 'Split CSV by Lines - Break Large Exports',
-      metaDescription: 'Split large CSV files by row count. Break exports into smaller chunks for sharing or spreadsheet imports. ',
+      metaDescription: 'Split large CSV files by row count. Break exports into smaller chunks for sharing or spreadsheet imports.',
       howToSteps: ['Upload a CSV export', 'Choose rows per file (for example, 1,000)', 'Download the ZIP of CSV parts'],
       whyPoints: ['Handle Large Exports - Work with browser-sized CSVs', 'Custom Size - You control rows per file', 'Local Processing - Individual files up to 100MB', 'Private - Sensitive data stays local', 'Simple - No desktop software required'],
       faqs: [{question: 'Does it work on .txt files?', answer: 'This page is for CSV files. Convert a text file to CSV first if it contains tabular data.'}, {question: 'Is there a size limit?', answer: 'Individual input files are limited to 100MB. Processing also depends on your device memory.'}],
@@ -504,7 +504,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'split-by-column',
     seo: {
       h1Title: 'Split CSV by Email Domain - Segment Users',
-      metaDescription: 'Split user lists by email domain (gmail, yahoo, company). Create segmented lists. ',
+      metaDescription: 'Split user lists by email domain (gmail, yahoo, company). Create segmented lists.',
       howToSteps: ['Upload CSV with email column', 'Select email column', 'Download ZIP of segmented lists'],
       whyPoints: ['Segment Users - Group by company or provider', 'Clean Lists - Isolate temporary emails', 'Private - Data stays local'],
       faqs: [{question: 'Does it extract the domain?', answer: 'Currently it splits by the full value. You would need a "Domain" column first. We recommend using Excel to extract domain before splitting.'}],
@@ -555,7 +555,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'excel-to-csv',
     seo: {
       h1Title: 'Merge Excel Sheets into One - Combine Tabs',
-      metaDescription: 'Combine all sheets in an Excel workbook into one table. Merge tabs in your browser. ',
+      metaDescription: 'Combine all sheets in an Excel workbook into one table. Merge tabs in your browser.',
       howToSteps: ['Upload Excel file', 'Select "Merge All Sheets" mode', 'Download combined CSV'],
       whyPoints: ['Combine Tabs - No more copy-pasting sheets', 'Add Sheet Name - Tracks source of each row', 'Fast - Process complex workbooks', 'Private - Excel data stays local', 'Free - No Excel license needed'],
       faqs: [{question: 'How do I know which sheet data came from?', answer: 'The tool adds a "_SHEET" column with the name of the original tab.'}, {question: 'Does it handle different columns?', answer: 'Yes, it unions all columns found across all sheets.'}],
@@ -568,7 +568,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'merge-csv',
     seo: {
       h1Title: 'Combine CSV Files in Folder - Bulk Merge',
-      metaDescription: 'Combine all CSV files from a folder into one. Bulk merge tool. ',
+      metaDescription: 'Combine all CSV files from a folder into one. Bulk merge tool.',
       howToSteps: ['Select all files in your folder', 'Drag and drop them here', 'Download combined master file'],
       whyPoints: ['Bulk Processing - Handle up to 50 files', 'No Scripting - Easier than a custom command-line workflow', 'Private - Secure local processing'],
       faqs: [{question: 'Is there a file limit?', answer: 'You can merge up to 50 files at once in the browser.'}],
@@ -583,7 +583,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'remove-empty-rows',
     seo: {
       h1Title: 'Remove Empty Rows from CSV - Clean Exports',
-      metaDescription: 'Remove empty rows from CSV files. Clean exports and lists while preserving the order of your data. ',
+      metaDescription: 'Remove empty rows from CSV files. Clean exports and lists while preserving the order of your data.',
       howToSteps: ['Upload a CSV file', 'The tool removes rows with no data', 'Download the cleaned CSV'],
       whyPoints: ['Clean Exports - Remove empty data rows', 'Preserve Order - Remaining rows stay in place', 'Fast - Process browser-sized files', 'Private - Data stays local', 'Free - 100MB per-file limit'],
       faqs: [{question: 'Does it remove rows with just spaces?', answer: 'Yes, rows containing only whitespace are considered empty and removed.'}, {question: 'Does it change the order?', answer: 'No, the order of non-empty rows is preserved exactly.'}],
@@ -596,7 +596,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'trim-whitespace',
     seo: {
       h1Title: 'Remove Spaces from Excel Cells - Trim Whitespace',
-      metaDescription: 'Remove leading and trailing spaces from Excel/CSV data. Fix VLOOKUP errors caused by spaces. ',
+      metaDescription: 'Remove leading and trailing spaces from Excel/CSV data. Fix VLOOKUP errors caused by spaces.',
       howToSteps: ['Save Excel as CSV', 'Upload to Trim Whitespace tool', 'Download clean file'],
       whyPoints: ['Fix VLOOKUPs - Spaces often break matches', 'Clean Data - Remove invisible characters', 'All Cells - Trims entire sheet', 'Private - Data stays local', 'Free - No macros needed'],
       faqs: [{question: 'Why do my VLOOKUPs fail?', answer: 'Often because of invisible spaces at the end of cells. Trimming fixes this.'}, {question: 'Does it remove spaces between words?', answer: 'No, "New York" stays "New York". It only removes spaces at the start/end.'}],
@@ -609,7 +609,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'case-converter',
     seo: {
       h1Title: 'Capitalize Names in CSV - Title Case Converter',
-      metaDescription: 'Capitalize first letters of names in CSV. Convert to Title Case. Fix shouting (ALL CAPS) text..',
+      metaDescription: 'Capitalize first letters of names in CSV. Convert to Title Case. Fix shouting (ALL CAPS) text.',
       howToSteps: ['Upload CSV with names', 'Select "Title Case"', 'Download fixed CSV'],
       whyPoints: ['Fix Names - "john doe" -> "John Doe"', 'Fix Caps - "JANE DOE" -> "Jane Doe"', 'Smart - Keeps special characters', 'Private - Contact list stays local', 'Free - 100MB per-file limit'],
       faqs: [{question: 'Does it handle Mc/Mac names?', answer: 'It applies standard Title Case. Complex names like "McDonald" might need manual review.'}, {question: 'Can I apply to just one column?', answer: 'Currently it applies to the whole file. Use Column Manager to split if needed.'}],
@@ -622,7 +622,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'remove-duplicates',
     seo: {
       h1Title: 'Find Duplicates in Excel Column - Dedupe List',
-      metaDescription: 'Find and remove duplicates in Excel/CSV columns. Deduplicate email lists. Keep unique values..',
+      metaDescription: 'Find and remove duplicates in Excel/CSV columns. Deduplicate email lists. Keep unique values.',
       howToSteps: ['Save Excel as CSV', 'Upload to Remove Duplicates tool', 'Download unique list'],
       whyPoints: ['Dedupe Lists - Clean email/contact lists', 'First Match - Keeps original entry', 'Fast - Process large lists', 'Private - Secure data handling', 'Free - 100MB per-file limit'],
       faqs: [{question: 'Does it check all columns?', answer: 'Yes, it checks the entire row for uniqueness.'}, {question: 'Can I see the duplicates?', answer: 'Currently it removes them. To see them, use the Compare Files tool against the original.'}],
@@ -635,7 +635,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     toolSlug: 'find-replace',
     seo: {
       h1Title: 'Replace Text in Multiple Files - Batch Find & Replace',
-      metaDescription: 'Find and replace text across multiple CSV files at once. Batch edit headers or values. ',
+      metaDescription: 'Find and replace text across multiple CSV files at once. Batch edit headers or values.',
       howToSteps: ['Upload multiple CSV files', 'Enter Find and Replace text', 'Download updated files (ZIP)'],
       whyPoints: ['Batch Editing - Fix 50 files at once', 'Rename Headers - Standardize columns', 'Clean Data - Fix typos globally', 'Private - Files stay local', 'Free - No software to install'],
       faqs: [{question: 'Can I rename columns this way?', answer: 'Yes. If you find "OldName" and replace with "NewName", it will update headers too.'}, {question: 'Is it case sensitive?', answer: 'Yes, the search is case sensitive.'}],
@@ -649,7 +649,7 @@ export const LANDING_PAGES: LandingPageConfig[] = [
     indexable: false,
     seo: {
       h1Title: 'Convert Excel to Pipe Delimited Text',
-      metaDescription: 'Convert Excel to pipe-separated values (PSV). Export data with custom delimiters. ',
+      metaDescription: 'Convert Excel to pipe-separated values (PSV). Export data with custom delimiters.',
       howToSteps: ['Upload Excel file', 'Convert to CSV', 'Use Find & Replace to change commas to pipes'],
       whyPoints: ['Custom Delimiters - Create PSV files', 'Legacy Systems - Support older mainframes', 'Private - Secure processing', 'Free - 100MB per-file limit', 'Easy - Simple workflow'],
       faqs: [{question: 'Can I output directly to pipe?', answer: 'Currently we output CSV (comma). You can use our Find & Replace tool to swap commas for pipes |.'}, {question: 'Is it compatible with dataloaders?', answer: 'Yes, pipe delimited is often used for bulk data loading.'}],
@@ -697,9 +697,12 @@ export const LANDING_PAGES: LandingPageConfig[] = [
 
 export const getLandingPage = (slug: string) => LANDING_PAGES.find(p => p.slug === slug);
 
-// Only landing pages with a distinct workflow and search intent are crawlable.
-// The remaining variants still help users who have a direct link, but stay out
-// of the sitemap and carry noindex to avoid doorway-page overlap.
+// A landing page is indexable only when BOTH conditions hold:
+//   1. its slug is allowlisted in INDEXABLE_LANDING_PAGES below (the gate), and
+//   2. no per-page `indexable: false` veto is set (the kill switch).
+// Adding `indexable: true` to a page does nothing on its own — it must also be
+// added to the Set. The remaining variants stay out of the sitemap and carry
+// noindex to avoid doorway-page overlap.
 const INDEXABLE_LANDING_PAGES = new Set([
   'convert-json-array-to-csv',
   'minify-geojson',

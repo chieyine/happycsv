@@ -13,6 +13,15 @@
     --accent-strong: #2f7d57;
   }
 
+  html.dark {
+    --ink: #e6efe9;
+    --ink-muted: #9db3a9;
+    --paper: #0b1512;
+    --card: #132420;
+    --line: #233832;
+    --accent-strong: #4fa97c;
+  }
+
   html { scroll-behavior: smooth; }
 
   body {
@@ -72,6 +81,18 @@
   .glass-card { @apply border border-white/50 bg-white/80 shadow-sm backdrop-blur-md transition-all duration-300 hover:shadow-md; }
   .content-auto { content-visibility: auto; contain-intrinsic-size: 0 560px; }
   .text-balance { text-wrap: balance; }
+  .anim-fade-up { animation: anim-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .anim-fade-in { animation: anim-fade-in 260ms ease-out both; }
+}
+
+@keyframes anim-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,3 +103,85 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   Dark theme remap. The app's palette is uniform slate/emerald,
+   so instead of touching every className we remap the handful of
+   utilities used by components when <html class="dark"> is set.
+   ============================================================ */
+html.dark body {
+  background-color: var(--paper);
+  background-image: linear-gradient(rgba(230, 239, 233, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(230, 239, 233, 0.03) 1px, transparent 1px);
+  color: var(--ink);
+}
+html.dark ::selection { background: var(--accent); color: #0b1512; }
+
+html.dark .site-nav {
+  background: rgba(11, 21, 18, 0.88);
+  border-bottom-color: rgba(230, 239, 233, 0.12);
+}
+html.dark .site-nav-link:hover { background: rgba(230, 239, 233, 0.08); }
+html.dark .site-nav-link[data-active="true"] { background: #1b2c26; box-shadow: none; }
+html.dark .workspace-upload { border-color: #2c443a; background: linear-gradient(135deg, rgba(20, 34, 29, 0.85), rgba(16, 28, 24, 0.95)); }
+html.dark .workspace-upload.is-dragging { border-color: #4fa97c; background: #14261f; }
+html.dark .workspace-card input:not([type="radio"]):not([type="checkbox"]),
+html.dark .workspace-card select,
+html.dark .workspace-card textarea { background-color: #16241f; border-color: #2c443a; color: var(--ink); box-shadow: none; }
+html.dark .workspace-card label { color: #c2d2c8; }
+html.dark .workspace-card [class~="bg-slate-50"],
+html.dark .workspace-card [class~="bg-slate-50/50"] { background-color: #16241f !important; }
+html.dark .workspace-card [class~="border-slate-200"],
+html.dark .workspace-card [class~="border-slate-100"] { border-color: #2c443a !important; }
+html.dark .content-article { background-color: var(--card); border-color: var(--line); box-shadow: 0 24px 70px -46px rgba(0, 0, 0, 0.7); }
+html.dark .content-title { color: #f2f7f3; }
+html.dark .content-copy { color: #a7bcb0; }
+html.dark .content-copy a { color: #74cf96; }
+html.dark .content-button-primary { background-color: #9be15d; color: #0b1512; }
+html.dark .content-button-primary:hover { background-color: #b4ec83; }
+html.dark .content-button-secondary { border-color: #2c443a; color: #c2d2c8; }
+html.dark .content-button-secondary:hover { border-color: #4fa97c; color: #86d8a5; }
+html.dark .glass,
+html.dark .glass-card { background: rgba(18, 33, 28, 0.72); border-color: rgba(230, 239, 233, 0.12); }
+
+/* Utility remaps (see counts in audit): slate scale */
+html.dark .bg-white:not(.workspace-tool-icon) { background-color: var(--card); }
+html.dark .bg-slate-50 { background-color: #14221d; }
+html.dark .bg-slate-50\/50 { background-color: rgba(20, 34, 29, 0.5); }
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/50:hover { background-color: #1b2c26; }
+html.dark .bg-slate-100 { background-color: #1b2c26; }
+html.dark .hover\:bg-slate-100:hover { background-color: #24382f; }
+html.dark .bg-slate-200 { background-color: #24382f; }
+html.dark .hover\:bg-slate-200:hover { background-color: #2c443a; }
+html.dark .text-slate-950 { color: #f2f7f3; }
+html.dark .text-slate-900 { color: var(--ink); }
+html.dark .text-slate-800 { color: #d5e2da; }
+html.dark .text-slate-700 { color: #c2d2c8; }
+html.dark .text-slate-600 { color: #a7bcb0; }
+html.dark .text-slate-500 { color: #93a89d; }
+html.dark .text-slate-400 { color: #74897f; }
+html.dark .text-slate-300 { color: #5c7468; }
+html.dark .border-slate-300 { border-color: #2c443a; }
+html.dark .border-slate-200 { border-color: #24382f; }
+html.dark .border-slate-200\/80 { border-color: rgba(36, 56, 47, 0.8); }
+html.dark .border-slate-200\/60 { border-color: rgba(36, 56, 47, 0.6); }
+html.dark .hover\:border-slate-200:hover,
+html.dark .hover\:border-slate-300:hover { border-color: #2c443a; }
+html.dark .border-slate-100 { border-color: #1c2d27; }
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1c2d27; }
+
+/* Tinted status surfaces keep their hue but sit on dark cards */
+html.dark .bg-emerald-50 { background-color: rgba(47, 125, 87, 0.16); }
+html.dark .bg-emerald-50\/30 { background-color: rgba(47, 125, 87, 0.08); }
+html.dark .bg-emerald-50\/50 { background-color: rgba(47, 125, 87, 0.10); }
+html.dark .bg-emerald-100 { background-color: rgba(47, 125, 87, 0.28); }
+html.dark .hover\:bg-emerald-100:hover { background-color: rgba(47, 125, 87, 0.38); }
+html.dark .hover\:bg-emerald-200:hover { background-color: rgba(47, 125, 87, 0.45); }
+html.dark .bg-red-50 { background-color: rgba(220, 38, 38, 0.14); }
+html.dark .bg-amber-50 { background-color: rgba(217, 119, 6, 0.14); }
+html.dark .bg-blue-50 { background-color: rgba(37, 99, 235, 0.14); }
+html.dark .border-emerald-200 { border-color: rgba(134, 216, 165, 0.30); }
+html.dark .border-emerald-300 { border-color: rgba(134, 216, 165, 0.40); }
+html.dark .border-red-200 { border-color: rgba(248, 113, 113, 0.30); }
+html.dark .border-amber-200 { border-color: rgba(251, 191, 36, 0.30); }
+html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.30); }

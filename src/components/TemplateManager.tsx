@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
+import {
   Save, 
   FolderOpen, 
   Trash2, 
@@ -180,14 +179,10 @@ export default function TemplateManager({
             </button>
 
             {/* Template List Dropdown */}
-            <AnimatePresence>
-              {showList && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
-                >
+            {showList && (
+              <div
+                className="anim-fade-in absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
+              >
                   <div className="p-2 text-xs font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100">
                     <Settings className="w-3 h-3 inline mr-1" />
                     Saved Templates
@@ -214,9 +209,8 @@ export default function TemplateManager({
                       </div>
                     ))}
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              </div>
+            )}
           </div>
         )}
       </div>

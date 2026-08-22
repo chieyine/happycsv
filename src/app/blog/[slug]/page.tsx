@@ -10,6 +10,7 @@ import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { TableOfContents } from '@/components/TableOfContents';
 import { RelatedArticles } from '@/components/RelatedArticles';
 import { createHeadingIdGenerator } from '@/lib/headings';
+import LiveDelimiterDemo from '@/components/blog/LiveDelimiterDemo';
 import { Children, isValidElement, ReactNode } from 'react';
 import { getArticleTool } from '@/lib/article-config';
 import { getTool } from '@/lib/registry';
@@ -146,6 +147,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   h3: ({ children, ...props }) => {
                     const id = nextHeadingId(nodeText(children));
                     return <h3 id={id} {...props}>{children}</h3>;
+                  },
+                  // Fenced blocks tagged `happycsv-demo-delimiter` render as
+                  // interactive widgets instead of code samples.
+                  code: ({ className, children, ...props }) => {
+                    if (className === 'language-happycsv-demo-delimiter') return <LiveDelimiterDemo />;
+                    return <code className={className} {...props}>{children}</code>;
                   },
                 }}
               >

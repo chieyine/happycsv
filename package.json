@@ -27,7 +27,6 @@
     "@vercel/analytics": "^1.6.1",
     "apache-arrow": "^18.1.0",
     "clsx": "^2.1.0",
-    "framer-motion": "^11.0.8",
     "gray-matter": "^4.0.3",
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",

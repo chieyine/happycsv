@@ -6,7 +6,7 @@ import { PROBLEM_PAGES } from '@/lib/problem-pages';
 export const metadata: Metadata = {
   title: 'CSV and JSON Error Fixes | HappyCSV',
   description: 'Diagnose common CSV, spreadsheet, and JSON errors with concrete examples, safe repair steps, and browser-based tools.',
-  alternates: { canonical: '/fix/' },
+  alternates: { canonical: '/fix' },
 };
 
 export default function FixIndexPage() {

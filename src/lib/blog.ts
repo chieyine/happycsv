@@ -67,11 +67,17 @@ export function getAllPosts(): BlogPost[] {
   
   const posts = files
     .filter((file) => file.endsWith('.md'))
-    .map((file) => {
+    .flatMap((file) => {
       const slug = file.replace('.md', '');
       const fullPath = path.join(BLOG_DIR, file);
-      const fileContents = fs.readFileSync(fullPath, 'utf8');
-      return parsePost(slug, fileContents);
+      try {
+        const fileContents = fs.readFileSync(fullPath, 'utf8');
+        const post = parsePost(slug, fileContents);
+        return [post];
+      } catch (error) {
+        console.warn(`[blog] Skipping unreadable post "${slug}":`, error instanceof Error ? error.message : error);
+        return [];
+      }
     });
 
   // Sort by date descending

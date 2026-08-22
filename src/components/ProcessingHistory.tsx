@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import { 
   History, 
   Clock, 
@@ -146,15 +145,11 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
 
       {/* List */}
       <div className="divide-y divide-slate-100">
-        <AnimatePresence mode="popLayout">
-          {displayedHistory.map((entry, index) => (
-            <motion.div
-              key={entry.id}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="px-5 py-4 transition-colors hover:bg-[#f7f9f6]"
-            >
+        {displayedHistory.map((entry) => (
+          <div
+            key={entry.id}
+            className="anim-fade-in px-5 py-4 transition-colors hover:bg-[#f7f9f6]"
+          >
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e6f3dc]">
                   <FileText className="h-4 w-4 text-[#2f7d57]" />
@@ -188,9 +183,8 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                   <ExternalLink className="w-4 h-4" />
                 </Link>
               </div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+          </div>
+        ))}
       </div>
 
       {/* Show More */}

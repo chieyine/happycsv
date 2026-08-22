@@ -13,7 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // crawlers repeatedly re-evaluate unchanged pages.
   const siteLastModified = new Date('2026-08-15T00:00:00.000Z');
   const routes = new Map<string, MetadataRoute.Sitemap[number]>();
-  const add = (entry: MetadataRoute.Sitemap[number]) => routes.set(entry.url, entry);
+  // Keep the highest-priority entry when two sources produce the same URL
+  // (e.g. a slug that is both a registered tool and an indexable landing page).
+  const add = (entry: MetadataRoute.Sitemap[number]) => {
+    const existing = routes.get(entry.url);
+    if (!existing || (entry.priority ?? 0) > (existing.priority ?? 0)) routes.set(entry.url, entry);
+  };
 
   add({
     url: pageUrl('/'),
@@ -51,6 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   add({ url: pageUrl('/guides'), lastModified: siteLastModified, changeFrequency: 'monthly', priority: 0.7 });
   add({ url: pageUrl('/fix'), lastModified: siteLastModified, changeFrequency: 'monthly', priority: 0.8 });
+  add({ url: pageUrl('/tools'), lastModified: siteLastModified, changeFrequency: 'weekly', priority: 0.9 });
 
   PROBLEM_PAGES.forEach((page) => add({
     url: pageUrl(`/fix/${page.slug}`),

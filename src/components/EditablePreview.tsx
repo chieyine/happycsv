@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Papa from "papaparse";
-import { motion } from "framer-motion";
 import { 
   Edit3, 
   Save, 

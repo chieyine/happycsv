@@ -48,6 +48,43 @@ const groups = [
   },
 ];
 
+// Profession-based entry points: readers self-identify with a job, not a format.
+const personas = [
+  {
+    title: 'For data analysts',
+    description: 'Get exports ready for Excel, Pandas, or a database without writing scripts — profile quality, fix types and headers, then hand off clean files.',
+    links: [
+      { label: 'Prepare CSV for Pandas', href: '/blog/prepare-csv-for-pandas' },
+      { label: 'Profile data quality', href: '/tool/data-profiler' },
+      { label: 'Detect column types', href: '/tool/type-detector' },
+      { label: 'Find outliers in a metric', href: '/tool/outlier-detection' },
+      { label: 'Correlation between columns', href: '/tool/correlation-analysis' },
+    ],
+  },
+  {
+    title: 'For marketers',
+    description: 'Combine platform exports, clean contact lists, and keep CRM imports from breaking — all before the campaign deadline.',
+    links: [
+      { label: 'Merge Mailchimp exports', href: '/blog/merge-mailchimp-exports' },
+      { label: 'Facebook lead reports', href: '/blog/facebook-lead-reports' },
+      { label: 'Clean email lists', href: '/blog/clean-email-lists' },
+      { label: 'Import to HubSpot', href: '/blog/import-csv-to-hubspot' },
+      { label: 'Fix fuzzy duplicates', href: '/blog/find-fuzzy-duplicates' },
+    ],
+  },
+  {
+    title: 'For accountants',
+    description: 'Turn bank downloads and ledgers into import-ready files for QuickBooks, Xero, and Excel without retyping a single row.',
+    links: [
+      { label: 'Import transactions to QuickBooks', href: '/blog/import-transactions-quickbooks' },
+      { label: 'Standardize messy dates', href: '/tool/standardize-dates' },
+      { label: 'Convert bank CSV to Excel', href: '/tool/csv-to-excel' },
+      { label: 'Split a huge export', href: '/blog/split-large-csv-files' },
+      { label: 'Excel changing your numbers?', href: '/blog/excel-changes-numbers' },
+    ],
+  },
+];
+
 export default function GuidesPage() {
   const posts = getAllPosts();
 
@@ -80,6 +117,28 @@ export default function GuidesPage() {
               </section>
             );
           })}
+        </div>
+
+        <div className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Start from your job</h2>
+          <p className="mt-2 max-w-3xl text-[#60716d]">The fastest route is the one that matches what you do all day. Each path chains guides and tools in the order you will actually need them.</p>
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {personas.map((persona) => (
+              <section key={persona.title} className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7">
+                <h3 className="text-lg font-bold text-[#10211f]">{persona.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#60716d]">{persona.description}</p>
+                <ul className="mt-4 space-y-2">
+                  {persona.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2f7d57] hover:underline">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
         </div>
 
         <div className="mt-12 rounded-[1.75rem] bg-[#dff2bd] p-8">

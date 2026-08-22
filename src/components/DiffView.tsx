@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Papa from "papaparse";
-import { motion } from "framer-motion";
 import { 
   GitCompare, 
   Plus, 
@@ -122,17 +121,15 @@ export default function DiffView({ originalFile, modifiedData, headers, classNam
       ) : (
         <div className="space-y-2 max-h-[400px] overflow-y-auto">
           {changedRows.slice(0, 50).map((row, idx) => (
-            <motion.div
+            <div
               key={idx}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.02 }}
               className={cn(
-                "p-3 rounded-lg border text-sm",
+                "anim-fade-up p-3 rounded-lg border text-sm",
                 row.type === 'added' && "bg-emerald-50 border-emerald-200",
                 row.type === 'removed' && "bg-red-50 border-red-200",
                 row.type === 'modified' && "bg-amber-50 border-amber-200"
               )}
+              style={{ animationDelay: `${idx * 20}ms` }}
             >
               <div className="flex items-center gap-2 mb-2 text-xs font-medium">
                 {row.type === 'added' && <Plus className="w-3 h-3 text-emerald-600" />}
@@ -170,9 +167,9 @@ export default function DiffView({ originalFile, modifiedData, headers, classNam
                   {headers.map(h => row.original?.[h]).filter(Boolean).join(' | ')}
                 </div>
               )}
-            </motion.div>
+            </div>
           ))}
-          
+
           {changedRows.length > 50 && (
             <div className="text-center text-sm text-slate-500 py-2">
               + {changedRows.length - 50} more changes

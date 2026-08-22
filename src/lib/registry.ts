@@ -438,7 +438,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
     action: "REPAIR_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-green-500",
     category: "Optimize & Repair"
   },
@@ -451,7 +450,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "FIX_ENCODING",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-green-500",
     category: "Optimize & Repair"
   },
@@ -464,7 +462,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/json': ['.json'] },
     action: "MINIFY_JSON",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-green-500",
     category: "Optimize & Repair"
   },
@@ -524,7 +521,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_XML",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -537,7 +533,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/xml': ['.xml'], 'application/xml': ['.xml'] },
     action: "XML_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -550,7 +545,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_PDF",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -563,7 +557,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_TSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -576,7 +569,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/markdown': ['.md'], 'text/plain': ['.txt'] },
     action: "MARKDOWN_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -589,7 +581,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/html': ['.html', '.htm'] },
     action: "HTML_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -602,7 +593,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/yaml': ['.yaml', '.yml'] },
     action: "YAML_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -615,7 +605,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_LATEX",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -628,7 +617,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_PHP",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -641,7 +629,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_RUBY",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -658,7 +645,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SQL_CREATE_TABLE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-cyan-600",
     category: "Convert"
   },
@@ -671,7 +657,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SQL_UPDATE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-cyan-600",
     category: "Convert"
   },
@@ -684,7 +669,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SQL_DELETE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-cyan-600",
     category: "Convert"
   },
@@ -697,7 +681,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/sql': ['.sql'], 'text/plain': ['.txt'] },
     action: "SQL_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-cyan-600",
     category: "Convert"
   },
@@ -814,7 +797,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "REMOVE_EMPTY_COLS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -827,7 +809,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "ADD_ROW_NUMBERS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -840,7 +821,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "REVERSE_ROWS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -853,7 +833,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SORT",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -866,7 +845,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "FILTER",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -879,7 +857,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SAMPLE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -892,7 +869,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "HEAD_TAIL",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -957,7 +933,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/json': ['.json'] },
     action: "PRETTIFY_JSON",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -970,7 +945,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "REGEX_REPLACE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -983,7 +957,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
     action: "EXTRACT_EMAILS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -996,7 +969,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
     action: "EXTRACT_PHONES",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -1009,7 +981,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
     action: "EXTRACT_URLS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -1022,7 +993,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/json': ['.json'] },
     action: "VALIDATE_JSON",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -1035,7 +1005,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "VALIDATE_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-emerald-600",
     category: "Developer"
   },
@@ -1076,7 +1045,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "REDACT",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-slate-600",
     category: "Security"
   },
@@ -1089,7 +1057,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "GDPR_REMOVE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-slate-600",
     category: "Security"
   },
@@ -1106,7 +1073,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "UNIX_TIMESTAMP",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-amber-500",
     category: "Productivity"
   },
@@ -1119,7 +1085,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "NUMBER_FORMAT",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-amber-500",
     category: "Productivity"
   },
@@ -1156,7 +1121,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SLUGIFY",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-amber-500",
     category: "Productivity"
   },
@@ -1430,16 +1394,5 @@ export const TOOLS: ToolConfig[] = [
   }
 ];
 
-// Batch processing is opt-in at runtime. Keep the registry honest for actions
-// that intentionally operate on one input or on a multi-file comparison.
-const WORKER_BATCH_ACTIONS = new Set<ToolAction>([
-  'DEDUPE','FUZZY_DEDUPE','EXCEL_TO_CSV','CSV_TO_EXCEL','JSON_TO_CSV','CSV_TO_JSON','CSV_TO_SQL',
-  'PDF_TO_CSV','IMAGE_TO_EXCEL','CSV_TO_MARKDOWN','CSV_TO_HTML','CSV_TO_YAML','TSV_TO_CSV',
-  'FIND_REPLACE','CASE_CONVERT','TRIM_WHITESPACE','TRANSPOSE','REMOVE_EMPTY_ROWS','STANDARDIZE_DATES',
-  'COLUMN_MANAGER','ANONYMIZE','HASH_DATA','SMART_SPLIT'
-]);
-TOOLS.forEach(tool => {
-  if (tool.supportsBatch && !WORKER_BATCH_ACTIONS.has(tool.action)) delete tool.supportsBatch;
-});
 
 export const getTool = (slug: string) => TOOLS.find(t => t.slug === slug);
