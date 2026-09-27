@@ -1,9 +1,8 @@
+import Analytics from "@/components/Analytics";
+import Navbar from "@/components/Navbar";
+import { serializeJsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Analytics from "@/components/Analytics";
-import WebVitals from "@/components/WebVitals";
-import { serializeJsonLd } from "@/lib/json-ld";
 import "../styles/globals.css";
 
 export const metadata: Metadata = {
@@ -87,12 +86,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <div id="main-content" tabIndex={-1}>{children}</div>
         <Analytics />
-        <WebVitals />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
         />
-        <footer className="mt-20 border-t border-[#dfe7e2] bg-[#10211f] text-slate-300">
+        <footer className="mt-20 border-t border-line bg-[#10211f] text-slate-300">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
             <div><p className="text-lg font-semibold tracking-[-0.04em] text-white">Happy<span className="text-[#b6ed76]">CSV</span></p><p className="mt-2 max-w-xs text-sm leading-6 text-slate-400">A private, browser-first workspace for better data work.</p><p className="mt-6 text-xs text-slate-500">© {new Date().getFullYear()} HappyCSV</p></div>
             <div className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm">

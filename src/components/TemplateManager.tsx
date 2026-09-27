@@ -1,29 +1,30 @@
 "use client";
+import type { ToolOptions } from '@/lib/tools/types';
 
-import { useState, useEffect } from "react";
-import {
-  Save, 
-  FolderOpen, 
-  Trash2, 
-  Plus,
-  Check,
-  X,
-  Settings
-} from "lucide-react";
+import { reusableOptions } from "@/lib/tool-options";
 import { cn } from "@/lib/utils";
+import {
+Check,
+FolderOpen,
+Save,
+Settings,
+Trash2,
+X
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface Template {
   id: string;
   name: string;
   toolSlug: string;
-  options: Record<string, unknown>;
+  options: ToolOptions;
   createdAt: number;
 }
 
 interface TemplateManagerProps {
   toolSlug: string;
-  currentOptions: Record<string, unknown>;
-  onApplyTemplate: (options: Record<string, unknown>) => void;
+  currentOptions: ToolOptions;
+  onApplyTemplate: (options: ToolOptions) => void;
   className?: string;
 }
 
@@ -56,7 +57,10 @@ function getTemplates(): Template[] {
     const data = localStorage.getItem(STORAGE_KEY);
     if (!data) return [];
     const parsed: unknown = JSON.parse(data);
-    return Array.isArray(parsed) ? parsed.filter(isTemplate).slice(0, MAX_TEMPLATES) : [];
+    const templates = Array.isArray(parsed) ? parsed.filter(isTemplate).slice(0, MAX_TEMPLATES) : [];
+    const cleaned = templates.map((template) => ({ ...template, options: reusableOptions(template.options) as ToolOptions }));
+    if (JSON.stringify(cleaned) !== JSON.stringify(templates)) saveTemplates(cleaned);
+    return cleaned;
   } catch {
     return [];
   }
@@ -95,7 +99,7 @@ export default function TemplateManager({
       id: createTemplateId(),
       name,
       toolSlug,
-      options: { ...currentOptions },
+      options: reusableOptions(currentOptions) as ToolOptions,
       createdAt: Date.now()
     };
     
@@ -113,12 +117,12 @@ export default function TemplateManager({
   };
 
   const handleApply = (template: Template) => {
-    onApplyTemplate(template.options);
+    onApplyTemplate(reusableOptions(template.options));
     setShowList(false);
   };
 
   // Don't show if no configurable options
-  if (Object.keys(currentOptions).length === 0 && templates.length === 0) {
+  if (Object.keys(reusableOptions(currentOptions)).length === 0 && templates.length === 0) {
     return null;
   }
 
@@ -126,12 +130,13 @@ export default function TemplateManager({
     <div className={cn("relative", className)}>
       <div className="flex items-center gap-2">
         {/* Save Button */}
-        {Object.keys(currentOptions).length > 0 && (
+        {Object.keys(reusableOptions(currentOptions)).length > 0 && (
           <div className="relative">
             {isNaming ? (
               <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-1 shadow-lg">
                 <input
                   type="text"
+                  aria-label="Template name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="Template name..."
@@ -202,7 +207,7 @@ export default function TemplateManager({
                         <button
                           onClick={() => handleDelete(template.id)}
                           aria-label={`Delete ${template.name}`}
-                          className="p-1 opacity-0 group-hover:opacity-100 hover:text-red-500 transition-all"
+                          className="p-1 text-slate-500 hover:text-red-500 transition-all"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>

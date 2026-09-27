@@ -1,9 +1,9 @@
 "use client";
 
-import Link from 'next/link';
-import { ArrowUpRight, FileSpreadsheet } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { ArrowUpRight, FileSpreadsheet } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
@@ -18,7 +18,7 @@ export default function Navbar() {
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#10211f] text-[#b6ed76] shadow-sm transition-transform group-hover:-rotate-3">
             <FileSpreadsheet className="h-5 w-5" strokeWidth={2.2} />
           </span>
-          <span className="text-[1.1rem] font-bold tracking-[-0.04em] text-[#10211f]">Happy<span className="text-[#2f7d57]">CSV</span></span>
+          <span className="text-[1.1rem] font-bold tracking-[-0.04em] text-ink">Happy<span className="text-accent">CSV</span></span>
         </Link>
 
         <div className="flex items-center gap-1.5">
@@ -29,8 +29,8 @@ export default function Navbar() {
             <NavLink href="/fix" active={pathname?.startsWith('/fix')}>Error fixes</NavLink>
             <NavLink href="/blog" active={pathname?.startsWith('/blog')}>Journal</NavLink>
           </div>
-          <Link href="/tool/merge-csv" className="ml-2 inline-flex items-center gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">
-            Open a tool <ArrowUpRight className="h-4 w-4 text-[#b6ed76]" />
+          <Link href="/tools" className="ml-2 inline-flex items-center gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">
+            All tools <ArrowUpRight className="h-4 w-4 text-[#b6ed76]" />
           </Link>
           <div className="ml-1.5 pointer-events-auto">
             <ThemeToggle />

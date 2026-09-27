@@ -29,7 +29,7 @@ export const BATCH_FOUR_PROBLEM_PAGES: ProblemPage[] = [
     caution: 'Flattening deeply nested transactional data into one table can duplicate parent values and distort totals.', relatedArticles: ['convert-json-to-csv', 'csv-to-json'],
   },
   {
-    slug: 'xml-to-csv-nested-elements', title: 'Convert Nested XML to CSV with the Correct Record Path', description: 'Select the repeating XML element that represents a row and handle attributes, namespaces and nested children deliberately.', eyebrow: 'XML conversion problem', toolSlug: 'xml-to-csv',
+    slug: 'xml-to-csv-nested-elements', title: 'Prepare Nested XML Records for CSV Conversion', description: 'Prepare XML with one root containing records. Preserve attributes and nested fields; mixed text and child elements require a source change.', eyebrow: 'XML conversion problem', toolSlug: 'xml-to-csv',
     diagnosis: 'XML does not define a natural table. The converter must identify a repeating record element and map its child text or attributes to columns. Selecting too high a node produces one giant row; selecting too low loses parent context.',
     causes: ['The repeating record path is unclear.', 'Namespaces change element names.', 'Values are stored in attributes.', 'Nested child collections require separate tables.'],
     example: { label: 'Record selection', bad: 'Treat the document root as one CSV row', good: 'Use each repeating <product> element as a row and map its fields' },
@@ -92,7 +92,7 @@ export const BATCH_FOUR_PROBLEM_PAGES: ProblemPage[] = [
     caution: 'Combining values into one cell may make later re-import ambiguous if the delimiter can also appear in the value.', relatedArticles: ['convert-csv-to-vcf', 'how-to-clean-csv-data'],
   },
   {
-    slug: 'ics-to-csv-recurring-events', title: 'Convert Recurring ICS Events to CSV Correctly', description: 'Decide whether to export recurrence rules or expanded event instances when converting an iCalendar file to CSV.', eyebrow: 'iCalendar conversion problem', toolSlug: 'ics-to-csv',
+    slug: 'ics-to-csv-recurring-events', title: 'Convert Recurring ICS Events to CSV Correctly', description: 'Export one CSV row per ICS event record, preserving recurrence rules and timezone definitions without expanding occurrences.', eyebrow: 'iCalendar conversion problem', toolSlug: 'ics-to-csv',
     diagnosis: 'A recurring calendar event may be stored as one VEVENT with an RRULE plus exception records. CSV can represent the rule as text or expand occurrences over a chosen date range. These outputs answer different questions and have different row counts.',
     causes: ['The RRULE was treated as one ordinary event.', 'Exceptions and cancellations were ignored.', 'No expansion date range was chosen.', 'Time-zone transitions shift occurrences.'],
     example: { label: 'Recurrence policy', bad: 'Assume one VEVENT equals one real-world occurrence', good: 'Export the RRULE or expand instances over a documented date window' },

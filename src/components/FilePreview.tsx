@@ -1,9 +1,10 @@
 "use client";
+import { createProcessingRunner, type ProcessingRunner } from '@/lib/processing/runner';
 
-import { useState, useEffect } from "react";
-import Papa from "papaparse";
-import { Loader2, FileSpreadsheet, AlertCircle, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AlertCircle, FileSpreadsheet, Loader2, Search } from "lucide-react";
+import Papa from "papaparse";
+import { useEffect, useState } from "react";
 
 interface FilePreviewProps {
   file: File;
@@ -21,7 +22,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
   useEffect(() => {
     if (!file) return;
     let cancelled = false;
-    let excelWorker: Worker | null = null;
+    let excelWorker: ProcessingRunner | null = null;
     setLoading(true);
     setError(null);
     setData([]);
@@ -56,7 +57,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
         file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
         /\.(xlsx|xls)$/i.test(file.name)
       ) {
-          excelWorker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+          excelWorker = createProcessingRunner();
           excelWorker.onmessage = (event) => {
             if (cancelled) return;
             if (event.data.status === 'INSPECTED') {
@@ -137,7 +138,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">File Preview</span>
         <div className="flex items-center gap-3">
-          {interactive && <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search rows" className="w-28 bg-transparent outline-none placeholder:text-slate-400" /></label>}
+          {interactive && <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search preview rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview rows" className="w-28 bg-transparent outline-none placeholder:text-slate-400" /></label>}
           <span className="text-xs text-slate-400">{file.name}</span>
         </div>
       </div>
@@ -166,9 +167,9 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
         </table>
       </div>
       {interactive && search && <div className="border-t border-slate-200 bg-emerald-50 px-4 py-2 text-center text-xs text-emerald-700">Showing {visibleRows.length} matching row(s)</div>}
-      {!interactive && rows.length >= maxRows && (
+      {rows.length >= maxRows && (
         <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
-          <span className="text-xs text-slate-400 italic">Showing first {maxRows} rows</span>
+          <span className="text-xs text-slate-400 italic">Preview limited to the first {maxRows} rows{interactive ? "; search covers these rows only" : ""}</span>
         </div>
       )}
     </div>

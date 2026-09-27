@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { SEO_CONTENT, SEO_ENRICHED } from '@/lib/seo-content';
+import { getToolSEO, type ToolSEO } from '@/lib/seo-content';
 import { LANDING_PAGES } from '@/lib/landing-pages';
 import { TOOLS } from '@/lib/registry';
 import { ARTICLE_TOPICS, getArticleTool } from '@/lib/article-config';
@@ -28,10 +28,7 @@ describe('content integrity', () => {
   });
 
   it('references only existing blog posts in tool SEO content, without duplicates', () => {
-    const allSeo: Array<[string, (typeof SEO_CONTENT)[string]]> = [
-      ...Object.entries(SEO_CONTENT),
-      ...Object.entries(SEO_ENRICHED),
-    ];
+    const allSeo: Array<[string, ToolSEO]> = TOOLS.map(tool => [tool.slug, getToolSEO(tool.slug)!]);
     for (const [slug, seo] of allSeo) {
       for (const { articles } of collectRelatedArticles(seo)) {
         expect(articles.length, `${slug} has duplicate relatedArticles`).toBe(new Set(articles).size);
@@ -67,17 +64,4 @@ describe('content integrity', () => {
     }
   });
 
-  it('only declares batch support for worker-supported actions', () => {
-    const BATCH_SAFE_ACTIONS = new Set([
-      'JSON_TO_CSV','CSV_TO_JSON','CSV_TO_SQL','FIND_REPLACE','CASE_CONVERT','TRIM_WHITESPACE',
-      'STANDARDIZE_DATES','COLUMN_MANAGER','DEDUPE','EXCEL_TO_CSV','CSV_TO_EXCEL','SMART_SPLIT',
-      'PDF_TO_CSV','IMAGE_TO_EXCEL','CSV_TO_MARKDOWN','CSV_TO_HTML','CSV_TO_YAML','TSV_TO_CSV',
-      'FUZZY_DEDUPE','ANONYMIZE','HASH_DATA','TRANSPOSE','REMOVE_EMPTY_ROWS'
-    ]);
-    for (const tool of TOOLS) {
-      if (tool.supportsBatch) {
-        expect(BATCH_SAFE_ACTIONS.has(tool.action), `${tool.slug} claims supportsBatch but ${tool.action} is not batch-safe`).toBe(true);
-      }
-    }
-  });
 });

@@ -1,17 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { 
-  History, 
-  Clock, 
-  FileText, 
-  Trash2,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp
-} from "lucide-react";
 import { cn, formatBytes } from "@/lib/utils";
+import {
+ChevronDown,
+ChevronUp,
+Clock,
+ExternalLink,
+FileText,
+History
+} from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 interface HistoryEntry {
   id: string;
@@ -127,11 +126,11 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
   if (history.length === 0) return null;
 
   return (
-    <div className={cn("overflow-hidden rounded-[1.5rem] border border-[#dfe7e2] bg-white/80", className)}>
+    <div className={cn("overflow-hidden rounded-[1.5rem] border border-line bg-white/80", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#dfe7e2] bg-[#f7f9f6] px-5 py-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-[#263b37]">
-          <History className="h-4 w-4 text-[#2f7d57]" />
+      <div className="flex items-center justify-between border-b border-line bg-paper px-5 py-4">
+        <div className="flex items-center gap-2 text-sm font-bold text-ink">
+          <History className="h-4 w-4 text-accent" />
           Recent work
         </div>
         <button
@@ -148,16 +147,16 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
         {displayedHistory.map((entry) => (
           <div
             key={entry.id}
-            className="anim-fade-in px-5 py-4 transition-colors hover:bg-[#f7f9f6]"
+            className="anim-fade-in px-5 py-4 transition-colors hover:bg-paper"
           >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e6f3dc]">
-                  <FileText className="h-4 w-4 text-[#2f7d57]" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-soft">
+                  <FileText className="h-4 w-4 text-accent" />
                 </div>
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-[#263b37]">
+                    <span className="truncate text-sm font-semibold text-ink">
                       {entry.fileName}
                     </span>
                     <span className="text-xs text-slate-400">
@@ -176,7 +175,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                 
                 <Link
                   href={`/tool/${entry.toolSlug}`}
-                  className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#2f7d57]"
+                  className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-accent"
                   title="Open tool"
                   aria-label={`Open ${entry.toolTitle}`}
                 >
@@ -192,7 +191,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="flex w-full items-center justify-center gap-1 border-t border-[#dfe7e2] px-4 py-3 text-sm text-slate-500 transition hover:bg-[#f7f9f6] hover:text-[#2f7d57]"
+          className="flex w-full items-center justify-center gap-1 border-t border-line px-4 py-3 text-sm text-slate-500 transition hover:bg-paper hover:text-accent"
         >
           {expanded ? (
             <>

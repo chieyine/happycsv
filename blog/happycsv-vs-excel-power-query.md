@@ -72,4 +72,4 @@ It ships with Excel and Power BI Desktop, so it is "free" where those licenses e
 For simple transformations, yes: repeatable cleanup runs from shared setup links. Multi-source modeling stays in Power Query's court.
 
 **Which handles bigger files?**
-Power Query streams intelligently but lands results in a grid with hard limits. Browser tools process up to 100MB per file without ever touching a grid.
+Power Query streams intelligently but lands results in a grid with hard limits. HappyCSV accepts CSV files up to 100 MB and Excel workbooks up to 20 MB. Row, column, expanded-file, output, and processing-time limits also apply.

@@ -1,8 +1,31 @@
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteRule ^index\.html$ - [L]
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
+# Generated from vercel.json by npm run host:sync
+Options -MultiViews
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://vitals.vercel-insights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+</IfModule>
+
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/blog/convert-ndjson-to-csv/?$ /tool/ndjson-to-csv/
+  RedirectMatch 301 ^/blog/convert-parquet-to-csv/?$ /tool/parquet-to-csv/
+  RedirectMatch 301 ^/blog/csv-viewer-vs-editor/?$ /blog/how-to-open-csv-files/
+  RedirectMatch 301 ^/blog/convert-vcf-to-csv/?$ /tool/vcf-to-csv/
+  RedirectMatch 301 ^/blog/convert-tsv-to-csv/?$ /tool/tsv-to-csv/
+  RedirectMatch 301 ^/blog/convert-csv-to-html/?$ /tool/csv-to-html/
+  RedirectMatch 301 ^/blog/convert-csv-to-markdown/?$ /tool/csv-to-markdown/
+  RedirectMatch 301 ^/blog/convert-csv-to-yaml/?$ /tool/csv-to-yaml/
+  RedirectMatch 301 ^/blog/convert-csv-to-excel-formatting/?$ /tool/csv-to-excel/
+  RedirectMatch 301 ^/blog/remove-empty-rows-csv/?$ /tool/remove-empty-rows/
+  RedirectMatch 301 ^/blog/combine-csv-multiple-folders/?$ /blog/merge-multiple-csv-files/
+  RedirectMatch 301 ^/blog/convert-multi-sheet-excel-to-csv/?$ /blog/convert-excel-to-csv/
+  RedirectMatch 301 ^/blog/best-free-csv-viewers/?$ /blog/how-to-open-csv-files/
+  RedirectMatch 301 ^/blog/batch-convert-excel-to-csv/?$ /blog/convert-excel-to-csv/
+  RedirectMatch 301 ^/blog/convert-csv-to-xml/?$ /tool/csv-to-xml/
+  RedirectMatch 301 ^/blog/split-csv-by-date/?$ /tool/split-csv-by-date/
 </IfModule>

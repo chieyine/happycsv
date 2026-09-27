@@ -1,29 +1,31 @@
 "use client";
 
+import { MAX_FILE_SIZE } from "@/lib/constants";
+import { cn, formatBytes } from "@/lib/utils";
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
+closestCenter,
+DndContext,
+DragEndEvent,
+KeyboardSensor,
+PointerSensor,
+useSensor,
+useSensors,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
+arrayMove,
+SortableContext,
+sortableKeyboardCoordinates,
+useSortable,
+verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, X, FileText, Plus } from "lucide-react";
-import { cn, formatBytes } from "@/lib/utils";
+import { FileText, GripVertical, Plus, X } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 
 interface FileQueueProps {
   files: File[];
   onFilesChange: (files: File[]) => void;
+  onError: (message: string) => void;
   accepts: Record<string, string[]>;
   maxFiles: number;
   showOrder?: boolean;
@@ -111,6 +113,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
 export default function FileQueue({ 
   files, 
   onFilesChange, 
+  onError,
   accepts, 
   maxFiles,
   showOrder = false,
@@ -148,16 +151,29 @@ export default function FileQueue({
 
   function handleAddFiles(newFiles: File[]) {
     const combined = [...files, ...newFiles];
-    // Limit to maxFiles
-    const limited = combined.slice(0, maxFiles);
-    onFilesChange(limited);
+    if (!newFiles.length) return;
+    if (combined.length > maxFiles) {
+      onError(`Choose at most ${maxFiles} files.`);
+      return;
+    }
+    onFilesChange(combined);
   }
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop: handleAddFiles,
+    onDrop: (accepted, rejected) => {
+      if (rejected.length) {
+        onError(rejected[0].errors[0]?.code === 'file-too-large'
+          ? 'Files must be 100 MB or smaller.'
+          : 'Some files were not accepted. Check the file type and remaining file limit.');
+        return;
+      }
+      handleAddFiles(accepted);
+    },
     accept: accepts,
     multiple: true,
     maxFiles: Math.max(0, maxFiles - files.length),
+    maxSize: MAX_FILE_SIZE,
+    disabled: files.length >= maxFiles,
     noClick: false,
     noDrag: false,
   });

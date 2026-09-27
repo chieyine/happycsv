@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "types": [],
+    "plugins": [],
+    "tsBuildInfoFile": ".next/cache/worker.tsbuildinfo"
+  },
+  "include": ["src/lib/workers/**/*.ts", "src/types/**/*.d.ts"],
+  "exclude": ["node_modules"]
+}

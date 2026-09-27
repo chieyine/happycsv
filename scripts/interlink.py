@@ -86,7 +86,7 @@ def link_content(content, current_filename):
     
     all_keywords = []
     for filename, phrases in LINK_MAP.items():
-        if filename == current_filename:
+        if filename == current_filename or not os.path.isfile(os.path.join(BLOG_DIR, filename)):
             continue
         for phrase in phrases:
             all_keywords.append((phrase, filename))

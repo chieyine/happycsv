@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { serializeJsonLd } from '@/lib/json-ld';
+import Link from 'next/link';
 
 export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
   const breadcrumbSchema = {

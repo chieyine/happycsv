@@ -6,7 +6,7 @@ on:
 
 jobs:
   indexnow:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && (github.event.deployment.production_environment == true || github.event.deployment.environment == 'Production'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

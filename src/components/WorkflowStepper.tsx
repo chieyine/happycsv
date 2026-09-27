@@ -12,7 +12,7 @@ const STEPS = [
 
 export default function WorkflowStepper({ currentStep }: WorkflowStepperProps) {
   return (
-    <ol aria-label="Workflow progress" className="mx-auto mb-7 flex max-w-3xl items-center gap-2 rounded-2xl border border-[#dfe7e2] bg-white/70 p-2">
+    <ol aria-label="Workflow progress" className="mx-auto mb-7 flex max-w-3xl items-center gap-2 rounded-2xl border border-line bg-white/70 p-2">
       {STEPS.map(([label, description], index) => {
         const step = index + 1;
         const active = currentStep >= step;
@@ -27,7 +27,7 @@ export default function WorkflowStepper({ currentStep }: WorkflowStepperProps) {
               {complete ? <Check className="h-4 w-4" aria-hidden="true" /> : step}
             </div>
             <div className="hidden min-w-0 sm:block">
-              <p className={`truncate text-xs font-bold uppercase tracking-[0.12em] ${active ? "text-[#263b37]" : "text-slate-400"}`}>{label}</p>
+              <p className={`truncate text-xs font-bold uppercase tracking-[0.12em] ${active ? "text-ink" : "text-slate-400"}`}>{label}</p>
               <p className="truncate text-[11px] text-slate-400">{description}</p>
             </div>
             {step < STEPS.length && <div className={`h-px flex-1 ${complete ? "bg-[#9acfb0]" : "bg-slate-200"}`} aria-hidden="true" />}

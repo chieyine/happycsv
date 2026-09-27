@@ -1,12 +1,53 @@
-import { 
-  Merge, FileJson, Eraser, Split, FileSpreadsheet, 
-  FileDiff, Database, FileCode, Type, Scissors, 
-  Settings, Shield, Lock, Search, RefreshCw, FileImage, FileText, LucideIcon,
-  Calculator, BarChart3, Filter, ArrowUpDown, Shuffle, Hash, 
-  Mail, Phone, Link, Braces, CheckCircle, AlertTriangle, Clock,
-  DollarSign, Ruler, Binary, Table, FileX, PlusCircle, ArrowDownUp,
-  Percent, Eye, EyeOff, Zap, Sparkles, Code, FileOutput, Globe, Edit3, Contact, Calendar
+import {
+AlertTriangle,
+ArrowDownUp,
+ArrowUpDown,
+BarChart3,
+Binary,
+Braces,
+Calculator,
+Calendar,
+CheckCircle,
+Clock,
+Code,
+Contact,
+Database,
+DollarSign,
+Edit3,
+Eraser,
+Eye,EyeOff,
+FileCode,
+FileDiff,
+FileImage,
+FileJson,
+FileOutput,
+FileSpreadsheet,
+FileText,
+FileX,
+Filter,
+Globe,
+Hash,
+Link,
+Lock,
+LucideIcon,
+Mail,
+Merge,
+Percent,
+Phone,
+PlusCircle,
+RefreshCw,
+Ruler,
+Scissors,
+Search,
+Settings,Shield,
+Shuffle,
+Sparkles,
+Split,
+Table,
+Type,
+Zap
 } from 'lucide-react';
+import { capabilities, supportsBatch } from './tools/spec';
 
 export const ICON_MAP: Record<string, LucideIcon> = {
   'Merge': Merge,
@@ -59,42 +100,8 @@ export const ICON_MAP: Record<string, LucideIcon> = {
   'Calendar': Calendar
 };
 
-export type ToolAction = 
-  // Existing actions
-  | "MERGE" | "SPLIT_ROWS" | "SPLIT_COLUMN" | "DEDUPE" | "COMPARE" 
-  | "EXCEL_TO_CSV" | "CSV_TO_EXCEL" | "JSON_TO_CSV" | "CSV_TO_JSON" | "CSV_TO_SQL" 
-  | "FIND_REPLACE" | "CASE_CONVERT" | "TRIM_WHITESPACE" | "STANDARDIZE_DATES" | "COLUMN_MANAGER"
-  | "REPAIR_CSV" | "FIX_ENCODING" | "MINIFY_JSON"
-  | "ANONYMIZE" | "HASH_DATA"
-  | "SMART_SPLIT" | "PDF_TO_CSV" | "IMAGE_TO_EXCEL"
-  | "TRANSPOSE" | "REMOVE_EMPTY_ROWS"
-  | "CSV_TO_MARKDOWN" | "CSV_TO_HTML" | "CSV_TO_YAML" | "TSV_TO_CSV" | "FUZZY_DEDUPE"
-  // New conversion actions
-  | "CSV_TO_XML" | "XML_TO_CSV" | "CSV_TO_PDF" | "CSV_TO_TSV"
-  | "MARKDOWN_TO_CSV" | "HTML_TO_CSV" | "YAML_TO_CSV"
-  | "CSV_TO_LATEX" | "CSV_TO_PHP" | "CSV_TO_RUBY"
-  // New SQL/Database actions
-  | "SQL_CREATE_TABLE" | "SQL_UPDATE" | "SQL_DELETE" | "SQL_TO_CSV"
-  // New Data Analysis actions
-  | "COLUMN_STATS" | "DATA_PROFILE" | "FREQUENCY" | "CORRELATION"
-  | "OUTLIERS" | "QUALITY_SCORE" | "TYPE_DETECT" | "MISSING_VALUES"
-  // New Advanced Operations actions
-  | "REMOVE_EMPTY_COLS" | "ADD_ROW_NUMBERS" | "REVERSE_ROWS" | "SORT"
-  | "FILTER" | "SAMPLE" | "HEAD_TAIL" | "PIVOT" | "UNPIVOT" | "CALCULATE"
-  // New Developer Tools actions
-  | "MOCK_DATA" | "PRETTIFY_JSON" | "REGEX_REPLACE" | "EXTRACT_EMAILS"
-  | "EXTRACT_PHONES" | "EXTRACT_URLS" | "VALIDATE_JSON" | "VALIDATE_CSV"
-  // New Security actions
-  | "ENCRYPT" | "DECRYPT" | "REDACT" | "GDPR_REMOVE"
-  // New Productivity actions
-  | "UNIX_TIMESTAMP" | "NUMBER_FORMAT" | "CURRENCY_CONVERT" | "UNIT_CONVERT" | "SLUGIFY"
-  // Workspace, diagnostics, joins, and adjacent format workflows
-  | "CSV_VIEW" | "CSV_EDIT" | "JOIN" | "CSV_DIAGNOSTIC"
-  | "CSV_TO_VCF" | "VCF_TO_CSV" | "CSV_TO_NDJSON" | "NDJSON_TO_CSV"
-  | "CSV_TO_GEOJSON" | "GEOJSON_TO_CSV" | "CSV_TO_ICS" | "ICS_TO_CSV"
-  | "CSV_TO_SQLITE" | "CSV_TO_PARQUET" | "PARQUET_TO_CSV"
-  | "CSV_TO_SCHEMA" | "FORMULA_SCAN" | "CSV_REDELIMITER"
-  | "CSV_STATS" | "CSV_UNIQUE_VALUES" | "CSV_FIX_HEADERS" | "CSV_DUPLICATE_COLUMNS";
+import type { ToolAction } from './tools/types';
+export type { ToolAction } from './tools/types';
 
 export type ToolCategory = "Organize" | "Convert" | "Edit & Clean" | "Optimize & Repair" | "Security" | "Data Analysis" | "Developer" | "Productivity";
 
@@ -113,7 +120,7 @@ export interface ToolConfig {
   category: ToolCategory;
 }
 
-export const TOOLS: ToolConfig[] = [
+const definitions: ToolConfig[] = [
   // 1. Organize Data
   {
     slug: "merge-csv",
@@ -160,7 +167,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "DEDUPE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-blue-500",
     category: "Organize"
   },
@@ -185,7 +191,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "FUZZY_DEDUPE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-blue-500",
     category: "Organize"
   },
@@ -200,7 +205,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
     action: "EXCEL_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -208,12 +212,11 @@ export const TOOLS: ToolConfig[] = [
     slug: "csv-to-excel",
     title: "CSV to Excel",
     seoTitle: "Convert CSV to Excel | HappyCSV",
-    description: "Convert CSV files to Excel (.xlsx) format with proper formatting.",
+    description: "Convert CSV files to an Excel (.xlsx) workbook while keeping cell values as text.",
     icon: 'FileSpreadsheet',
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_EXCEL",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -226,7 +229,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/json': ['.json'] },
     action: "JSON_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -239,7 +241,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_JSON",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -252,7 +253,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_SQL",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -265,7 +265,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'application/pdf': ['.pdf'] },
     action: "PDF_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -278,7 +277,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/webp': ['.webp'] },
     action: "IMAGE_TO_EXCEL",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -291,7 +289,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_MARKDOWN",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -304,7 +301,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_HTML",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -317,7 +313,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_YAML",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -330,7 +325,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/tab-separated-values': ['.tsv'], 'text/plain': ['.txt'] },
     action: "TSV_TO_CSV",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-orange-500",
     category: "Convert"
   },
@@ -340,12 +334,11 @@ export const TOOLS: ToolConfig[] = [
     slug: "find-replace",
     title: "Find & Replace",
     seoTitle: "Find and Replace in CSV | HappyCSV",
-    description: "Bulk replace text across the entire file.",
+    description: "Replace matching text in CSV data cells while keeping headers unchanged.",
     icon: 'Search',
     accepts: { 'text/csv': ['.csv'] },
     action: "FIND_REPLACE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -358,7 +351,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "CASE_CONVERT",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -371,7 +363,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "TRIM_WHITESPACE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -384,7 +375,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "TRANSPOSE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -397,7 +387,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "REMOVE_EMPTY_ROWS",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -410,7 +399,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "STANDARDIZE_DATES",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -418,12 +406,11 @@ export const TOOLS: ToolConfig[] = [
     slug: "column-manager",
     title: "Column Manager",
     seoTitle: "Manage CSV Columns | HappyCSV",
-    description: "Select which columns to keep in your CSV file.",
+    description: "Choose which columns to keep and drag them into the order you need.",
     icon: 'Settings',
     accepts: { 'text/csv': ['.csv'] },
     action: "COLUMN_MANAGER",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-purple-500",
     category: "Edit & Clean"
   },
@@ -433,7 +420,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "repair-csv",
     title: "Repair Broken CSV",
     seoTitle: "Repair Broken CSV Files | HappyCSV",
-    description: "Fix files with bad delimiters or unclosed quotes.",
+    description: "Normalize CSV structure and preserve extra fields. Broken quotes require manual correction.",
     icon: 'RefreshCw',
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
     action: "REPAIR_CSV",
@@ -476,7 +463,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "ANONYMIZE",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-slate-600",
     category: "Security"
   },
@@ -489,7 +475,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "HASH_DATA",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-slate-600",
     category: "Security"
   },
@@ -504,7 +489,6 @@ export const TOOLS: ToolConfig[] = [
     accepts: { 'text/csv': ['.csv'] },
     action: "SMART_SPLIT",
     maxFiles: 1,
-    supportsBatch: true,
     color: "bg-pink-600",
     category: "Edit & Clean"
   },
@@ -540,7 +524,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "csv-to-pdf",
     title: "CSV to PDF",
     seoTitle: "Convert CSV to PDF Table | HappyCSV",
-    description: "Export CSV as a beautifully formatted PDF table.",
+    description: "Export a basic text PDF. Long cells are truncated and non-ASCII characters are replaced.",
     icon: 'FileText',
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_PDF",
@@ -704,7 +688,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "data-profiler",
     title: "Data Profiler",
     seoTitle: "CSV Data Profiler | HappyCSV",
-    description: "Get a complete overview of your data: types, distributions, and patterns.",
+    description: "Summarize column fill rates, unique counts, and basic numeric or text types.",
     icon: 'BarChart3',
     accepts: { 'text/csv': ['.csv'] },
     action: "DATA_PROFILE",
@@ -752,7 +736,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "quality-score",
     title: "Data Quality Score",
     seoTitle: "CSV Data Quality Score | HappyCSV",
-    description: "Calculate completeness, validity, and overall quality percentage.",
+    description: "Measure the percentage of non-empty cells in your CSV.",
     icon: 'CheckCircle',
     accepts: { 'text/csv': ['.csv'] },
     action: "QUALITY_SCORE",
@@ -828,7 +812,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "sort-csv",
     title: "Sort CSV",
     seoTitle: "Sort CSV by Column | HappyCSV",
-    description: "Sort rows by one or more columns (ascending or descending).",
+    description: "Sort rows by one selected column in ascending or descending order.",
     icon: 'ArrowUpDown',
     accepts: { 'text/csv': ['.csv'] },
     action: "SORT",
@@ -1080,7 +1064,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "number-formatter",
     title: "Number Formatter",
     seoTitle: "Format Numbers in CSV | HappyCSV",
-    description: "Add thousand separators, decimal places, and currency symbols.",
+    description: "Format numbers in one column with two decimal places and thousands separators.",
     icon: 'Hash',
     accepts: { 'text/csv': ['.csv'] },
     action: "NUMBER_FORMAT",
@@ -1092,7 +1076,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "currency-converter",
     title: "Currency Converter",
     seoTitle: "Convert Currency in CSV | HappyCSV",
-    description: "Convert currency values between different currencies.",
+    description: "Multiply amounts by an exchange rate you provide. No live rates are fetched.",
     icon: 'DollarSign',
     accepts: { 'text/csv': ['.csv'] },
     action: "CURRENCY_CONVERT",
@@ -1132,7 +1116,7 @@ export const TOOLS: ToolConfig[] = [
     slug: "csv-viewer",
     title: "CSV Viewer",
     seoTitle: "Open and View CSV Files Online | HappyCSV",
-    description: "Open CSV files in a fast, private spreadsheet-style viewer with search, sorting, and column inspection.",
+    description: "Preview and search the first 500 CSV rows privately in your browser.",
     icon: 'Eye',
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_VIEW",
@@ -1394,5 +1378,7 @@ export const TOOLS: ToolConfig[] = [
   }
 ];
 
+
+export const TOOLS: ToolConfig[] = definitions.map(tool => ({ ...tool, supportsBatch: supportsBatch(tool.action), ...(capabilities[tool.action] ? { description: capabilities[tool.action]!.description, title: capabilities[tool.action]!.title || tool.title, seoTitle: (capabilities[tool.action]!.title || tool.title) + ' | HappyCSV' } : {}) }));
 
 export const getTool = (slug: string) => TOOLS.find(t => t.slug === slug);

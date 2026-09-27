@@ -1,8 +1,6 @@
-'use client';
-
+import { getArticleTopic } from '@/lib/article-config';
 import { BlogPost } from '@/lib/blog';
 import Link from 'next/link';
-import { getArticleTopic } from '@/lib/article-config';
 
 export function RelatedArticles({ 
   currentPost, 

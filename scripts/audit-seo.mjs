@@ -23,7 +23,7 @@ const problemSource = [
 const problemSlugs = new Set([...problemSource.matchAll(/\n\s{4}slug:\s*'([^']+)'/g)].map((match) => match[1]));
 const redirects = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).redirects ?? [];
 const redirectSources = new Set(redirects.map((redirect) => redirect.source.replace(/\/$/, '')));
-const knownStatic = new Set(['/', '/about', '/architecture', '/blog', '/changelog', '/contact', '/fix', '/guides', '/privacy', '/security', '/supported-browsers', '/authors/chieyine-nelson', '/authors/happycsv-team']);
+const knownStatic = new Set(['/', '/about', '/architecture', '/blog', '/changelog', '/contact', '/fix', '/guides', '/privacy', '/security', '/supported-browsers', '/tools', '/authors/chieyine-nelson', '/authors/happycsv-team']);
 
 function routeExists(raw) {
   const pathname = raw.split(/[?#]/)[0].replace(/\/$/, '') || '/';
@@ -71,9 +71,6 @@ for (const redirect of redirects) {
   if (!redirect.permanent) warnings.push(`${source}: redirect is not permanent`);
   if (!routeExists(destination)) errors.push(`${source}: redirect target does not exist: ${destination}`);
   if (redirectMap.has(destination)) errors.push(`${source}: redirect chain through ${destination}`);
-}
-for (const file of fs.readdirSync(blogDir, { withFileTypes: true })) {
-  if (!file.isFile()) continue;
 }
 const deletedBlogFiles = [...redirectSources].filter((source) => source.startsWith('/blog/'));
 for (const source of deletedBlogFiles) {

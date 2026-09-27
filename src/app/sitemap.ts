@@ -1,8 +1,8 @@
-import { MetadataRoute } from 'next';
-import { TOOLS } from '@/lib/registry';
-import { isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { getAllPosts } from '@/lib/blog';
+import { isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
+import { TOOLS } from '@/lib/registry';
+import { MetadataRoute } from 'next';
 
 export const dynamic = 'force-static';
 

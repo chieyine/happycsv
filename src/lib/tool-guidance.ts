@@ -1,3 +1,5 @@
+import { getTool } from './registry';
+import { capabilities } from './tools/spec';
 export type ToolGuidance = {
   bestFor: string;
   workflow: string[];
@@ -7,7 +9,7 @@ export type ToolGuidance = {
 const GUIDANCE: Record<string, ToolGuidance> = {
   "merge-csv": {
     bestFor: "Combining monthly exports, vendor files, or multiple CSVs into one clean dataset.",
-    workflow: ["Add the files in the order you want them combined.", "Review the file queue and choose any merge options.", "Process locally, then download the combined CSV."],
+    workflow: ["Add the files in the order you want them combined.", "Review the file queue and adjust the file order.", "Process locally, then download the combined CSV."],
     output: "A single CSV with your source rows combined in order.",
   },
   "excel-to-csv": {
@@ -17,12 +19,12 @@ const GUIDANCE: Record<string, ToolGuidance> = {
   },
   "remove-duplicates": {
     bestFor: "Cleaning repeated records before analysis, reporting, or a database import.",
-    workflow: ["Upload your CSV or spreadsheet.", "Select the columns that define a duplicate.", "Process locally and inspect the output preview before downloading."],
+    workflow: ["Upload your CSV.", "Rows are compared across every column.", "Process locally and inspect the output preview before downloading."],
     output: "A cleaned file with duplicate rows removed while preserving your data locally.",
   },
   "csv-to-json": {
     bestFor: "Converting tabular data into JSON for APIs, apps, and developer workflows.",
-    workflow: ["Upload a CSV or try the sample file.", "Choose the JSON structure if options are available.", "Download the generated JSON and validate it in your target system."],
+    workflow: ["Upload a CSV or try the sample file.", "The output contains one JSON object per data row, with string values.", "Download the generated JSON and validate it in your target system."],
     output: "Structured JSON generated entirely in your browser.",
   },
   "csv-viewer": {
@@ -32,7 +34,7 @@ const GUIDANCE: Record<string, ToolGuidance> = {
   },
   "csv-editor": {
     bestFor: "Making a small number of reviewed cell corrections without changing the original file.",
-    workflow: ["Upload a browser-sized CSV.", "Click cells to edit and use undo when needed.", "Save a new edited copy and compare it with the original."],
+    workflow: ["Upload a browser-sized CSV.", "Edit cells in the first 50 rows and apply your changes.", "Process and download the edited file; the remaining rows are preserved."],
     output: "A new CSV containing the reviewed cell edits.",
   },
   "join-csv": {
@@ -102,7 +104,7 @@ const GUIDANCE: Record<string, ToolGuidance> = {
   },
   "csv-schema": {
     bestFor: "Creating a JSON Schema starting point from a representative CSV export.",
-    workflow: ["Upload a representative CSV.", "Review inferred types and required fields.", "Download and refine the schema for your API or validator."],
+    workflow: ["Upload a representative CSV.", "Review string fields and suggested types before adopting a schema.", "Download and refine the schema for your API or validator."],
     output: "A JSON Schema document describing the CSV rows.",
   },
   "csv-formula-scanner": {
@@ -138,6 +140,9 @@ const GUIDANCE: Record<string, ToolGuidance> = {
 };
 
 export function getToolGuidance(slug: string, description?: string) {
+  const tool = getTool(slug);
+  const capability = tool && capabilities[tool.action];
+  if (capability) return { bestFor: capability.description, workflow: ['Choose a supported file within the displayed limits.', 'Review the supported format and configure the available options.', 'Process locally, review the result, and download it.'], output: capability.details };
   return GUIDANCE[slug] ?? {
     bestFor: description || "A focused transformation where you want to review the result before downloading it.",
     workflow: ["Choose a supported file or use sample data when available.", "Set the options shown for this workflow.", "Process the file locally, inspect the result, and download a new copy."],

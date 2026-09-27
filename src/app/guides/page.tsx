@@ -1,6 +1,6 @@
+import { getAllPosts } from '@/lib/blog';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { getAllPosts } from '@/lib/blog';
 
 export const metadata: Metadata = {
   title: 'Data Guides and Workflows | HappyCSV',
@@ -94,7 +94,7 @@ export default function GuidesPage() {
         <header className="mb-14 max-w-4xl">
           <p className="content-kicker">Data knowledge base</p>
           <h1 className="content-title">Guides that solve real data problems</h1>
-          <p className="mt-5 max-w-3xl text-xl leading-relaxed text-[#60716d]">Start with the job in front of you. Each guide explains what can go wrong, how to choose a method, and how to check the result before you trust it.</p>
+          <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">Start with the job in front of you. Each guide explains what can go wrong, how to choose a method, and how to check the result before you trust it.</p>
         </header>
 
         <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
@@ -103,14 +103,14 @@ export default function GuidesPage() {
               .map((slug) => posts.find((post) => post.slug === slug))
               .filter((post): post is NonNullable<typeof post> => Boolean(post));
             return (
-              <section key={group.title} className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7">
-                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">{group.title}</h2>
-                <p className="mt-3 leading-7 text-[#60716d]">{group.description}</p>
+              <section key={group.title} className="rounded-[1.5rem] border border-line bg-white p-7">
+                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">{group.title}</h2>
+                <p className="mt-3 leading-7 text-muted">{group.description}</p>
                 <ul className="mt-5 space-y-4">
                   {matches.map((post) => (
                     <li key={post.slug}>
-                      <Link href={`/blog/${post.slug}`} className="font-semibold text-[#2f7d57] hover:underline">{post.title}</Link>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-[#60716d]">{post.description}</p>
+                      <Link href={`/blog/${post.slug}`} className="font-semibold text-accent hover:underline">{post.title}</Link>
+                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{post.description}</p>
                     </li>
                   ))}
                 </ul>
@@ -120,17 +120,17 @@ export default function GuidesPage() {
         </div>
 
         <div className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Start from your job</h2>
-          <p className="mt-2 max-w-3xl text-[#60716d]">The fastest route is the one that matches what you do all day. Each path chains guides and tools in the order you will actually need them.</p>
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">Start from your job</h2>
+          <p className="mt-2 max-w-3xl text-muted">The fastest route is the one that matches what you do all day. Each path chains guides and tools in the order you will actually need them.</p>
           <div className="mt-6 grid gap-6 md:grid-cols-3">
             {personas.map((persona) => (
-              <section key={persona.title} className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7">
-                <h3 className="text-lg font-bold text-[#10211f]">{persona.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#60716d]">{persona.description}</p>
+              <section key={persona.title} className="rounded-[1.5rem] border border-line bg-white p-7">
+                <h3 className="text-lg font-bold text-ink">{persona.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{persona.description}</p>
                 <ul className="mt-4 space-y-2">
                   {persona.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2f7d57] hover:underline">
+                      <Link href={link.href} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
                         {link.label}
                       </Link>
                     </li>
@@ -141,9 +141,9 @@ export default function GuidesPage() {
           </div>
         </div>
 
-        <div className="mt-12 rounded-[1.75rem] bg-[#dff2bd] p-8">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Ready to work on a file?</h2>
-          <p className="mt-2 text-lg text-[#51715a]">Open a focused tool and process a browser-sized file locally on your device.</p>
+        <div className="mt-12 rounded-[1.75rem] bg-soft p-8">
+          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">Ready to work on a file?</h2>
+          <p className="mt-2 text-lg text-muted">Open a focused tool and process a browser-sized file locally on your device.</p>
           <Link href="/" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
         </div>
       </div>

@@ -5,7 +5,7 @@ These deliberately malformed or awkward files reproduce common import problems d
 | File | Reproduces | Suggested tool |
 | --- | --- | --- |
 | `semicolon-delimiter.csv` | A semicolon-delimited file opening in one column | Change CSV Delimiter |
-| `unexpected-quote.csv` | An unescaped quote inside a quoted value | Repair CSV |
+| `unexpected-quote.csv` | An unescaped quote inside a quoted value | CSV Diagnostic; manually correct the quote |
 | `inconsistent-columns.csv` | Rows with different field counts | CSV Diagnostic |
 | `leading-zeros.csv` | Identifiers spreadsheets may coerce to numbers | CSV Viewer |
 | `duplicate-headers.csv` | Repeated column names | Find Duplicate Columns |

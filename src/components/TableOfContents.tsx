@@ -1,21 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { extractMarkdownHeadings } from '@/lib/headings';
+import type { ArticleHeading } from '@/lib/headings';
+import { useEffect, useState } from 'react';
 
-interface Heading {
-  id: string;
-  text: string;
-  level: number;
-}
-
-export function TableOfContents({ content }: { content: string }) {
-  const [headings, setHeadings] = useState<Heading[]>([]);
+export function TableOfContents({ headings }: { headings: ArticleHeading[] }) {
   const [activeId, setActiveId] = useState<string>('');
 
-  useEffect(() => {
-    setHeadings(extractMarkdownHeadings(content));
-  }, [content]);
 
   useEffect(() => {
     if (headings.length === 0) return;

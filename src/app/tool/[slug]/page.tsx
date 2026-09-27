@@ -1,14 +1,14 @@
-import { getTool, TOOLS } from '@/lib/registry';
-import { getLandingPage, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
-import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
-import { getToolSEO } from '@/lib/seo-content';
-import Link from 'next/link';
-import { getPostBySlug } from '@/lib/blog';
 import ToolShellLoader from '@/components/ToolShellLoader';
+import { getPostBySlug } from '@/lib/blog';
 import { serializeJsonLd } from '@/lib/json-ld';
-import { getToolGuidance } from '@/lib/tool-guidance';
+import { getLandingPage, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { getProblemPagesForTool } from '@/lib/problem-pages';
+import { getTool, TOOLS } from '@/lib/registry';
+import { getToolSEO } from '@/lib/seo-content';
+import { getToolGuidance } from '@/lib/tool-guidance';
+import { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 function RelatedArticleCard({ slug }: { slug: string }) {
   const post = getPostBySlug(slug);
@@ -17,15 +17,15 @@ function RelatedArticleCard({ slug }: { slug: string }) {
   return (
     <Link 
       href={`/blog/${slug}`}
-      className="group block rounded-xl border border-[#dfe7e2] bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:shadow-md"
+      className="group block rounded-xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:shadow-md"
     >
-      <h3 className="mb-2 font-semibold text-[#263b37] transition-colors group-hover:text-[#2f7d57]">
+      <h3 className="mb-2 font-semibold text-ink transition-colors group-hover:text-accent">
         {post.title}
       </h3>
-      <p className="line-clamp-2 text-sm leading-6 text-[#60716d]">
+      <p className="line-clamp-2 text-sm leading-6 text-muted">
         {post.description}
       </p>
-      <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-[#2f7d57]">
+      <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-accent">
         Read Guide <span className="group-hover:translate-x-1 transition-transform">→</span>
       </div>
     </Link>
@@ -119,7 +119,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   if (!tool) notFound();
 
   const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
-  const guidance = getToolGuidance(slug, tool.description);
+  const guidance = getToolGuidance(tool.slug, tool.description);
   const problemPages = getProblemPagesForTool(tool.slug);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
@@ -149,61 +149,61 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     <main className="min-h-screen pb-24 pt-28">
       <nav aria-label="Breadcrumb" className="mx-auto mb-8 max-w-[1440px] px-5 text-sm text-slate-500 sm:px-8 lg:px-12">
         <ol className="flex flex-wrap items-center gap-2">
-          <li><Link href="/" className="font-medium transition hover:text-[#2f7d57]">Workspace</Link></li>
+          <li><Link href="/" className="font-medium transition hover:text-accent">Workspace</Link></li>
           <li aria-hidden="true">/</li>
           <li>{tool.category}</li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-medium text-[#263b37]">{tool.title}</li>
+          <li aria-current="page" className="font-medium text-ink">{tool.title}</li>
         </ol>
       </nav>
       {/* H1 Title - SEO Optimized */}
       <div className="mx-auto mb-10 max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#2f7d57]">{tool.category} · browser workspace</p>
-        <h1 className="max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-[#10211f] sm:text-6xl">
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-accent">{tool.category} · browser workspace</p>
+        <h1 className="max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-ink sm:text-6xl">
           {seoContent?.h1Title || tool.title}
         </h1>
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-[#60716d]">
+        <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">
           {seoContent?.metaDescription || tool.description}
         </p>
       </div>
 
+      <ToolShellLoader tool={tool} />
+
       {guidance && (
-        <section aria-labelledby="quick-start-heading" className="mx-auto mb-10 max-w-[1440px] rounded-[2rem] border border-[#cfe5d3] bg-[#e9f5d9] p-6 text-left md:p-10 lg:mx-12">
-          <div className="grid gap-8 md:grid-cols-[1.05fr_1fr]">
+        <details className="mx-auto mb-10 max-w-[1440px] rounded-[2rem] border border-line bg-soft p-6 text-left md:p-10 lg:mx-12">
+          <summary className="cursor-pointer font-semibold text-ink">How to use this tool</summary>
+          <div className="mt-5 grid gap-8 md:grid-cols-[1.05fr_1fr]">
             <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2f7d57]">Quick start</p>
-              <h2 id="quick-start-heading" className="text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#51715a]">Everything runs in your browser, so you can test the workflow with sample data when available before using production files.</p>
-              <p className="mt-4 text-sm font-semibold text-[#2f7d57]">Output: <span className="font-normal text-[#51715a]">{guidance.output}</span></p>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Quick start</p>
+              <h2 id="quick-start-heading" className="text-2xl font-semibold tracking-[-0.04em] text-ink">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">Everything runs in your browser, so you can test the workflow with sample data when available before using production files.</p>
+              <p className="mt-4 text-sm font-semibold text-accent">Output: <span className="font-normal text-muted">{guidance.output}</span></p>
             </div>
             <ol className="space-y-3" aria-label="Quick start steps">
               {guidance.workflow.map((step, index) => (
                 <li key={step} className="flex gap-3 text-sm text-slate-700">
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#10211f] text-xs font-bold text-[#b6ed76]">{index + 1}</span>
-                  <span className="pt-1 text-[#263b37]">{step}</span>
+                  <span className="pt-1 text-ink">{step}</span>
                 </li>
               ))}
             </ol>
           </div>
-        </section>
+        </details>
       )}
-
-      {/* THE TOOL - Above the Fold */}
-      <ToolShellLoader tool={tool} />
 
       {/* SEO CONTENT SECTIONS */}
       <div className="mx-auto mt-24 max-w-4xl space-y-10 px-5 sm:px-8 lg:px-0">
         
         {/* HOW TO SECTION - For Featured Snippets */}
         {seoContent?.howToSteps && (
-          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-[#10211f] md:text-3xl">
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
               How to {tool.title}
             </h2>
-            <ol className="space-y-4 text-base leading-7 text-[#425752]">
+            <ol className="space-y-4 text-base leading-7 text-muted">
               {seoContent.howToSteps.map((step, index) => (
                 <li key={index} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#e6f3dc] font-bold text-[#2f7d57]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft font-bold text-accent">
                     {index + 1}
                   </span>
                   <span className="pt-0.5">{step}</span>
@@ -215,14 +215,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* WHY USE THIS TOOL */}
         {seoContent?.whyPoints && (
-          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-[#10211f] md:text-3xl">
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
               Why Use This Tool?
             </h2>
-            <ul className="space-y-3 text-base leading-7 text-[#425752]">
+            <ul className="space-y-3 text-base leading-7 text-muted">
               {seoContent.whyPoints.map((point, index) => (
                 <li key={index} className="flex gap-3">
-                  <span className="shrink-0 text-[#2f7d57]">✓</span>
+                  <span className="shrink-0 text-accent">✓</span>
                   <span>{point}</span>
                 </li>
               ))}
@@ -232,17 +232,17 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* FAQ SECTION - Schema-ready */}
         {seoContent?.faqs && (
-          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-[#10211f] md:text-3xl">
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
               Frequently Asked Questions
             </h2>
             <div className="space-y-6">
               {seoContent.faqs.map((faq, index) => (
-              <div key={index} className="border-b border-[#dfe7e2] pb-6 last:border-0 last:pb-0">
-                  <h3 className="mb-3 text-lg font-semibold text-[#263b37]">
+              <div key={index} className="border-b border-line pb-6 last:border-0 last:pb-0">
+                  <h3 className="mb-3 text-lg font-semibold text-ink">
                     {faq.question}
                   </h3>
-                  <p className="leading-7 text-[#60716d]">
+                  <p className="leading-7 text-muted">
                     {faq.answer}
                   </p>
                 </div>
@@ -253,8 +253,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* RELATED TOOLS - Internal Linking */}
         {seoContent?.relatedTools && seoContent.relatedTools.length > 0 && (
-          <article className="rounded-[1.5rem] border border-[#cfe5d3] bg-[#e9f5d9] p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">
+          <article className="rounded-[1.5rem] border border-line bg-soft p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink">
               Related Tools
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -267,10 +267,10 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                     href={`/tool/${relatedSlug}`}
                     className="rounded-xl border border-white/80 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:bg-white"
                   >
-                    <h3 className="mb-1 font-semibold text-[#263b37]">
+                    <h3 className="mb-1 font-semibold text-ink">
                       {relatedTool.title}
                     </h3>
-                    <p className="text-sm leading-6 text-[#60716d]">
+                    <p className="text-sm leading-6 text-muted">
                       {relatedTool.description}
                     </p>
                   </Link>
@@ -282,8 +282,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* RELATED ARTICLES - Cross Linking */}
         {seoContent?.relatedArticles && seoContent.relatedArticles.some(articleSlug => Boolean(getPostBySlug(articleSlug))) && (
-          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink">
               Related Guides
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -295,14 +295,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         )}
 
         {problemPages.length > 0 && (
-          <article className="rounded-[1.5rem] border border-[#dfe7e2] bg-white p-7 md:p-10">
-            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">Problems this tool can help diagnose</h2>
-            <p className="mb-6 leading-7 text-[#60716d]">Use the symptom-specific walkthrough before changing a production file.</p>
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-ink">Problems this tool can help diagnose</h2>
+            <p className="mb-6 leading-7 text-muted">Use the symptom-specific walkthrough before changing a production file.</p>
             <div className="grid gap-4 md:grid-cols-2">
               {problemPages.map((page) => (
-                <Link key={page.slug} href={`/fix/${page.slug}`} className="rounded-xl border border-[#dfe7e2] p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
-                  <h3 className="font-semibold text-[#263b37]">{page.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#60716d]">{page.description}</p>
+                <Link key={page.slug} href={`/fix/${page.slug}`} className="rounded-xl border border-line p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
+                  <h3 className="font-semibold text-ink">{page.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted">{page.description}</p>
                 </Link>
               ))}
             </div>

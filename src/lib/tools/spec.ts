@@ -1,0 +1,100 @@
+import type { ProcessingAction, ToolAction, ToolOptions } from './types';
+const batchActions = new Set([
+  'JSON_TO_CSV','CSV_TO_JSON','CSV_TO_SQL','FIND_REPLACE','CASE_CONVERT','TRIM_WHITESPACE',
+  'STANDARDIZE_DATES','COLUMN_MANAGER','DEDUPE','EXCEL_TO_CSV','CSV_TO_EXCEL','SMART_SPLIT',
+  'PDF_TO_CSV','IMAGE_TO_EXCEL','CSV_TO_MARKDOWN','CSV_TO_HTML','CSV_TO_YAML','TSV_TO_CSV',
+  'FUZZY_DEDUPE','ANONYMIZE','HASH_DATA','TRANSPOSE','REMOVE_EMPTY_ROWS'
+]);
+
+export const supportsBatch = (action: ProcessingAction) => batchActions.has(action);
+export const getOutputExtension = (action: string, originalExt: string): string => {
+  const extensionMap: Record<string, string> = {
+    'EXCEL_TO_CSV': '.csv',
+    'JSON_TO_CSV': '.csv',
+    'CSV_TO_JSON': '.json',
+    'CSV_TO_SQL': '.sql',
+    'CSV_TO_PDF': '.pdf',
+    'CSV_TO_HTML': '.html',
+    'CSV_TO_MARKDOWN': '.md',
+    'CSV_TO_YAML': '.yaml',
+    'CSV_TO_XML': '.xml',
+    'CSV_TO_TSV': '.tsv',
+    'CSV_TO_LATEX': '.tex',
+    'CSV_TO_PHP': '.php',
+    'CSV_TO_RUBY': '.rb',
+    'CSV_TO_EXCEL': '.xlsx',
+    'XML_TO_CSV': '.csv',
+    'MARKDOWN_TO_CSV': '.csv',
+    'HTML_TO_CSV': '.csv',
+    'YAML_TO_CSV': '.csv',
+    'SQL_TO_CSV': '.csv',
+    'SQL_CREATE_TABLE': '.sql',
+    'SQL_UPDATE': '.sql',
+    'SQL_DELETE': '.sql',
+    'PRETTIFY_JSON': '.json',
+    'MINIFY_JSON': '.json',
+    'VALIDATE_JSON': '.txt',
+    'QUALITY_SCORE': '.txt',
+    'IMAGE_TO_EXCEL': '.xlsx',
+    'PDF_TO_CSV': '.csv',
+    'VCF_TO_CSV': '.csv',
+    'NDJSON_TO_CSV': '.csv',
+    'GEOJSON_TO_CSV': '.csv',
+    'ICS_TO_CSV': '.csv',
+    'CSV_TO_VCF': '.vcf',
+    'CSV_TO_NDJSON': '.ndjson',
+    'CSV_TO_GEOJSON': '.geojson',
+    'CSV_TO_ICS': '.ics',
+    'CSV_TO_SQLITE': '.sql',
+    'CSV_TO_PARQUET': '.parquet',
+    'PARQUET_TO_CSV': '.csv',
+    'CSV_DIAGNOSTIC': '.json',
+    'CSV_VIEW': '.csv',
+    'CSV_EDIT': '.csv',
+    'CSV_TO_SCHEMA': '.json',
+    'FORMULA_SCAN': '.csv',
+    'CSV_REDELIMITER': '.csv',
+    'CSV_STATS': '.json',
+    'CSV_UNIQUE_VALUES': '.csv',
+    'CSV_FIX_HEADERS': '.csv',
+    'CSV_DUPLICATE_COLUMNS': '.json',
+  };
+  return extensionMap[action] || originalExt;
+};
+
+
+const defaults: Partial<Record<ProcessingAction, ToolOptions>> = {
+ EXCEL_TO_CSV: { mode: 'single' }, CASE_CONVERT: { caseType: 'title' },
+ JSON_TO_CSV: { arrayHandling: 'stringify' }, SQL_TO_CSV: { dialect: 'ansi' },
+ CSV_TO_SQL: { tableName: 'my_table', dialect: 'ansi' }, SQL_CREATE_TABLE: { tableName: 'my_table', dialect: 'ansi' },
+ SQL_UPDATE: { tableName: 'my_table', dialect: 'ansi' }, SQL_DELETE: { tableName: 'my_table', dialect: 'ansi' }, CSV_TO_SQLITE: { tableName: 'data' },
+ SPLIT_ROWS: { rowsPerFile: 1000 }, FIX_ENCODING: { sourceEncoding: 'windows-1252' },
+ HASH_DATA: { algo: 'SHA-256' }, FUZZY_DEDUPE: { threshold: 0.8 }, JOIN: { joinType: 'left' },
+ FILTER: { operator: 'contains' }, SORT: { order: 'asc' }, HEAD_TAIL: { mode: 'head', count: 10 },
+ SAMPLE: { sampleSize: 100 }, PIVOT: { aggregation: 'sum' }, CALCULATE: { newColumnName: 'calculated' },
+ MOCK_DATA: { rows: 100 }, REGEX_REPLACE: { flags: 'g' }, UNIX_TIMESTAMP: { direction: 'from_unix' },
+ NUMBER_FORMAT: { locale: 'en-US', decimals: 2 }, CURRENCY_CONVERT: { rate: 0.85, fromCurrency: 'USD', toCurrency: 'EUR' },
+ UNIT_CONVERT: { factor: 0.621371, fromUnit: 'km', toUnit: 'miles' },
+ CSV_TO_VCF: { vcardVersion: '3.0', phoneType: 'CELL' }, CSV_REDELIMITER: { inputDelimiter: 'auto', outputDelimiter: ',' },
+};
+export function defaultOptions(action: ProcessingAction): ToolOptions { return { ...defaults[action] }; }
+export const capabilities: Partial<Record<ToolAction, { title?: string; description: string; details: string }>> = {
+ PDF_TO_CSV: { title: 'PDF Text to CSV', description: 'Extract selectable PDF text into one CSV row per page.', details: 'Text PDFs only, up to 500 pages. Does not reconstruct tables or recognize scanned pages. Scanned or empty pages stop the conversion.' },
+ IMAGE_TO_EXCEL: { title: 'Image Text to Excel', description: 'Recognize English text in an image and save it in an Excel cell.', details: 'English OCR. Review the recognized text; table rows, columns, and formatting are not reconstructed.' },
+ CSV_TO_PDF: { description: 'Export CSV rows as a complete, printable text report.', details: 'Plain ASCII text report, up to 200 pages. Non-ASCII text is rejected instead of replaced. Use Excel for styled tables and international text.' },
+ SQL_TO_CSV: { description: 'Convert INSERT statements with explicit columns and literal values into CSV.', details: 'One table per file. Supports quoted identifiers, strings, numbers, NULL, and booleans. Functions, schema statements, and full database dumps are rejected. Choose the SQL dialect for backslash handling.' },
+ YAML_TO_CSV: { description: 'Convert YAML records into CSV while preserving scalar text.', details: 'Strings and nested records are supported. Aliases, custom tags, and duplicate keys are rejected. Nested fields are flattened; arrays remain JSON text.' },
+ XML_TO_CSV: { description: 'Convert structured XML records into CSV with attributes retained.', details: 'One root containing records. Attributes use @ column names. Mixed text and child elements, DTDs, and entity declarations are rejected.' },
+ HTML_TO_CSV: { description: 'Convert one simple HTML table into CSV.', details: 'Exactly one table; the first row supplies headers. Merged cells, nested tables, and uneven rows are rejected.' },
+ VCF_TO_CSV: { description: 'Convert UTF-8 vCards while retaining repeated fields and contact details.', details: 'Repeated fields get separate columns. Parameters and the original vCard are retained. Encoded binary and quoted-printable properties are rejected.' },
+ ICS_TO_CSV: { description: 'Export calendar event records with original dates, recurrence rules, and time zones retained.', details: 'One row per event record, without expanding recurrences. Original event text and timezone definitions are included; dates keep their source representation.' },
+ CSV_TO_ICS: { description: 'Create calendar events from CSV titles and explicit dates.', details: 'Use YYYY-MM-DD for all-day dates, or ISO timestamps with Z or a timezone offset. An all-day end date is exclusive. Ambiguous dates are rejected.' },
+ GEOJSON_TO_CSV: { description: 'Convert GeoJSON features while retaining every geometry and property.', details: 'Point coordinates receive convenience columns. Other geometries remain JSON. Original features are retained; properties use a property. prefix to prevent name collisions.' },
+ CSV_TO_SQLITE: { title: 'CSV to SQLite Script', description: 'Generate a SQLite CREATE TABLE and INSERT script from CSV.', details: 'Downloads a .sql import script, not a binary .db database. Import it with SQLite.' },
+ QUALITY_SCORE: { title: 'CSV Completeness Score', description: 'Measure the share of populated CSV cells.', details: 'This score measures missing values only. It does not establish correctness, consistency, or fitness for a particular use.' },
+ STANDARDIZE_DATES: { description: 'Normalize unambiguous ISO dates and timestamps.', details: 'YYYY-MM-DD dates and ISO timestamps with an explicit timezone are supported. Ambiguous date strings remain unchanged.' },
+ FUZZY_DEDUPE: { description: 'Flag similar text values for review.', details: 'Limited to 2,000 rows and 128 characters per compared value. Similarity is a suggestion; rows are not deleted.' },
+ REGEX_REPLACE: { description: 'Replace patterns in CSV values using a regular expression.', details: 'Limited to 2 MB and a 256-character pattern. Long-running expressions are stopped after two minutes.' },
+ CURRENCY_CONVERT: { description: 'Multiply a numeric column by an exchange rate you supply.', details: 'No live exchange rates. Plain decimal numbers only; ambiguous values and identifiers with leading zeros remain unchanged.' },
+};
+export const PROCESSING_LIMITS = 'Up to 100 MB per CSV, 20 MB per complex document; 250,000 rows, 1,000 columns, 2 million cells, and 128 MB output. Jobs stop after two minutes. Large files may need splitting.';

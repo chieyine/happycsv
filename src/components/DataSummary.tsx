@@ -1,17 +1,18 @@
 "use client";
+import { createProcessingRunner } from '@/lib/processing/runner';
 
-import { useState, useEffect } from "react";
-import { 
-  BarChart2, 
-  Hash, 
-  Calendar, 
-  Mail, 
-  Type, 
-  AlertCircle,
-  ChevronDown,
-  ChevronUp
-} from "lucide-react";
 import { cn, formatBytes } from "@/lib/utils";
+import {
+AlertCircle,
+BarChart2,
+Calendar,
+ChevronDown,
+ChevronUp,
+Hash,
+Mail,
+Type
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface DataSummaryProps {
   file: File;
@@ -156,7 +157,7 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
     setError(null);
     setSummary(null);
 
-    const worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
+    const worker = createProcessingRunner();
     worker.onmessage = (event) => {
         if (cancelled) return;
         if (event.data.status === 'DONE_ANALYSIS') setSummary(event.data.summary);

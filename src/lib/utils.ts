@@ -11,6 +11,6 @@ export function formatBytes(bytes: number, decimals = 2) {
   const dm = decimals < 0 ? 0 : decimals;
   const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.floor(Math.log(bytes) / Math.log(k));
-  const unitIndex = Math.min(i, sizes.length - 1);
+  const unitIndex = Math.max(0, Math.min(i, sizes.length - 1));
   return `${parseFloat((bytes / Math.pow(k, unitIndex)).toFixed(dm))} ${sizes[unitIndex]}`;
 }

@@ -1,7 +1,7 @@
-import { ImageResponse } from 'next/og';
-import { getTool, TOOLS } from '@/lib/registry';
 import { getLandingPage, LANDING_PAGES } from '@/lib/landing-pages';
+import { getTool, TOOLS } from '@/lib/registry';
 import { getToolSEO } from '@/lib/seo-content';
+import { ImageResponse } from 'next/og';
 
 export const alt = 'HappyCSV browser tool';
 export const size = { width: 1200, height: 630 };

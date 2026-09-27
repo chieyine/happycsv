@@ -1,18 +1,18 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Papa from "papaparse";
-import { 
-  AlertTriangle, 
-  CheckCircle, 
-  XCircle, 
-  ArrowRight,
-  Lightbulb,
-  Zap
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
 import { VALIDATION_SAMPLE_ROWS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import {
+AlertTriangle,
+ArrowRight,
+CheckCircle,
+Lightbulb,
+XCircle,
+Zap
+} from "lucide-react";
+import Link from "next/link";
+import Papa from "papaparse";
+import { useEffect, useState } from "react";
 
 interface ValidationReportProps {
   file: File;

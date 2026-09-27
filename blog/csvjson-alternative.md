@@ -21,7 +21,7 @@ Both platforms convert data locally in your browser without accounts. HappyCSV a
 | --- | --- | --- |
 | CSV ⇄ JSON | Yes | [CSV to JSON](/tool/csv-to-json) / [JSON to CSV](/tool/json-to-csv) with array explode option |
 | CSV ⇄ SQL | INSERT output | [INSERTs](/tool/csv-to-sql), plus [CREATE TABLE](/tool/sql-create-table), UPDATE, DELETE generators |
-| File size ceiling | Small paste-ins | Up to 100MB per file, 500MB multi-file batches |
+| File size ceiling | Small paste-ins | Up to 100 MB per CSV, 20 MB per JSON document; additional row and cell limits apply |
 | Batch processing | One at a time | 50 files per job, zipped results |
 | Excel workbook support | Limited | Multi-sheet convert, merge, or ZIP-per-sheet |
 | Niche formats | — | Parquet, NDJSON, GeoJSON, ICS calendar, vCard contacts |
@@ -50,7 +50,7 @@ Switching converters is mostly habit-breaking. A clean sequence for the first we
 
 ## Cost and limits in practice
 
-Both platforms are free without accounts. The practical ceiling differs by two orders of magnitude: paste-oriented converters get sluggish past a few megabytes because everything happens on the main thread of one tab. HappyCSV moves parsing into a Web Worker, keeps progress reporting honest during long jobs, and enforces explicit limits (100MB per file, 50 files per batch) instead of failing silently when memory runs out.
+Both platforms are free without accounts. HappyCSV performs conversions in a Web Worker, with cancellation and explicit file, row, cell, output, and time limits. These limits reduce oversized jobs but cannot guarantee that every device has enough memory.
 
 ## What we deliberately did not copy
 

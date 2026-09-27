@@ -1,3 +1,4 @@
+import { assertRows, assertTableSize, MAX_COLUMNS } from './processing/limits';
 export type Row = Record<string, unknown>;
 
 export type ArrayHandling = 'stringify' | 'explode' | 'first';
@@ -8,15 +9,21 @@ export function coerceArrayHandling(value: unknown, fallback: ArrayHandling = 's
   return ARRAY_HANDLING_MODES.includes(value as ArrayHandling) ? (value as ArrayHandling) : fallback;
 }
 
-export function flattenJson(value: unknown, prefix = '', result: Row = {}): Row {
+export function flattenJson(value: unknown, prefix = '', result: Row = {}, depth = 0): Row {
+  if (depth > 40) throw new Error('JSON nesting exceeds 40 levels.');
+  if (Object.keys(result).length > MAX_COLUMNS) throw new Error('JSON expands to more than 1,000 columns.');
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     Object.entries(value).forEach(([key, nested]) => {
+      if (Object.keys(result).length >= MAX_COLUMNS) throw new Error('JSON expands to more than 1,000 columns.');
       const path = prefix ? `${prefix}.${key}` : key;
-      if (nested && typeof nested === 'object' && !Array.isArray(nested)) flattenJson(nested, path, result);
-      else result[path] = Array.isArray(nested) ? JSON.stringify(nested) : nested;
+      if (nested && typeof nested === 'object' && !Array.isArray(nested) && Object.keys(nested).length) flattenJson(nested, path, result, depth + 1);
+      else {
+        if (Object.prototype.hasOwnProperty.call(result, path)) throw new Error(`Flattened JSON paths collide at "${path}".`);
+        Object.defineProperty(result, path, { value: nested !== null && typeof nested === 'object' ? JSON.stringify(nested) : nested, enumerable: true, writable: true, configurable: true });
+      }
     });
   } else if (prefix) {
-    result[prefix] = value;
+    Object.defineProperty(result, prefix, { value, enumerable: true, writable: true, configurable: true });
   }
   return result;
 }
@@ -26,7 +33,10 @@ export function normalizeJsonRows(value: unknown): Row[] {
   if (!rows.every((row) => row && typeof row === 'object' && !Array.isArray(row))) {
     throw new Error('JSON must be an object or an array of objects.');
   }
-  return rows.map((row) => flattenJson(row));
+  assertTableSize(rows.length, 1);
+  const normalized = rows.map((row) => flattenJson(row));
+  assertRows(normalized);
+  return normalized;
 }
 
 const isSerializedArray = (cell: unknown): cell is string =>
@@ -74,6 +84,10 @@ export function applyArrayHandling(rows: Row[], mode: ArrayHandling): Row[] {
       continue;
     }
     const elements = parseSerializedArray(String(row[arrayPath]));
+    assertTableSize(expanded.length + Math.max(1, elements.length), Object.keys(row).length + 1);
+    if (Object.prototype.hasOwnProperty.call(row, `${arrayPath}_index`)) {
+      throw new Error(`The array index would overwrite the existing "${arrayPath}_index" column.`);
+    }
     if (elements.length === 0) {
       expanded.push({ ...row, [arrayPath]: '', [`${arrayPath}_index`]: '' });
       continue;
@@ -86,5 +100,6 @@ export function applyArrayHandling(rows: Row[], mode: ArrayHandling): Row[] {
       });
     });
   }
+  assertRows(expanded);
   return expanded;
 }

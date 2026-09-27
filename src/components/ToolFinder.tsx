@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ArrowRight, Search, Sparkles } from 'lucide-react';
-import { track } from '@vercel/analytics';
-import { ICON_MAP } from '@/lib/registry';
 import type { ToolConfig } from '@/lib/registry';
+import { ICON_MAP } from '@/lib/registry';
+import { track } from '@vercel/analytics';
+import { ArrowRight, Search, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
 
 type Workflow = { label: string; description: string; categories: ToolConfig['category'][] };
 
@@ -29,7 +29,7 @@ export default function ToolFinder({ tools }: { tools: ToolConfig[] }) {
     return tools.filter((tool) => {
       const haystack = `${tool.title} ${tool.description} ${tool.category}`.toLowerCase();
       return (!workflow || workflow.categories.includes(tool.category)) && (!normalized || haystack.includes(normalized));
-    }).slice(0, 6);
+    });
   }, [popularTools, query, tools, workflow]);
 
   const isSearching = Boolean(query.trim() || workflow);
@@ -44,31 +44,35 @@ export default function ToolFinder({ tools }: { tools: ToolConfig[] }) {
           <div className="mt-8 flex flex-wrap gap-2">
             {WORKFLOWS.map((item) => {
               const selected = activeWorkflow === item.label;
-              return <button key={item.label} type="button" aria-pressed={selected} onClick={() => { setActiveWorkflow(selected ? null : item.label); track('workflow_selected', { workflow: item.label }); }} className={`rounded-full border px-3.5 py-2 text-left transition ${selected ? 'border-[#b6ed76] bg-[#b6ed76] text-[#10211f]' : 'border-white/15 text-slate-300 hover:border-white/40 hover:text-white'}`}><span className="block text-sm font-semibold">{item.label}</span><span className={`block text-[11px] ${selected ? 'text-[#31533d]' : 'text-slate-400'}`}>{item.description}</span></button>;
+              return <button key={item.label} type="button" aria-pressed={selected} onClick={() => { setActiveWorkflow(selected ? null : item.label); track('workflow_selected', { workflow: item.label }); }} className={`rounded-full border px-3.5 py-2 text-left transition ${selected ? 'border-[#b6ed76] bg-[#b6ed76] text-ink' : 'border-white/15 text-slate-300 hover:border-white/40 hover:text-white'}`}><span className="block text-sm font-semibold">{item.label}</span><span className={`block text-[11px] ${selected ? 'text-[#31533d]' : 'text-slate-400'}`}>{item.description}</span></button>;
             })}
           </div>
         </div>
-        <div className="bg-white p-6 text-[#10211f] sm:p-8 lg:p-10">
+        <div className="bg-white p-6 text-ink sm:p-8 lg:p-10">
           <label className="relative block">
             <span className="sr-only">Search HappyCSV tools</span>
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search for a task, format, or tool…" className="h-14 w-full rounded-2xl border border-slate-200 bg-[#f7f9f6] pl-12 pr-4 text-base outline-none transition placeholder:text-slate-400 focus:border-[#2f7d57] focus:bg-white focus:ring-4 focus:ring-emerald-100" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search for a task, format, or tool…" className="h-14 w-full rounded-2xl border border-slate-200 bg-paper pl-12 pr-4 text-base outline-none transition placeholder:text-slate-400 focus:border-accent focus:bg-white focus:ring-4 focus:ring-emerald-100" />
           </label>
           <div className="mt-8 flex items-end justify-between gap-4">
-            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#2f7d57]">{isSearching ? 'Matches' : 'Popular starting points'}</p><p className="mt-1 text-sm text-slate-500">{isSearching ? 'Choose the closest workflow.' : 'The fastest way in.'}</p></div>
-            {isSearching && <button type="button" onClick={() => { setQuery(''); setActiveWorkflow(null); }} className="text-xs font-semibold text-[#2f7d57] hover:underline">Clear</button>}
+            <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">{isSearching ? 'Matches' : 'Popular starting points'}</p><p className="mt-1 text-sm text-slate-500">{isSearching ? 'Choose the closest workflow.' : 'The fastest way in.'}</p></div>
+            {isSearching && <button type="button" onClick={() => { setQuery(''); setActiveWorkflow(null); }} className="text-xs font-semibold text-accent hover:underline">Clear</button>}
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {results.map((tool) => {
+            {results.slice(0, 6).map((tool) => {
               const Icon = ICON_MAP[tool.icon];
-              return <Link key={tool.slug} href={`/tool/${tool.slug}`} onClick={() => track('tool_finder_clicked', { tool: tool.slug })} className="group flex items-center gap-3 rounded-2xl border border-slate-200 p-3.5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:bg-[#f4faf4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f7d57]">
+              return <Link key={tool.slug} href={`/tool/${tool.slug}`} onClick={() => track('tool_finder_clicked', { tool: tool.slug })} className="group flex items-center gap-3 rounded-2xl border border-slate-200 p-3.5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f7d57]">
                 <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tool.color} text-white`}><Icon className="h-5 w-5" /></span>
-                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-[#10211f]">{tool.title}</span><span className="mt-0.5 block truncate text-xs text-slate-500">{tool.description}</span></span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#2f7d57]" />
+                <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-ink">{tool.title}</span><span className="mt-0.5 block truncate text-xs text-slate-500">{tool.description}</span></span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-accent" />
               </Link>;
             })}
           </div>
           {results.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">No match yet. Try “merge”, “Excel”, or “clean”.</p>}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="text-slate-500" role="status">{isSearching ? `Showing ${Math.min(results.length, 6)} of ${results.length} matches` : 'More tools in the directory'}</span>
+            <Link href="/tools" className="font-semibold text-accent hover:underline">Browse all tools →</Link>
+          </div>
         </div>
       </div>
     </section>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import { track } from '@vercel/analytics';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 
 export default function TrackedProblemToolLink({ problem, toolSlug, toolTitle }: { problem: string; toolSlug: string; toolTitle: string }) {
   return (

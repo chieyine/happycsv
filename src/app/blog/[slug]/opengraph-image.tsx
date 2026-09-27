@@ -1,5 +1,5 @@
-import { ImageResponse } from 'next/og';
 import { getAllPosts, getPostBySlug } from '@/lib/blog';
+import { ImageResponse } from 'next/og';
 
 export const alt = 'HappyCSV guide';
 export const size = { width: 1200, height: 630 };

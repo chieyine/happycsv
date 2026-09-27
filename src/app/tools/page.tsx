@@ -1,8 +1,8 @@
+import { serializeJsonLd } from "@/lib/json-ld";
+import { ICON_MAP, TOOLS, type ToolCategory } from "@/lib/registry";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { TOOLS, ICON_MAP, type ToolCategory } from "@/lib/registry";
-import { serializeJsonLd } from "@/lib/json-ld";
 
 const CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   Organize: "Merge, split, compare, and arrange files.",
@@ -48,7 +48,7 @@ export default function ToolsIndexPage() {
   };
 
   return (
-    <main id="main-content" className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+    <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
@@ -75,7 +75,7 @@ export default function ToolsIndexPage() {
           const categoryTools = TOOLS.filter((tool) => tool.category === category);
           if (categoryTools.length === 0) return null;
           return (
-            <section key={category} aria-labelledby={`category-${category.replace(/[^a-z]/gi, "-")}`}>
+            <section key={category} className="scroll-mt-24" aria-labelledby={`category-${category.replace(/[^a-z]/gi, "-")}`}>
               <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
                 <div>
                   <h2

@@ -5,10 +5,10 @@ export default function NotFound() {
     <main className="flex min-h-screen items-center justify-center px-6">
       <div className="max-w-lg text-center">
         <div className="mb-4 text-9xl font-semibold tracking-[-0.1em] text-[#dff2bd]">404</div>
-        <h1 className="mb-4 text-3xl font-semibold tracking-[-0.05em] text-[#10211f] md:text-4xl">
+        <h1 className="mb-4 text-3xl font-semibold tracking-[-0.05em] text-ink md:text-4xl">
           Page Not Found
         </h1>
-        <p className="mb-8 text-xl text-[#60716d]">
+        <p className="mb-8 text-xl text-muted">
           Oops! The page you&apos;re looking for doesn&apos;t exist. It might have been moved or deleted.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">

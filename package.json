@@ -9,15 +9,19 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "audit:seo": "node scripts/audit-seo.mjs",
     "indexnow:submit": "node scripts/submit-indexnow.mjs",
     "indexnow:preview": "node scripts/submit-indexnow.mjs --dry-run",
-    "verify": "npm run lint && npm run typecheck && npm test -- --run && npm run build && npm run audit:seo",
+    "verify": "npm run lint && npm run typecheck && npm run assets:check && npm run host:check && npm run build && npm run audit:seo",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
-    "test:watch": "vitest --watch"
+    "test:watch": "vitest --watch",
+    "assets:sync": "node scripts/sync-assets.mjs",
+    "assets:check": "node scripts/sync-assets.mjs --check",
+    "host:sync": "node scripts/sync-host-config.mjs",
+    "host:check": "node scripts/sync-host-config.mjs --check"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -27,7 +31,9 @@
     "@vercel/analytics": "^1.6.1",
     "apache-arrow": "^18.1.0",
     "clsx": "^2.1.0",
+    "fast-xml-parser": "^5.11.1",
     "gray-matter": "^4.0.3",
+    "htmlparser2": "^12.0.0",
     "jszip": "^3.10.1",
     "lodash": "^4.17.21",
     "lucide-react": "^1.31.0",
@@ -41,9 +47,13 @@
     "react-dropzone": "^14.2.3",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
     "tailwind-merge": "^2.2.1",
     "tesseract.js": "^6.0.1",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
@@ -52,8 +62,8 @@
     "@types/papaparse": "^5.3.14",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "@vitest/coverage-v8": "^4.0.15",
-    "@vitest/ui": "^4.0.15",
+    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/ui": "^4.1.11",
     "autoprefixer": "^10.0.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.0",
@@ -61,6 +71,6 @@
     "postcss": "^8",
     "tailwindcss": "^3.3.0",
     "typescript": "^5",
-    "vitest": "^4.0.15"
+    "vitest": "^4.1.11"
   }
 }

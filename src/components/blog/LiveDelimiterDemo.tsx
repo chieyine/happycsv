@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import Papa from "papaparse";
+import { safeUnparse } from "@/lib/export-safety";
 import { Download } from "lucide-react";
+import Papa from "papaparse";
+import { useMemo, useState } from "react";
 
 const DELIMITERS: Array<{ label: string; value: string }> = [
   { label: "Comma ( , )", value: "," },
@@ -36,7 +37,7 @@ export default function LiveDelimiterDemo() {
   }, [text, delimiter]);
 
   const download = () => {
-    const output = Papa.unparse(rows.length > 0 ? [headers, ...rows] : [], { delimiter: "," });
+    const output = safeUnparse(rows.length > 0 ? [headers, ...rows] : [], { delimiter: "," });
     const url = URL.createObjectURL(new Blob([output], { type: "text/csv" }));
     const anchor = document.createElement("a");
     anchor.href = url;

@@ -1,22 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Papa from "papaparse";
-import { 
-  Edit3, 
-  Save, 
-  X, 
-  Download,
-  Undo,
-  CheckCircle
-} from "lucide-react";
-import { cn } from "@/lib/utils";
 import { MAX_EDITABLE_FILE_SIZE } from "@/lib/constants";
-import { sanitizeTabularData } from "@/lib/export-safety";
+import { csvParseError } from "@/lib/csv";
+import { safeUnparse } from "@/lib/export-safety";
+import { cn } from "@/lib/utils";
+import {
+CheckCircle,
+Download,
+Edit3,
+Save,
+Undo,
+X
+} from "lucide-react";
+import Papa from "papaparse";
+import { useEffect, useState } from "react";
 
 interface EditablePreviewProps {
   file: File;
   onSave?: (blob: Blob, fileName: string) => void;
+  onDirtyChange?: (dirty: boolean) => void;
   className?: string;
 }
 
@@ -27,7 +29,7 @@ interface CellEdit {
   newValue: string;
 }
 
-export default function EditablePreview({ file, onSave, className }: EditablePreviewProps) {
+export default function EditablePreview({ file, onSave, onDirtyChange, className }: EditablePreviewProps) {
   const [data, setData] = useState<Record<string, string>[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -38,6 +40,10 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    onDirtyChange?.(edits.length > 0 || editingCell !== null);
+  }, [edits.length, editingCell, onDirtyChange]);
+
+  useEffect(() => {
     if (!file) return;
     let cancelled = false;
     setError(null);
@@ -45,6 +51,8 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
     setHeaders([]);
     setEdits([]);
     setSaved(false);
+    setEditingCell(null);
+    setLoading(false);
 
     if (!/\.csv$/i.test(file.name)) {
       setError("The editor currently supports CSV files only.");
@@ -62,6 +70,12 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
       skipEmptyLines: true,
       complete: (result) => {
         if (cancelled) return;
+        const parseError = csvParseError(result.errors);
+        if (parseError) {
+          setError(`${parseError} Fix the CSV before editing so no fields are lost.`);
+          setLoading(false);
+          return;
+        }
         setData(result.data as Record<string, string>[]);
         setHeaders(result.meta.fields || []);
         setLoading(false);
@@ -125,7 +139,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
   };
 
   const handleSaveFile = () => {
-    const csv = Papa.unparse(sanitizeTabularData(data) as Record<string, string>[], { columns: headers });
+    const csv = safeUnparse(data, { columns: headers });
     const blob = new Blob([csv], { type: 'text/csv' });
     const outputName = /\.csv$/i.test(file.name)
       ? file.name.replace(/\.csv$/i, '_edited.csv')
@@ -178,7 +192,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
           {saved && (
             <span className="flex items-center gap-1 text-emerald-600">
               <CheckCircle className="w-4 h-4" />
-              Saved
+              {onSave ? 'Applied' : 'Downloaded'}
             </span>
           )}
         </div>
@@ -197,10 +211,11 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
           {edits.length > 0 && (
             <button
               onClick={handleSaveFile}
+              disabled={editingCell !== null}
               className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-emerald-500 rounded-lg hover:bg-emerald-600"
             >
               <Download className="w-4 h-4" />
-              Save Changes
+              {onSave ? 'Apply changes' : 'Download edited CSV'}
             </button>
           )}
         </div>
@@ -228,8 +243,16 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
                   const wasEdited = edits.some(e => e.row === rowIndex && e.col === col);
                   
                   return (
-                    <td 
+                    <td
                       key={col} 
+                      tabIndex={isEditing ? -1 : 0}
+                      aria-label={`Row ${rowIndex + 1}, ${col}: ${row[col] || 'empty'}. Press Enter to edit.`}
+                      onKeyDown={(event) => {
+                        if (!isEditing && (event.key === 'Enter' || event.key === ' ')) {
+                          event.preventDefault();
+                          handleCellClick(rowIndex, col);
+                        }
+                      }}
                       className={cn(
                         "px-3 py-2 cursor-pointer transition-colors max-w-[200px]",
                         wasEdited && "bg-amber-50",
@@ -241,6 +264,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
                         <div className="flex items-center gap-1">
                           <input
                             type="text"
+                            aria-label={`Edit row ${rowIndex + 1}, ${col}`}
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={handleKeyDown}
@@ -269,7 +293,7 @@ export default function EditablePreview({ file, onSave, className }: EditablePre
         
         {data.length > 50 && (
           <div className="p-3 bg-slate-50 text-center text-sm text-slate-500 border-t border-slate-200">
-            Showing first 50 of {data.length} rows. Edit and save to apply changes to all rows.
+            Editing the first 50 of {data.length} rows. Remaining rows are preserved in the download.
           </div>
         )}
       </div>

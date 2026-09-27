@@ -1,6 +1,6 @@
+import { serializeJsonLd } from '@/lib/json-ld';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { serializeJsonLd } from '@/lib/json-ld';
 
 export const metadata: Metadata = {
   title: 'Chieyine Nelson | HappyCSV Author',
@@ -36,7 +36,7 @@ export default function ChieyineNelsonPage() {
       <article className="content-article mx-auto max-w-4xl">
         <p className="content-kicker">Author profile</p>
         <h1 className="content-title">Chieyine Nelson</h1>
-        <p className="mt-5 text-xl font-medium text-[#425752]">Physician · Full-stack software engineer · AI and machine learning practitioner</p>
+        <p className="mt-5 text-xl font-medium text-muted">Physician · Full-stack software engineer · AI and machine learning practitioner</p>
         <div className="content-copy mt-8 max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>Chieyine Nelson is a medical doctor and full-stack software engineer who builds practical, privacy-conscious technology for working with real-world data.</p>
           <p>Chieyine’s work sits at the intersection of clinical practice, public health, software engineering, artificial intelligence, and machine learning. That perspective informs HappyCSV’s focus on clear workflows, reliable data transformations, and local-first processing for sensitive files.</p>

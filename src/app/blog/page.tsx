@@ -1,7 +1,7 @@
-import Link from 'next/link';
+import { ARTICLE_TOPICS } from '@/lib/article-config';
 import { getAllPosts } from '@/lib/blog';
 import { Metadata } from 'next';
-import { ARTICLE_TOPICS } from '@/lib/article-config';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
@@ -18,6 +18,12 @@ export const metadata: Metadata = {
 
 export default function BlogIndex() {
   const posts = getAllPosts();
+  const groupedSlugs = new Set<string>(Object.values(ARTICLE_TOPICS).flatMap((topic) => topic.slugs));
+  const otherPosts = posts.filter((post) => !groupedSlugs.has(post.slug));
+  const topics = {
+    ...ARTICLE_TOPICS,
+    ...(otherPosts.length ? { more: { label: 'More guides and references', slugs: otherPosts.map((post) => post.slug) } } : {}),
+  };
 
   return (
     <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
@@ -25,34 +31,34 @@ export default function BlogIndex() {
         <div className="mb-14 max-w-3xl">
           <p className="content-kicker">The HappyCSV journal</p>
           <h1 className="content-title">Useful answers for messy data.</h1>
-          <p className="mt-5 max-w-2xl text-xl leading-8 text-[#60716d]">
+          <p className="mt-5 max-w-2xl text-xl leading-8 text-muted">
             Tutorials, guides, and practical workflows to help you move data with confidence.
           </p>
         </div>
 
         <nav aria-label="Article topics" className="mb-12 flex flex-wrap gap-2">
-          {Object.entries(ARTICLE_TOPICS).map(([key, topic]) => <a key={key} href={`#${key}`} className="rounded-full border border-[#cfe5d3] bg-white px-4 py-2 text-sm font-semibold text-[#2f7d57] hover:bg-[#eef8ed]">{topic.label}</a>)}
+          {Object.entries(topics).map(([key, topic]) => <a key={key} href={`#${key}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-accent hover:bg-soft">{topic.label}</a>)}
         </nav>
 
         <div className="space-y-16">
-          {Object.entries(ARTICLE_TOPICS).map(([key, topic]) => {
+          {Object.entries(topics).map(([key, topic]) => {
             const topicPosts = topic.slugs.map((slug) => posts.find((post) => post.slug === slug)).filter((post): post is NonNullable<typeof post> => Boolean(post));
             if (!topicPosts.length) return null;
-            return <section key={key} id={key} className="scroll-mt-28"><h2 className="mb-7 border-b border-[#dfe7e2] pb-4 text-3xl font-semibold tracking-[-0.05em] text-[#10211f]">{topic.label}</h2><div className="grid gap-8 md:grid-cols-2">{topicPosts.map((post) => (
+            return <section key={key} id={key} className="scroll-mt-28"><h2 className="mb-7 border-b border-line pb-4 text-3xl font-semibold tracking-[-0.05em] text-ink">{topic.label}</h2><div className="grid gap-8 md:grid-cols-2">{topicPosts.map((post) => (
             <Link 
               key={post.slug} 
               href={`/blog/${post.slug}`}
-              className="group overflow-hidden rounded-[1.5rem] border border-[#dfe7e2] bg-white transition hover:-translate-y-1 hover:border-[#9acfb0] hover:shadow-xl"
+              className="group overflow-hidden rounded-[1.5rem] border border-line bg-white transition hover:-translate-y-1 hover:border-[#9acfb0] hover:shadow-xl"
             >
               <div className="p-7">
 
-                <h2 className="mb-3 text-2xl font-semibold tracking-[-0.04em] text-[#10211f] transition-colors group-hover:text-[#2f7d57]">
+                <h3 className="mb-3 text-2xl font-semibold tracking-[-0.04em] text-ink transition-colors group-hover:text-accent">
                   {post.title}
-                </h2>
-                <p className="mb-5 line-clamp-3 leading-7 text-[#60716d]">
+                </h3>
+                <p className="mb-5 line-clamp-3 leading-7 text-muted">
                   {post.description}
                 </p>
-                <div className="flex items-center gap-1 text-sm font-semibold text-[#2f7d57]">
+                <div className="flex items-center gap-1 text-sm font-semibold text-accent">
                   Read article
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>

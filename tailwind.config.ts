@@ -18,6 +18,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        ink: 'var(--ink)', muted: 'var(--ink-muted)', paper: 'var(--paper)', card: 'var(--card)',
+        line: 'var(--line)', soft: 'var(--soft)', accent: 'var(--accent-strong)',
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":

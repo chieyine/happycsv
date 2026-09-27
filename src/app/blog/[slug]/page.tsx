@@ -1,26 +1,20 @@
-import { getPostBySlug, getAllPosts } from '@/lib/blog';
-import { notFound } from 'next/navigation';
+import { ArticleSchema } from '@/components/ArticleSchema';
+import LiveDelimiterDemo from '@/components/blog/LiveDelimiterDemo';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { RelatedArticles } from '@/components/RelatedArticles';
+import { TableOfContents } from '@/components/TableOfContents';
+import { getArticleTool } from '@/lib/article-config';
+import { getAllPosts, getPostBySlug } from '@/lib/blog';
+import { extractMarkdownHeadings, remarkHeadingIds } from '@/lib/headings';
+import { getTool } from '@/lib/registry';
+import { capabilities, PROCESSING_LIMITS } from '@/lib/tools/spec';
+import { Clock } from 'lucide-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Children, isValidElement } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Clock } from 'lucide-react';
-import { ArticleSchema } from '@/components/ArticleSchema';
-import { Breadcrumbs } from '@/components/Breadcrumbs';
-import { TableOfContents } from '@/components/TableOfContents';
-import { RelatedArticles } from '@/components/RelatedArticles';
-import { createHeadingIdGenerator } from '@/lib/headings';
-import LiveDelimiterDemo from '@/components/blog/LiveDelimiterDemo';
-import { Children, isValidElement, ReactNode } from 'react';
-import { getArticleTool } from '@/lib/article-config';
-import { getTool } from '@/lib/registry';
-
-function nodeText(node: ReactNode): string {
-  return Children.toArray(node).map((child) => {
-    if (typeof child === 'string' || typeof child === 'number') return String(child);
-    return isValidElement<{ children?: ReactNode }>(child) ? nodeText(child.props.children) : '';
-  }).join('');
-}
 
 export async function generateStaticParams() {
   const posts = getAllPosts();
@@ -77,7 +71,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const allPosts = getAllPosts();
 
   if (!post) notFound();
-  const nextHeadingId = createHeadingIdGenerator();
+  const headings = extractMarkdownHeadings(post.content);
   const published = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.datePublished));
   const modified = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.dateModified));
   const recommendedToolSlug = getArticleTool(slug);
@@ -97,7 +91,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           <article className="min-w-0">
             {/* Header */}
             <header className="mb-12 max-w-4xl">
-              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-[#60716d]">
+              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-muted">
 
                 {post.readTime && (
                   <>
@@ -108,27 +102,29 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     <span className="text-slate-400">•</span>
                   </>
                 )}
-                <span>By <Link href="/authors/chieyine-nelson" className="text-[#2f7d57] hover:underline">{post.author}</Link></span>
+                <span>By <Link href="/authors/chieyine-nelson" className="text-accent hover:underline">{post.author}</Link></span>
                 <span className="text-slate-400">•</span>
                 <span>Published {published}</span>
                 {post.dateModified !== post.datePublished && <><span className="text-slate-400">•</span><span>Reviewed {modified}</span></>}
               </div>
-              <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-[#10211f] md:text-6xl">
+              <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-ink md:text-6xl">
                 {post.title}
               </h1>
-              <p className="mt-6 text-xl leading-8 text-[#60716d]">
+              <p className="mt-6 text-xl leading-8 text-muted">
                 {post.description}
               </p>
             </header>
+
+            {recommendedTool && <aside className="mb-8 rounded-xl border border-line bg-card p-5 text-sm text-muted" aria-label="Current tool capabilities"><p className="font-semibold text-ink">Using HappyCSV for this task</p><p className="mt-2">{capabilities[recommendedTool.action]?.details || recommendedTool.description}</p><details className="mt-2"><summary>Processing limits</summary><p>{PROCESSING_LIMITS}</p></details></aside>}
 
             {/* Content */}
             <div className="prose prose-lg prose-slate max-w-none 
               prose-headings:font-bold prose-headings:scroll-mt-24
               prose-h1:text-3xl prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4
               prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-              prose-a:text-[#2f7d57] hover:prose-a:text-[#24433d]
+              prose-a:text-accent hover:prose-a:text-ink
               prose-a:no-underline hover:prose-a:underline
-              prose-code:text-[#2f7d57] prose-code:bg-[#e6f3dc]
+              prose-code:text-accent prose-code:bg-soft
               prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
               prose-code:before:content-none prose-code:after:content-none
               prose-pre:bg-slate-900 prose-pre:text-slate-50
@@ -138,21 +134,12 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               prose-img:rounded-xl prose-img:shadow-md
               prose-pre:overflow-x-auto">
               <ReactMarkdown 
-                remarkPlugins={[remarkGfm]}
+                remarkPlugins={[remarkGfm, [remarkHeadingIds, headings]]}
                 components={{
-                  h2: ({ children, ...props }) => {
-                    const id = nextHeadingId(nodeText(children));
-                    return <h2 id={id} {...props}>{children}</h2>;
-                  },
-                  h3: ({ children, ...props }) => {
-                    const id = nextHeadingId(nodeText(children));
-                    return <h3 id={id} {...props}>{children}</h3>;
-                  },
-                  // Fenced blocks tagged `happycsv-demo-delimiter` render as
-                  // interactive widgets instead of code samples.
-                  code: ({ className, children, ...props }) => {
-                    if (className === 'language-happycsv-demo-delimiter') return <LiveDelimiterDemo />;
-                    return <code className={className} {...props}>{children}</code>;
+                  pre: ({ children, node: _node, ...props }) => {
+                    const child = Children.toArray(children)[0];
+                    if (isValidElement<{ className?: string }>(child) && child.props.className === 'language-happycsv-demo-delimiter') return <LiveDelimiterDemo />;
+                    return <pre {...props}>{children}</pre>;
                   },
                 }}
               >
@@ -165,11 +152,11 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
             {/* Footer / CTA */}
             <div className="mt-16 pt-10 border-t border-slate-200">
-              <div className="rounded-[1.75rem] bg-[#dff2bd] p-8 text-center md:p-10">
-                <h3 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-[#10211f]">
+              <div className="rounded-[1.75rem] bg-soft p-8 text-center md:p-10">
+                <h3 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-ink">
                   {recommendedTool ? `Use the ${recommendedTool.title}` : 'Continue with HappyCSV'}
                 </h3>
-                <p className="mx-auto mb-8 max-w-2xl text-lg text-[#51715a]">
+                <p className="mx-auto mb-8 max-w-2xl text-lg text-muted">
                   {recommendedTool ? `${recommendedTool.description} Your file is processed locally in the browser.` : 'Choose a focused browser-based tool for the next step in your workflow.'}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -192,7 +179,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
 
           {/* Sidebar - Table of Contents */}
           <aside>
-            <TableOfContents content={post.content} />
+            <TableOfContents headings={headings} />
           </aside>
         </div>
       </div>

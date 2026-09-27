@@ -1,7 +1,9 @@
-import { BATCH_TWO_PROBLEM_PAGES } from './problem-pages-batch-two';
-import { BATCH_THREE_PROBLEM_PAGES } from './problem-pages-batch-three';
-import { BATCH_FOUR_PROBLEM_PAGES } from './problem-pages-batch-four';
 import { BATCH_FIVE_PROBLEM_PAGES } from './problem-pages-batch-five';
+import { BATCH_FOUR_PROBLEM_PAGES } from './problem-pages-batch-four';
+import { BATCH_THREE_PROBLEM_PAGES } from './problem-pages-batch-three';
+import { BATCH_TWO_PROBLEM_PAGES } from './problem-pages-batch-two';
+import { getTool } from './registry';
+import { capabilities } from './tools/spec';
 
 export interface ProblemPage {
   slug: string;
@@ -19,7 +21,7 @@ export interface ProblemPage {
   sources?: { title: string; url: string }[];
 }
 
-export const PROBLEM_PAGES: ProblemPage[] = [
+const definitions: ProblemPage[] = [
   {
     slug: 'csv-opens-in-one-column',
     title: 'CSV Opens in One Column? Fix the Delimiter',
@@ -43,7 +45,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     diagnosis: 'An unexpected quote error means the parser encountered a quote where the current CSV dialect did not allow one. The usual culprit is an unescaped quote inside a quoted field, although a wrong delimiter can produce the same symptom.',
     causes: ['A value contains a double quote that was not escaped as two double quotes.', 'A quoted field was closed too early.', 'A line break appears inside an improperly quoted value.', 'The parser is using a delimiter different from the file’s actual delimiter.'],
     example: { label: 'Escaping a quote inside a field', bad: '7,"24" monitor",129.00', good: '7,"24"" monitor",129.00' },
-    fixSteps: ['Keep an untouched copy of the source file.', 'Run the repair tool and review the detected structure rather than editing every quote manually.', 'Download the repaired copy and compare the affected rows with the source.', 'If the destination still rejects it, run the CSV diagnostic to identify rows whose field count differs from the header.'],
+    fixSteps: ['Keep an untouched copy of the source file.', 'Correct ambiguous quotes in the original export first; the repair tool rejects broken quoting.', 'Download the repaired copy and compare the affected rows with the source.', 'If the destination still rejects it, run the CSV diagnostic to identify rows whose field count differs from the header.'],
     verify: ['The file parses from first row to last.', 'Descriptions retain their intended quotation marks.', 'Rows with multiline text remain single records.', 'Column counts are consistent after repair.'],
     caution: 'A repair can make a file syntactically valid while assigning a value to the wrong column. Always inspect the repaired rows around the original error.',
     relatedArticles: ['fix-csv-parsing-errors', 'repair-broken-csv-files'],
@@ -184,7 +186,7 @@ export const PROBLEM_PAGES: ProblemPage[] = [
     causes: ['US and day-first date formats appear in the same column.', 'Spreadsheet serial numbers were exported alongside text dates.', 'Timestamps mix local time, UTC, and explicit offsets.', 'A destination requires ISO-style dates but the source uses display formatting.'],
     example: { label: 'Unambiguous date', bad: '03/04/26', good: '2026-04-03' },
     fixSteps: ['Profile each date column and identify the source convention before converting.', 'Separate values that cannot be interpreted confidently.', 'Convert valid dates to the exact format required by the destination; ISO 8601 is a useful interchange format when supported.', 'Import a small sample before processing the complete dataset.'],
-    verify: ['Known day/month examples resolve correctly.', 'Invalid dates are reported rather than rolled into another month.', 'Time-zone offsets are retained when time matters.', 'The destination shows the same dates after import.'],
+    verify: ['Known day/month examples resolve correctly.', 'Ambiguous or invalid dates are unchanged and need manual correction.', 'Keep the original timestamp column if time matters; date standardization exports the UTC date only.', 'The destination shows the same dates after import.'],
     caution: 'Never infer an ambiguous column from a single value. Use known examples, locale, documentation, or source-system settings to establish the intended order.',
     relatedArticles: ['how-to-clean-csv-data', 'import-transactions-quickbooks'],
   },
@@ -193,6 +195,13 @@ export const PROBLEM_PAGES: ProblemPage[] = [
   ...BATCH_FOUR_PROBLEM_PAGES,
   ...BATCH_FIVE_PROBLEM_PAGES,
 ];
+
+export const PROBLEM_PAGES: ProblemPage[] = definitions.map(page => {
+  const tool = getTool(page.toolSlug);
+  const capability = tool && capabilities[tool.action];
+  if (!capability) return page;
+  return { ...page, fixSteps: [capability.details, ...page.fixSteps], caution: page.caution + ' HappyCSV: ' + capability.details };
+});
 
 export const getProblemPage = (slug: string) => PROBLEM_PAGES.find((page) => page.slug === slug);
 

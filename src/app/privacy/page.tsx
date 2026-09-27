@@ -47,8 +47,14 @@ export default function PrivacyPage() {
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">3. Local Storage</h2>
           <p>
-            We use your browser&apos;s Local Storage only for features you use, such as saved tool templates and recent processing history.
-            This data stays on your device and is not sent to us.
+            File contents and encryption passwords are kept in memory during processing and are not saved for later sessions.
+            Refreshing or leaving the page discards your working files. Earlier versions saved resumable files locally;
+            opening a tool in this version requests removal of that old browser cache.
+          </p>
+          <p>
+            Your theme preference, templates you choose to save, and recent processing history use browser Local Storage.
+            History records file names, sizes, tool names, and processing times, and can be cleared from the home page.
+            Templates exclude passwords but can contain column names or other settings you enter. This data stays on your device.
           </p>
 
           <h2 className="text-2xl font-bold text-slate-800 mt-8 mb-4">4. Contact Us</h2>
@@ -57,7 +63,7 @@ export default function PrivacyPage() {
           </p>
 
           <div className="mt-12 pt-8 border-t border-slate-200 text-sm text-slate-500">
-            Last updated: August 10, 2026
+            Last updated: September 27, 2026
           </div>
         </div>
       </article>

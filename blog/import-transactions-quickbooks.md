@@ -69,7 +69,7 @@ Date,Description,Credit,Debit
 
 You selected `MM/DD/YYYY` but your file is `DD/MM/YYYY`.
 QBO will reject lines where the "Month" is > 12.
-**Fix:** Check your CSV. If unsure, use [HappyCSV](https://happycsv.com) to standardize dates to ISO format (`YYYY-MM-DD`).
+**Fix:** Check your CSV. Confirm the original date convention first. [HappyCSV](/tool/standardize-dates) normalizes ISO dates and timestamps with explicit timezones; ambiguous day/month strings remain unchanged.
 
 ### 2. "Amount" Column Issues
 

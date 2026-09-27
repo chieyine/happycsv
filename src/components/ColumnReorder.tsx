@@ -1,25 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { cn } from "@/lib/utils";
 import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
+closestCenter,
+DndContext,
+DragEndEvent,
+KeyboardSensor,
+PointerSensor,
+useSensor,
+useSensors,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
+arrayMove,
+SortableContext,
+sortableKeyboardCoordinates,
+useSortable,
+verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface ColumnReorderProps {
   columns: string[];
@@ -68,11 +67,7 @@ function SortableItem({ id }: { id: string }) {
 }
 
 export default function ColumnReorder({ columns, onReorder, className }: ColumnReorderProps) {
-  const [items, setItems] = useState(columns);
-
-  useEffect(() => {
-    setItems(columns);
-  }, [columns]);
+  const items = columns;
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -85,13 +80,9 @@ export default function ColumnReorder({ columns, onReorder, className }: ColumnR
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      setItems((items) => {
-        const oldIndex = items.indexOf(active.id as string);
-        const newIndex = items.indexOf(over.id as string);
-        const newOrder = arrayMove(items, oldIndex, newIndex);
-        onReorder(newOrder);
-        return newOrder;
-      });
+      const oldIndex = items.indexOf(active.id as string);
+      const newIndex = items.indexOf(over.id as string);
+      if (oldIndex >= 0 && newIndex >= 0) onReorder(arrayMove(items, oldIndex, newIndex));
     }
   }
 

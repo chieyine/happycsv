@@ -1,7 +1,7 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import type { ToolConfig } from '@/lib/registry';
+import dynamic from 'next/dynamic';
 
 const ToolShell = dynamic(() => import('@/components/ToolShell'), {
   ssr: false,
@@ -17,5 +17,5 @@ const ToolShell = dynamic(() => import('@/components/ToolShell'), {
 });
 
 export default function ToolShellLoader({ tool }: { tool: ToolConfig }) {
-  return <ToolShell tool={tool} />;
+  return <ToolShell key={tool.slug} tool={tool} />;
 }
