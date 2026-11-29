@@ -57,7 +57,7 @@ Date,Description,Credit,Debit
 5. **Map Columns:**
 
    - Tell QBO which column is Date, Description, and Amount.
-   - **Date Format:** Crucial! Select the format that matches your CSV (e.g., `MM/DD/YYYY` vs `DD/MM/YYYY`).
+   - **Date Format:** Double-check this! Select the exact order that matches your CSV (for instance `MM/DD/YYYY` vs `DD/MM/YYYY`).
 
 6. **Review & Finish:**
    - Select the transactions to import (usually "All").
@@ -69,7 +69,7 @@ Date,Description,Credit,Debit
 
 You selected `MM/DD/YYYY` but your file is `DD/MM/YYYY`.
 QBO will reject lines where the "Month" is > 12.
-**Fix:** Check your CSV. Confirm the original date convention first. [HappyCSV](/tool/standardize-dates) normalizes ISO dates and timestamps with explicit timezones; ambiguous day/month strings remain unchanged.
+**Fix:** Check your CSV. Confirm the original date convention first. [HappyCSV](/tool/standardize-dates/) normalises ISO dates and timestamps with explicit timezones; ambiguous day/month strings remain unchanged.
 
 ### 2. "Amount" Column Issues
 
@@ -103,7 +103,7 @@ QuickBooks products and regional editions do not share identical import paths. T
 
 ## Reconcile before accepting transactions
 
-An accepted upload is not the same as an accurate ledger. Compare the opening and closing dates, transaction count, total credits and total debits with the original statement. Investigate differences before categorizing or matching entries.
+An accepted upload is not the same as an accurate ledger. Compare the opening and closing dates, transaction count, total credits and total debits with the original statement. Investigate differences before categorising or matching entries.
 
 Keep debits and credits consistent with the selected layout. Do not convert all values to positive numbers unless the import template explicitly separates credit and debit columns. Preserve enough description text to identify the bank entry, but remove account numbers or sensitive notes that QuickBooks does not need.
 
@@ -111,4 +111,4 @@ If you must retry an upload, first determine which rows from the previous attemp
 
 ---
 
-**Bank export messy?** Use [HappyCSV](https://happycsv.com) to clean headers, format dates, and merge description columns before uploading to QuickBooks.
+**Bank export messy?** Use [HappyCSV](/) to clean headers, format dates, and merge description columns before uploading to QuickBooks.

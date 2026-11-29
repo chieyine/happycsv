@@ -1,5 +1,6 @@
 import Analytics from "@/components/Analytics";
 import Navbar from "@/components/Navbar";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import "../styles/globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL('https://happycsv.com'),
   title: "HappyCSV - Private CSV, Excel & Data Tools",
-  description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and location data privately in your browser.",
+  description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and map files right inside your browser.",
   alternates: {
     canonical: '/',
   },
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     url: 'https://happycsv.com',
     siteName: 'HappyCSV',
     title: 'HappyCSV - Private CSV, Excel & Data Tools',
-    description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
+    description: 'Clean, convert, join, and inspect CSV, Excel, and JSON files right inside your browser with zero uploads.',
     locale: 'en_US',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     follow: true,
   },
   verification: {
-    google: 'google746c0df948a91617',
+    google: 'Qro5AiPKLYDZHaI7wxigwGUBuSE31MeZGV9A1Vwf-GY',
     other: {
       'msvalidate.01': 'A66E267F16ADDFF3D3ABE2BEC722E4D0',
     },
@@ -70,9 +71,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="color-scheme" content="light" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark');var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content','dark');}}catch(e){}})();`,
           }}
         />
       </head>
@@ -86,6 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <div id="main-content" tabIndex={-1}>{children}</div>
         <Analytics />
+        <ServiceWorkerRegister />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}

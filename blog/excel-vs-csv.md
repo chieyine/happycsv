@@ -58,7 +58,7 @@ Why? Because CSV is the universal exchange format. It's like JPEG for images or 
 
 ### Don't Need Formulas or Formatting
 
-If you're just storing data - names, numbers, dates - without calculations or pretty colors, CSV is perfect. Cleaner, smaller file size, and way more portable.
+If you're just storing data - names, numbers, dates - without calculations or pretty colours, CSV is perfect. Cleaner, smaller file size, and way more portable.
 
 Example: Customer lists, product catalogs, transaction logs, sensor data, survey results.
 
@@ -96,7 +96,7 @@ So if you're building a budget, financial model, or anything with formulas - Exc
 
 Need cells to be:
 
-- Colored based on values
+- Coloured based on values
 - Bold or italic
 - Merged across columns
 - With borders and backgrounds
@@ -107,7 +107,7 @@ Excel does this. CSV doesn't even have the concept of formatting. Every cell is 
 
 One Excel file can have dozens of sheets. CSV files are single-sheet only.
 
-If you're organizing related data in tabs (Sales, Marketing, Operations), Excel makes sense.
+If you're organising related data in tabs (Sales, Marketing, Operations), Excel makes sense.
 
 ### Are Sharing with Non-Technical People
 
@@ -117,7 +117,7 @@ If your boss or client needs to read the data (not import it anywhere), Excel's 
 
 ## Common Scenarios, Decoded
 
-**"We need to analyze this data in Python."**  
+**"We need to analyse this data in Python."**  
 → Use CSV. Every Python data library loves CSV.
 
 **"I'm building a financial forecast."**  
@@ -148,14 +148,14 @@ At some point, you'll need to go back and forth.
 **Watch out for:**
 
 - **Formulas become values:** `=SUM(A1:A10)` becomes `42` (the result)
-- **Formatting disappears:** Colors, bold text, borders all gone
+- **Formatting disappears:** Colours, bold text, borders all gone
 - **Multiple sheets don't work:** Excel will only save the active sheet
 
 **Pro tip:** If you have multiple sheets, save each one as a separate CSV file.
 
 ### CSV → Excel
 
-**Why:** You got data from an export, want to analyze it with formulas.
+**Why:** You got data from an export, want to analyse it with formulas.
 
 **How:** Just open the CSV in Excel. It auto-converts.
 
@@ -167,7 +167,7 @@ At some point, you'll need to go back and forth.
 
 **Pro tip:** When opening CSV in Excel, import it as text first if you need to preserve exact formatting.
 
-→ [Convert Excel to CSV](https://happycsv.com/tool/excel-to-csv) (exports cell values; formatting, formulas, charts, and workbook features are not preserved in CSV)
+→ [Convert Excel to CSV](/tool/excel-to-csv/) (exports cell values; formatting, formulas, charts, and workbook features are not preserved in CSV)
 
 ## The Encoding Headache
 
@@ -224,7 +224,7 @@ In practice, you'll use both:
 
 **Export to CSV:** When you need to import data somewhere, convert to CSV.
 
-**Import from CSV:** When you get data exports, they come as CSV. Open in Excel to analyze.
+**Import from CSV:** When you get data exports, they come as CSV. Open in Excel to analyse.
 
 Think of Excel as your workshop and CSV as your shipping format. Build in Excel, share as CSV.
 
@@ -244,10 +244,10 @@ Think of Excel as your workshop and CSV as your shipping format. Build in Excel,
 - You need formatting
 - Working with multiple sheets
 
-Not complicated once you know this. The confusion comes from Excel [opening CSV files](https://happycsv.com/blog/how-to-open-csv-files) perfectly, making them seem interchangeable. They're not.
+Not complicated once you know this. The confusion comes from Excel [opening CSV files](/blog/how-to-open-csv-files/) perfectly, making them seem interchangeable. They're not.
 
 One last tip: When in doubt, ask "Where is this data going?" If the answer is "into a system" → CSV. If the answer is "to a person for review" → Excel.
 
 ---
 
-**Need to convert between formats?** Try [HappyCSV's converter tools](https://happycsv.com) - Excel to CSV, [JSON to CSV](https://happycsv.com/blog/convert-json-to-csv), [CSV to SQL](https://happycsv.com/blog/generate-sql-insert-from-csv), and more. All free, all browser-based.
+**Need to convert between formats?** Try [CSV to Excel](/tool/csv-to-excel/), [Excel to CSV](/tool/excel-to-csv/), [JSON to CSV](/blog/convert-json-to-csv/), [CSV to SQL](/blog/generate-sql-insert-from-csv/), and more in [HappyCSV](/). All free, all browser-based.

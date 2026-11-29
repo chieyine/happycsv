@@ -1,6 +1,6 @@
 "use client";
 
-import { safeUnparse } from "@/lib/export-safety";
+import { safeUnparseGrid } from "@/lib/export-safety";
 import { Download } from "lucide-react";
 import Papa from "papaparse";
 import { useMemo, useState } from "react";
@@ -37,13 +37,13 @@ export default function LiveDelimiterDemo() {
   }, [text, delimiter]);
 
   const download = () => {
-    const output = safeUnparse(rows.length > 0 ? [headers, ...rows] : [], { delimiter: "," });
+    const output = safeUnparseGrid(rows.length > 0 ? [headers, ...rows] : [], { delimiter: "," });
     const url = URL.createObjectURL(new Blob([output], { type: "text/csv" }));
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = "converted.csv";
     anchor.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (

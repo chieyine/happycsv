@@ -70,7 +70,7 @@ Nested objects need to be "flattened" before converting to CSV.
 **Pros:** Fast, no installation  
 **Cons:** Your data goes to someone else's server
 
-→ [Convert JSON to CSV](https://happycsv.com/tool/json-to-csv) (runs in your browser, data stays private)
+→ [Convert JSON to CSV](/tool/json-to-csv/) (runs in your browser, data stays private)
 
 ### Method 2: Python Script
 
@@ -174,7 +174,7 @@ John,SQL
 John,Excel
 ```
 
-Option 1 is cleaner. Option 2 is better for database normalization.
+Option 1 is cleaner. Option 2 is better for database normalisation.
 
 ## Common JSON-to-CSV Problems
 
@@ -428,4 +428,4 @@ If yes to all, conversion will be smooth. If not, expect some manual work.
 
 ---
 
-**Convert JSON to CSV easily:** [HappyCSV's JSON converter](https://happycsv.com/tool/json-to-csv) handles nesting, arrays, and special characters automatically. Browser-based, your data stays private.
+**Convert JSON to CSV easily:** [HappyCSV's JSON converter](/tool/json-to-csv/) handles nesting, arrays, and special characters automatically. Browser-based, your data stays private.

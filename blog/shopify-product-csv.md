@@ -97,7 +97,7 @@ These aren't required but you probably want them:
 
 - Comma-separated keywords
 - Example: `cotton, summer, casual`
-- Used for filtering and organization
+- Used for filtering and organisation
 
 ### Published
 
@@ -113,7 +113,7 @@ These aren't required but you probably want them:
 
 ## Handling Product Variants
 
-Here's where it gets tricky. If your product has variants (sizes, colors, etc.), you need multiple rows.
+Here's where it gets tricky. If your product has variants (sizes, colours, etc.), you need multiple rows.
 
 **Example: T-shirt in 3 sizes**
 
@@ -134,7 +134,7 @@ blue-tshirt,Blue T-Shirt,Size,Large,BLUE-TS-L,29.99,60
 
 ### Multiple Option Types
 
-Product with Size AND Color:
+Product with Size AND Colour:
 
 ```
 Handle,Title,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Variant SKU,Variant Price
@@ -426,4 +426,4 @@ Check Shopify's documentation for your specific source platform.
 
 ---
 
-**Prepare your Shopify CSV:** Use [HappyCSV's tools](https://happycsv.com/tool/column-manager) to organize columns, then compare the result with Shopify's current template and test a small import first.
+**Prepare your Shopify CSV:** Use [HappyCSV's tools](/tool/column-manager/) to organise columns, then compare the result with Shopify's current template and test a small import first.

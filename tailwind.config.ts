@@ -6,15 +6,7 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  safelist: [
-    // Tool colors used dynamically via ${tool.color}
-    'bg-blue-500',
-    'bg-orange-500',
-    'bg-purple-500',
-    'bg-green-500',
-    'bg-slate-600',
-    'bg-pink-600',
+    "./src/lib/registry.ts",
   ],
   theme: {
     extend: {

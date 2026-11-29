@@ -11,7 +11,7 @@ Settings,
 Trash2,
 X
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Template {
   id: string;
@@ -86,10 +86,29 @@ export default function TemplateManager({
   const [isNaming, setIsNaming] = useState(false);
   const [newName, setNewName] = useState('');
   const [showList, setShowList] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTemplates(getTemplates().filter(t => t.toolSlug === toolSlug));
   }, [toolSlug]);
+
+  useEffect(() => {
+    if (!showList) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setShowList(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowList(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [showList]);
 
   const handleSave = () => {
     const name = newName.trim().slice(0, MAX_TEMPLATE_NAME_LENGTH);
@@ -127,7 +146,7 @@ export default function TemplateManager({
   }
 
   return (
-    <div className={cn("relative", className)}>
+    <div ref={containerRef} className={cn("relative", className)}>
       <div className="flex items-center gap-2">
         {/* Save Button */}
         {Object.keys(reusableOptions(currentOptions)).length > 0 && (
@@ -143,9 +162,19 @@ export default function TemplateManager({
                   maxLength={MAX_TEMPLATE_NAME_LENGTH}
                   className="w-32 px-2 py-1 text-sm border-0 focus:ring-0 focus:outline-none"
                   autoFocus
-                  onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                      handleSave();
+                    } else if (e.key === 'Escape') {
+                      setIsNaming(false);
+                      setNewName('');
+                    }
+                  }}
                 />
                 <button
+                  type="button"
                   onClick={handleSave}
                   aria-label="Save template"
                   className="p-1 rounded hover:bg-emerald-50 text-emerald-600"
@@ -153,6 +182,7 @@ export default function TemplateManager({
                   <Check className="w-4 h-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => { setIsNaming(false); setNewName(''); }}
                   aria-label="Cancel template"
                   className="p-1 rounded hover:bg-red-50 text-red-600"
@@ -162,6 +192,7 @@ export default function TemplateManager({
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => setIsNaming(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
               >
@@ -176,6 +207,8 @@ export default function TemplateManager({
         {templates.length > 0 && (
           <div className="relative">
             <button
+              type="button"
+              aria-expanded={showList}
               onClick={() => setShowList(!showList)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
             >
@@ -199,12 +232,14 @@ export default function TemplateManager({
                         className="flex items-center justify-between p-2 hover:bg-slate-50 group"
                       >
                         <button
+                          type="button"
                           onClick={() => handleApply(template)}
                           className="flex-1 text-left text-sm text-slate-700 hover:text-emerald-600"
                         >
                           {template.name}
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(template.id)}
                           aria-label={`Delete ${template.name}`}
                           className="p-1 text-slate-500 hover:text-red-500 transition-all"

@@ -19,7 +19,7 @@ That distinction matters because some changes affect only how a cell is displaye
 
 If the file is still open and the values look wrong, close it without saving. Make a copy of the original before trying again.
 
-Opening a CSV is not always harmless in Excel. Saving the workbook back to CSV serializes Excel's interpreted values. Once that overwrites the original, the lost characters may be unrecoverable without another copy of the data.
+Opening a CSV is not always harmless in Excel. Saving the workbook back to CSV serialises Excel's interpreted values. Once that overwrites the original, the lost characters may be unrecoverable without another copy of the data.
 
 ## What Excel changes and why
 
@@ -148,3 +148,7 @@ Export a new CSV only when another system requires it. Then reopen the exported 
 Decide which columns are identifiers before opening the CSV. Import those columns as Text, keep the untouched source, and validate the exported copy.
 
 Excel is useful for analysing CSV data. It simply cannot know that `00127` is an identity rather than a quantity unless you tell it.
+
+---
+
+**Need to keep leading zeros intact in Excel?** Convert the CSV first with HappyCSV's [CSV to Excel converter](/tool/csv-to-excel/), which saves text identifiers inside a `.xlsx` workbook so Excel preserves zeros and long IDs.

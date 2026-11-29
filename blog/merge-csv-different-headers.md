@@ -95,7 +95,7 @@ Before export, format identifier columns as text. Save the workbook as a working
 
 ## Problems to resolve before merging
 
-Repeated headers inside a file often appear when several exports were pasted together. Remove those rows. Normalize trivial differences such as surrounding spaces and capitalization, but keep genuinely different fields separate.
+Repeated headers inside a file often appear when several exports were pasted together. Remove those rows. Normalise trivial differences such as surrounding spaces and capitalisation, but keep genuinely different fields separate.
 
 Check value conventions as well as headers. Two `date` columns may use `MM/DD/YYYY` and `DD/MM/YYYY`. A `price` field may contain different currencies. A `status` field may use `Complete` in one system and `Closed` in another. Matching labels do not guarantee matching data.
 
@@ -111,6 +111,6 @@ If this merge will happen again, store the header mapping in a small configurati
 
 Reject unexpected headers instead of quietly dropping them. A new column may represent an important product change, while a missing column may indicate that the export configuration changed. Producing an exception report is safer than generating a plausible but incomplete merged file.
 
-Treat values independently from labels. Renaming `mobile` to `phone` does not normalize country codes, and renaming `created_at` to `date` does not resolve time zones. Header alignment is the first stage, not proof that the data is semantically compatible.
+Treat values independently from labels. Renaming `mobile` to `phone` does not normalise country codes, and renaming `created_at` to `date` does not resolve time zones. Header alignment is the first stage, not proof that the data is semantically compatible.
 
-For files whose headers already match, the [HappyCSV merge tool](https://happycsv.com/tool/merge-csv/) provides a quick browser-based workflow. When headers have different meanings, define the mapping first.
+For files whose headers already match, the [HappyCSV merge tool](/tool/merge-csv/) provides a quick browser-based workflow. When headers have different meanings, define the mapping first.

@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --ink: #10211f;
     --ink-muted: #60716d;
     --paper: #f5f7f4;
@@ -14,7 +15,9 @@
     --accent-strong: #2f7d57;
   }
 
+  :root:has(> head > meta[name="color-scheme"][content="dark"]),
   html.dark {
+    color-scheme: dark;
     --ink: #e6efe9;
     --ink-muted: #9db3a9;
     --paper: #0b1512;
@@ -72,6 +75,7 @@
   .content-article { @apply rounded-[1.75rem] border border-line bg-white p-7 md:p-12; box-shadow: 0 24px 70px -46px rgba(16,33,31,0.35); }
   .content-kicker { @apply text-xs font-bold uppercase tracking-[0.2em] text-accent; }
   .content-title { @apply mt-3 text-4xl font-semibold leading-[1.04] tracking-[-0.06em] text-ink md:text-6xl; }
+  .content-lede { @apply text-xl leading-8 text-muted; }
   .content-copy { @apply text-muted; }
   .content-copy a { color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
   .content-button-primary { @apply rounded-xl bg-[#10211f] px-5 py-3 font-semibold text-white transition hover:bg-[#24433d]; }
@@ -191,7 +195,17 @@ html.dark .border-blue-200 { border-color: rgba(96, 165, 250, 0.30); }
 /* Content and dialog surfaces share the same semantic palette in both themes. */
 html.dark .prose { --tw-prose-body: var(--ink-muted); --tw-prose-headings: var(--ink); --tw-prose-bold: var(--ink); --tw-prose-links: var(--accent-strong); --tw-prose-counters: var(--ink-muted); --tw-prose-bullets: var(--ink-muted); --tw-prose-quotes: var(--ink); --tw-prose-quote-borders: var(--line); --tw-prose-td-borders: var(--line); --tw-prose-th-borders: var(--line); }
 html.dark .bg-white\/95 { background-color: var(--card); }
+html.dark .bg-white\/80 { background-color: rgba(19, 36, 32, 0.85); }
+html.dark .bg-white\/70 { background-color: rgba(19, 36, 32, 0.72); }
+html.dark .bg-white\/60 { background-color: rgba(19, 36, 32, 0.72); }
+html.dark .bg-white\/50 { background-color: rgba(19, 36, 32, 0.72); }
 html.dark .text-red-700, html.dark .text-red-800 { color: #fca5a5; }
 html.dark .text-amber-700, html.dark .text-amber-800 { color: #fcd34d; }
+html.dark .text-amber-900 { color: #fde68a; }
+html.dark .text-amber-950 { color: #fef3c7; }
+html.dark .text-emerald-700 { color: #86efac; }
+html.dark .text-emerald-800 { color: #a7f3d0; }
+html.dark .text-blue-500, html.dark .text-blue-600 { color: #93c5fd; }
+html.dark .text-blue-700 { color: #bfdbfe; }
 html.dark .text-indigo-700, html.dark .text-indigo-900 { color: #c7d2fe; }
 html.dark .bg-indigo-50\/60 { background-color: #242b49; }

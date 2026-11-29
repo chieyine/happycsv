@@ -183,9 +183,9 @@ Time saved: ~3 hours plus prevention of duplicate customer communications.
 
 ### Example 3: Survey Results Export
 
-You ran a survey over three months. Each month's responses downloaded as a separate CSV. You need to analyze all responses together.
+You ran a survey over three months. Each month's responses downloaded as a separate CSV. You need to analyse all responses together.
 
-**Simple fix:** Merge → Analyze. Takes longer to open Excel than to merge the files.
+**Simple fix:** Merge → Analyse. Takes longer to open Excel than to merge the files.
 
 ## Tools That Make This Easy
 
@@ -199,7 +199,7 @@ You can merge CSV files with:
 
 I'm obviously biased, but browser-based tools that process data locally are the sweet spot. You get convenience without the privacy trade-off of uploading your customer data to the cloud.
 
-→ [Merge your CSV files here](https://happycsv.com/tool/merge-csv) (free, runs in your browser)
+→ [Merge your CSV files here](/tool/merge-csv/) (free, runs in your browser)
 
 ## After Merging: What's Next?
 
@@ -207,7 +207,7 @@ Once you have your merged file, you probably need to:
 
 1. **Remove duplicate rows** - Common when merging overlapping datasets
 2. **Sort by a key column** - Usually date or ID number
-3. **Clean up formatting** - Trim whitespace, standardize dates, etc.
+3. **Clean up formatting** - Trim whitespace, standardise dates, etc.
 4. **Validate the data** - Make sure nothing got corrupted
 
 Think of merging as step 1 in data preparation, not the final step. You're creating the raw material that you'll then refine for your actual use case.
@@ -229,4 +229,4 @@ Got files to merge right now? The tool above accepts up to 50 files, unions colu
 
 ---
 
-**Need to combine CSV files fast?** Try [HappyCSV's merge tool](https://happycsv.com/tool/merge-csv) - drag, drop, download. That's it.
+**Need to combine CSV files fast?** Try [HappyCSV's merge tool](/tool/merge-csv/) - drag, drop, download. That's it.

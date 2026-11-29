@@ -3,14 +3,16 @@
 
 import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_SIZE, MAX_FILE_SIZE, WARN_FILE_SIZE } from "@/lib/constants";
 import { detectContactMapping, findHeaderByAliases, VCARD_FIELDS, type VCardMapping } from "@/lib/contact-mapping";
-import { assertActionInput } from '@/lib/processing/limits';
+import { assertActionInput, getActionMaxFileSize } from '@/lib/processing/limits';
 import { createProcessingRunner, type ProcessingRunner } from '@/lib/processing/runner';
 import { ToolConfig, TOOLS } from "@/lib/registry";
+import { getToolSEO } from "@/lib/seo-content";
 import { capabilities, defaultOptions, PROCESSING_LIMITS, supportsBatch } from '@/lib/tools/spec';
 import type { ToolOptions } from '@/lib/tools/types';
+import { consumeWorkspaceHandoff, fileMatchesToolAccepts, setWorkspaceHandoff } from "@/lib/workspace-handoff";
 import { cn, formatBytes } from "@/lib/utils";
 import { track } from '@vercel/analytics';
-import { AlertCircle, ArrowRight, BarChart2, Check, Download, Edit3, Eye, Settings, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { AlertCircle, ArrowRight, BarChart2, Check, Download, Edit3, Eye, FileText, Settings, ShieldCheck, Sparkles, Upload } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -31,6 +33,20 @@ import WorkflowStepper from "./WorkflowStepper";
 
 type ToolState = "IDLE" | "CONFIGURE" | "PROCESSING" | "SUCCESS" | "ERROR";
 type ToolResult = { blob: Blob; fileName: string } | null;
+
+const PASTEABLE_EXTENSIONS = new Set([
+  '.csv', '.tsv', '.txt', '.json', '.ndjson', '.jsonl', '.xml',
+  '.yaml', '.yml', '.sql', '.md', '.html', '.htm', '.vcf', '.ics', '.geojson',
+]);
+
+function getPasteTargetMeta(accepts: Record<string, string[]>) {
+  for (const [mime, exts] of Object.entries(accepts)) {
+    const match = exts.find((ext) => PASTEABLE_EXTENSIONS.has(ext.toLowerCase()));
+    if (match) return { ext: match.toLowerCase(), mime: mime || 'text/plain' };
+  }
+  return null;
+}
+
 const RELATED_TOOL_SLUGS: Record<string, string[]> = {
   MERGE: ['excel-to-csv', 'split-large-file', 'remove-duplicates'],
   EXCEL_TO_CSV: ['merge-csv', 'csv-to-json', 'split-large-file'],
@@ -80,9 +96,16 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [sampleLoading, setSampleLoading] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const pasteMeta = getPasteTargetMeta(tool.accepts);
+  const canPasteText = pasteMeta !== null && tool.maxFiles !== 0;
+  const [inputMode, setInputMode] = useState<'upload' | 'paste'>('upload');
+  const [pastedText, setPastedText] = useState('');
+  const [pastedFileName, setPastedFileName] = useState(() => `pasted-data${pasteMeta?.ext || '.csv'}`);
+  const [isOffline, setIsOffline] = useState(false);
   const workerRef = useRef<ProcessingRunner | null>(null);
   const workerFactoryRef = useRef<(() => ProcessingRunner) | null>(null);
   const filesRef = useRef<File[]>([]);
+  const onDropRef = useRef<((files: File[]) => Promise<void>) | null>(null);
   const processingStartedAtRef = useRef<number | null>(null);
   const resultViewedRef = useRef(false);
   const processShortcutRef = useRef<(() => void) | null>(null);
@@ -105,6 +128,17 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     }
     // Older versions automatically cached files and passwords. Retire that cache.
     try { indexedDB.deleteDatabase('happycsv-workspace'); } catch { /* Storage may be unavailable. */ }
+  }, []);
+
+  useEffect(() => {
+    const syncNetworkStatus = () => setIsOffline(typeof navigator !== 'undefined' ? !navigator.onLine : false);
+    syncNetworkStatus();
+    window.addEventListener('online', syncNetworkStatus);
+    window.addEventListener('offline', syncNetworkStatus);
+    return () => {
+      window.removeEventListener('online', syncNetworkStatus);
+      window.removeEventListener('offline', syncNetworkStatus);
+    };
   }, []);
 
   useEffect(() => {
@@ -245,6 +279,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     return () => { cancelled = true; inspectors.forEach((worker) => worker.terminate()); };
   }, [files, tool.action]);
 
+  const maxFileSize = getActionMaxFileSize(tool.action);
+
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     setError(null);
     setNotice(null);
@@ -288,11 +324,45 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     });
 
     // Reset options with the same defaults used by the worker.
-    setOptions(tool.action === 'CASE_CONVERT' ? { caseType: 'title' } : tool.action === 'CURRENCY_CONVERT' ? { rate: 0.85, fromCurrency: 'USD', toCurrency: 'EUR' } : {});
+    setOptions(defaultOptions(tool.action));
 
     setAnalysisTab(tool.action === 'CSV_EDIT' ? 'edit' : 'preview');
     setStatus("CONFIGURE");
   }, [tool.action, tool.maxFiles, tool.supportsBatch, tool.slug]);
+
+  useEffect(() => {
+    onDropRef.current = onDrop;
+  }, [onDrop]);
+
+  useEffect(() => {
+    const handoff = consumeWorkspaceHandoff(tool.slug);
+    if (!handoff || !onDropRef.current) return;
+    void onDropRef.current([handoff.file]).then(() => {
+      setNotice(`Brought in ${handoff.file.name} from ${handoff.fromToolTitle}. Check your settings below and run when ready.`);
+    });
+  }, [tool.slug]);
+
+  const handleLoadPastedText = async () => {
+    if (!pasteMeta) return;
+    const trimmed = pastedText.trim();
+    if (!trimmed) {
+      setError('Paste your CSV or text lines first before loading.');
+      return;
+    }
+    const rawName = (pastedFileName || '').trim() || `pasted-data${pasteMeta.ext}`;
+    const resolvedName = rawName.toLowerCase().endsWith(pasteMeta.ext) ? rawName : `${rawName}${pasteMeta.ext}`;
+    const byteLength = new Blob([trimmed]).size;
+    if (byteLength > maxFileSize) {
+      setError(`Pasted data exceeds the ${formatBytes(maxFileSize, 0)} browser limit.`);
+      setStatus('ERROR');
+      return;
+    }
+    const file = new File([pastedText], resolvedName, { type: pasteMeta.mime });
+    track('paste_loaded', { tool: tool.slug, bytes: file.size });
+    setPastedText('');
+    setInputMode('upload');
+    await onDrop([file]);
+  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop: (accepted, rejected) => { if (!rejected.length) void onDrop(accepted); },
@@ -301,14 +371,14 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       track('file_upload_rejected', { tool: tool.slug, reason: firstError?.code || 'unknown' });
       setError(firstError?.code === 'file-invalid-type'
         ? 'That file type is not supported by this tool.'
-        : firstError?.code === 'file-too-large' ? 'Files must be 100 MB or smaller.'
+        : firstError?.code === 'file-too-large' ? `Files must be ${formatBytes(maxFileSize, 0)} or smaller.`
         : firstError?.message || 'The selected file could not be accepted.');
       setStatus('ERROR');
     },
     accept: tool.accepts,
     multiple: tool.maxFiles > 1 || Boolean(tool.supportsBatch && supportsBatch(tool.action)),
     maxFiles: tool.supportsBatch && supportsBatch(tool.action) ? MAX_BATCH_FILES : tool.maxFiles,
-    maxSize: MAX_FILE_SIZE,
+    maxSize: maxFileSize,
   });
 
   const handleSampleFile = useCallback(async () => {
@@ -342,6 +412,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const handleFilesChange = useCallback((newFiles: File[]) => {
     setError(null);
     setNotice(null);
+    try {
+      assertActionInput(tool.action, newFiles);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'File exceeds the processing limit.');
+      return;
+    }
     if (newFiles.some(file => file.size > MAX_FILE_SIZE)) {
       setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
       return;
@@ -372,7 +448,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       setError('Add exactly two files to continue.');
       return;
     }
-    if (tool.action === 'EXCEL_TO_CSV' && batchMode && options.mode !== 'single') {
+    if (tool.action === 'EXCEL_TO_CSV' && batchMode && (options.mode || 'single') !== 'single') {
       setError('For multiple workbooks, choose Selected Sheet Only, or process one workbook at a time.');
       return;
     }
@@ -505,22 +581,39 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     };
     downloadShortcutRef.current = () => {
       if (status === 'SUCCESS' && result) {
-        const url = URL.createObjectURL(result.blob);
+        const url = downloadUrl || URL.createObjectURL(result.blob);
         const anchor = document.createElement('a');
         anchor.href = url;
         anchor.download = result.fileName;
         anchor.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+        if (!downloadUrl) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
     };
   });
 
+  const nextToolSlugs = (
+    RELATED_TOOL_SLUGS[tool.action]?.length
+      ? RELATED_TOOL_SLUGS[tool.action]
+      : getToolSEO(tool.slug)?.relatedTools || []
+  ).slice(0, 3);
+
   return (
     <div className="workspace-shell mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
       <WorkflowStepper currentStep={currentStep} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
+        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-emerald-800">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
+          <span>0 bytes uploaded · Runs right inside your browser</span>
+        </div>
+        {isOffline && (
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-800">
+            <span>Offline mode active</span>
+          </div>
+        )}
+      </div>
       <div className="mb-5 text-sm text-slate-600">
         {capabilities[tool.action] && <p className="mb-2">{capabilities[tool.action]!.details}</p>}
-        <details><summary className="cursor-pointer">File limits and supported output</summary><p className="mt-2">{PROCESSING_LIMITS}</p><p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Review exports before importing into another system.</p></details>
+        <details><summary className="cursor-pointer">File limits and supported output</summary><p className="mt-2">{PROCESSING_LIMITS}</p><p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Double-check exports before importing into another system.</p></details>
       </div>
 
       {/* MAIN CARD */}
@@ -530,39 +623,128 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         {/* Background Gradients */}
         <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500"></div>
 
-        {/* STATE: IDLE (Upload) */}
+        {/* STATE: IDLE (Upload or Paste) */}
         {status === 'IDLE' && (
           <div>
+          {canPasteText && (
+            <div className="mx-3 mt-4 flex justify-center sm:mx-4">
+              <div role="tablist" aria-label="Input mode" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inputMode === 'upload'}
+                  onClick={() => { setInputMode('upload'); setError(null); }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
+                    inputMode === 'upload' ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  )}
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  Upload file
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={inputMode === 'paste'}
+                  onClick={() => { setInputMode('paste'); setError(null); }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
+                    inputMode === 'paste' ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                  )}
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  Paste text
+                </button>
+              </div>
+            </div>
+          )}
+
+          {inputMode === 'paste' && canPasteText ? (
+            <div className="m-3 rounded-[1.35rem] border border-slate-200 bg-paper p-4 sm:m-4 sm:p-6">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="workspace-paste-input" className="text-sm font-semibold text-ink">
+                  Paste {pasteMeta?.ext.replace('.', '').toUpperCase()} data directly
+                </label>
+                <span className="text-xs text-slate-500">
+                  {pastedText ? `${pastedText.split(/\r?\n/).length} lines · ${pastedText.length} chars` : 'Ready for copied rows or snippets'}
+                </span>
+              </div>
+              <textarea
+                id="workspace-paste-input"
+                rows={7}
+                value={pastedText}
+                onChange={(e) => setPastedText(e.target.value)}
+                placeholder={`Paste ${pasteMeta?.ext.replace('.', '').toUpperCase()} rows or raw content here…`}
+                className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-emerald-500 focus:outline-none"
+              />
+              {error && (
+                <p className="mt-2 text-xs font-medium text-red-600" role="alert">
+                  {error}
+                </p>
+              )}
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                  <span>Filename:</span>
+                  <input
+                    type="text"
+                    value={pastedFileName}
+                    onChange={(e) => setPastedFileName(e.target.value)}
+                    aria-label="Filename for pasted data"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+                  />
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPastedText('')}
+                    disabled={!pastedText}
+                    className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                  >
+                    Clear
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleLoadPastedText()}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                  >
+                    Load pasted data
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div>
           <div
             {...getRootProps({
               role: 'button',
               'aria-label': `Upload files for ${tool.title}`,
             })}
             className={cn(
-              "workspace-upload m-4 flex min-h-[18rem] flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed p-8 text-center transition-all duration-300 cursor-pointer group sm:p-12",
+              "workspace-upload m-3 sm:m-4 flex min-h-[13.5rem] sm:min-h-[18rem] flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed p-5 text-center transition-all duration-300 cursor-pointer group sm:p-10",
               isDragActive ? "is-dragging" : "hover:border-[#7fbd8d] hover:bg-paper"
             )}
           >
             <input {...getInputProps()} />
 
             <div className={cn(
-              "flex h-16 w-16 rounded-2xl items-center justify-center mb-7 transition-all duration-300",
+              "flex h-12 w-12 sm:h-16 sm:w-16 rounded-2xl items-center justify-center mb-4 sm:mb-6 transition-all duration-300",
               isDragActive ? "bg-[#10211f] scale-105" : "bg-soft group-hover:scale-105 group-hover:bg-soft"
             )}>
               <Upload className={cn(
-                "h-8 w-8 transition-colors",
+                "h-6 w-6 sm:h-8 sm:w-8 transition-colors",
                 isDragActive ? "text-[#b6ed76]" : "text-accent"
               )} />
             </div>
 
-            <h3 className="text-3xl font-semibold tracking-[-0.05em] text-ink mb-3">
+            <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.045em] text-ink mb-2 sm:mb-3">
               {isDragActive ? "Drop files now!" : "Upload your files"}
             </h3>
-            <p className="max-w-md text-base leading-7 text-slate-500 mb-8">
-              Drag and drop here, or choose a file from your device. Your data never leaves this browser.
+            <p className="max-w-md text-sm sm:text-base leading-6 sm:leading-7 text-slate-500 mb-4 sm:mb-6">
+              Drag and drop here, or choose a file from your device. Nothing leaves your browser.
             </p>
 
-            <p className="mb-5 text-sm text-slate-500">Up to 100 MB per file · No account needed</p>
+            <p className="mb-4 text-xs sm:text-sm text-slate-500">Up to {formatBytes(maxFileSize, 0)} per file · No sign-up needed</p>
 
             <div className="flex gap-4 text-sm text-slate-400 bg-white/50 px-4 py-2 rounded-full border border-slate-100">
               <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Max {effectiveMaxFiles} file(s)</span>
@@ -580,6 +762,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </a>
               </div>
             )}
+            </div>
+          )}
           </div>
         )}
 
@@ -595,6 +779,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               onFilesChange={handleFilesChange}
               accepts={tool.accepts}
               maxFiles={effectiveMaxFiles}
+              maxFileSize={maxFileSize}
               onError={setError}
               showOrder={showFileOrder}
               className="mb-6"
@@ -627,7 +812,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 <p className="text-sm text-emerald-600">
                   {tool.action === 'MERGE'
                     ? 'Files will be merged in the order shown above. Drag to reorder.'
-                    : 'First file is the base, second file is compared against it.'}
+                    : tool.action === 'JOIN'
+                      ? 'First file is the left table, second file is the right table. Drag to reorder.'
+                      : 'First file is the base, second file is compared against it.'}
                 </p>
               </div>
             )}
@@ -635,8 +822,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             {/* Analysis Tabs - Only for single file tools */}
             {files.length === 1 && /\.(csv|xlsx|xls)$/i.test(files[0].name) && (
               <div className="mb-6">
-                <div className="flex gap-2 mb-4 overflow-x-auto bg-slate-100 p-1 rounded-xl">
+                <div role="tablist" aria-label="File inspection views" className="flex gap-2 mb-4 overflow-x-auto bg-slate-100 p-1 rounded-xl">
                   <button
+                    type="button"
+                    role="tab"
+                    aria-selected={analysisTab === 'preview'}
                     disabled={hasPendingEdits} onClick={() => setAnalysisTab('preview')}
                     className={cn(
                       "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
@@ -649,6 +839,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                     Preview
                   </button>
                   {/\.csv$/i.test(files[0].name) && <button
+                    type="button"
+                    role="tab"
+                    aria-selected={analysisTab === 'edit'}
                     onClick={() => setAnalysisTab('edit')}
                     className={cn(
                       "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
@@ -661,6 +854,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                     Edit
                   </button>}
                   <button
+                    type="button"
+                    role="tab"
+                    aria-selected={analysisTab === 'summary'}
                     disabled={hasPendingEdits} onClick={() => setAnalysisTab('summary')}
                     className={cn(
                       "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
@@ -673,6 +869,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                     Summary
                   </button>
                   {/\.csv$/i.test(files[0].name) && <button
+                    type="button"
+                    role="tab"
+                    aria-selected={analysisTab === 'validation'}
                     disabled={hasPendingEdits} onClick={() => setAnalysisTab('validation')}
                     className={cn(
                       "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
@@ -687,6 +886,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 </div>
 
                 {/* Tab Content */}
+                <div role="tabpanel">
                 {analysisTab === 'preview' && <FilePreview file={files[0]} maxRows={tool.action === 'CSV_VIEW' ? 500 : 5} interactive={tool.action === 'CSV_VIEW'} />}
                 {analysisTab === 'edit' && /\.csv$/i.test(files[0].name) && <EditablePreview file={files[0]} onDirtyChange={setHasPendingEdits} onSave={(blob) => {
                   handleFilesChange([new File([blob], files[0].name, { type: 'text/csv' })]);
@@ -700,6 +900,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 )}
                 {analysisTab === 'summary' && <DataSummary file={files[0]} />}
                 {analysisTab === 'validation' && <ValidationReport file={files[0]} />}
+                </div>
               </div>
             )}
 
@@ -751,12 +952,14 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             {hasPendingEdits && <p role="status" className="mb-3 text-sm text-amber-800">Apply or undo your edits before processing.</p>}
             <div className="sticky bottom-3 z-10 flex gap-3 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
               <button
+                type="button"
                 onClick={handleReset}
                 className="flex-1 py-4 px-6 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={handleProcess}
                 disabled={
                   hasPendingEdits || ((tool.action === 'ANONYMIZE' || tool.action === 'HASH_DATA') &&
@@ -806,7 +1009,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               <Sparkles className="w-12 h-12" />
             </div>
             <h3 className="text-3xl font-bold text-slate-900 mb-2">All Done!</h3>
-            <p className="text-slate-500 mb-8 text-lg">Your result is ready to download. Nothing was uploaded to a server.</p>
+            <p className="text-slate-500 mb-8 text-lg">Your result is ready. Save it below—nothing left your browser.</p>
             {notice && <p className="mb-6 max-w-xl rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">{notice}</p>}
             <ResultPreview blob={result.blob} fileName={result.fileName} />
             <div className="mb-6 grid w-full max-w-md grid-cols-2 gap-3 text-left sm:grid-cols-3">
@@ -817,6 +1020,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
             <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
               <button
+                type="button"
                 onClick={() => {
                   track('process_another_clicked', { tool: tool.slug });
                   handleReset();
@@ -840,21 +1044,35 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               {shareState === 'copied' ? 'Workflow link copied' : shareState === 'error' ? 'Copy link unavailable' : 'Share this workflow'}
             </button>
 
-            {RELATED_TOOL_SLUGS[tool.action]?.length ? (
+            {nextToolSlugs.length ? (
               <div className="mt-10 w-full max-w-2xl border-t border-slate-200 pt-8">
                 <h4 className="mb-4 text-center text-sm font-bold uppercase tracking-wide text-slate-500">Continue with a related tool</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {RELATED_TOOL_SLUGS[tool.action].map((slug) => {
+                  {nextToolSlugs.map((slug) => {
                     const relatedTool = TOOLS.find((candidate) => candidate.slug === slug);
                     if (!relatedTool) return null;
+                    const canChain = fileMatchesToolAccepts(result.fileName, relatedTool.accepts);
                     return (
                       <Link
                         key={slug}
                         href={`/tool/${slug}`}
-                        onClick={() => track('related_tool_clicked', { from_tool: tool.slug, to_tool: slug })}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-center text-sm font-semibold text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700"
+                        onClick={() => {
+                          if (canChain) {
+                            setWorkspaceHandoff({
+                              file: new File([result.blob], result.fileName, { type: result.blob.type }),
+                              fromToolSlug: tool.slug,
+                              fromToolTitle: tool.title,
+                              targetSlug: slug,
+                            });
+                          }
+                          track('related_tool_clicked', { from_tool: tool.slug, to_tool: slug, chained: canChain });
+                        }}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-center transition hover:border-emerald-400 hover:bg-emerald-50"
                       >
-                        {relatedTool.title}
+                        <span className="block text-sm font-semibold text-slate-700">{relatedTool.title}</span>
+                        <span className="mt-1 block text-[11px] font-medium text-emerald-700">
+                          {canChain ? 'Continue with this file →' : 'Open tool →'}
+                        </span>
                       </Link>
                     );
                   })}
@@ -876,6 +1094,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </p>
 
             <button
+              type="button"
               onClick={handleReset}
               className="py-4 px-8 rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-900 shadow-lg transition-colors"
             >

@@ -54,8 +54,8 @@ The formula `=SUM(A1:A2)` gets replaced with its result: `300`.
 
 ### All Formatting Disappears
 
-- Bold, italic, font colors: Gone
-- Cell background colors: Gone
+- Bold, italic, font colours: Gone
+- Cell background colours: Gone
 - Borders: Gone
 - Number formatting (currency symbols, decimals): Gone
 - Date formatting: Becomes raw date value
@@ -97,7 +97,7 @@ Any images, charts, or graphs in your Excel file won't appear in the CSV. CSV is
 
 **Clean up formatting:**
 
-- Don't worry about colors or fonts - they won't convert anyway
+- Don't worry about colours or fonts - they won't convert anyway
 - Focus on making sure the data itself is correct
 
 ### Step 2: Save As CSV
@@ -167,13 +167,13 @@ Alternatively, add an apostrophe before the number in Excel: `'007` - this force
 2. Or use a formula to convert dates to text: `=TEXT(A1,"YYYY-MM-DD")`
 3. Then save as CSV
 
-→ [Standardize date formats](https://happycsv.com/tool/standardize-dates)
+→ [Standardise date formats](/tool/standardize-dates/)
 
 ### Problem 3: Large Numbers Turn to Scientific Notation
 
 **Issue:** Number `123456789012345` becomes `1.23457E+14` in the CSV.
 
-**Why:** Excel's default behavior for large numbers.
+**Why:** Excel's default behaviour for large numbers.
 
 **Fix:**
 
@@ -193,7 +193,7 @@ Alternatively, add an apostrophe before the number in Excel: `'007` - this force
 - This option is available in recent Excel versions
 - If not available, use a conversion tool after saving
 
-→ [Fix CSV encoding](https://happycsv.com/tool/fix-encoding)
+→ [Fix CSV encoding](/tool/fix-encoding/)
 
 ### Problem 5: Commas in Data Break Columns
 
@@ -262,7 +262,7 @@ Browser-based conversion tools handle the process cleanly:
 - Handle encoding correctly
 - Your file never leaves your browser
 
-→ [Convert Excel to CSV](https://happycsv.com/tool/excel-to-csv)
+→ [Convert Excel to CSV](/tool/excel-to-csv/)
 
 ## The Bottom Line
 
@@ -284,4 +284,4 @@ But watch out for:
 
 ---
 
-**Need to convert Excel files to CSV?** Try [HappyCSV's converter](https://happycsv.com/tool/excel-to-csv) - handles encoding, multiple sheets, and special characters automatically.
+**Need to convert Excel files to CSV (or CSV back to `.xlsx`)?** Try HappyCSV's [Excel to CSV converter](/tool/excel-to-csv/) or [CSV to Excel converter](/tool/csv-to-excel/). Both handle UTF-8 BOM, multiple sheets, and text preservation right inside your browser.

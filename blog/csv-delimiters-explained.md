@@ -27,7 +27,7 @@ A delimiter is the character that marks the boundary between two data fields. It
 
 - **Standard:** Common in Europe (France, Germany, Italy, etc.).
 - **Why?** In these countries, the comma is used as the decimal separator (e.g., `10,50` instead of `10.50`). Using a comma as a delimiter would be confusing.
-- **Behavior:** Excel in these regions defaults to saving/opening CSVs with semicolons.
+- **Behaviour:** Excel in these regions defaults to saving/opening CSVs with semicolons.
 
 ### 3. The Tab (`\t`)
 
@@ -130,4 +130,4 @@ When producing a file for another system, follow that system's specification. A 
 
 ---
 
-**Wrong delimiter?** [HappyCSV](https://happycsv.com) auto-detects delimiters and converts them to standard formats in your browser.
+**Wrong delimiter?** [HappyCSV](/) auto-detects delimiters and converts them to standard formats in your browser.

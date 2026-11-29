@@ -1,17 +1,28 @@
 'use client';
 import Field from './Field';
 import type { OptionsProps } from './types';
-export default function PrivacyOptions({ tool, options, setOptions, headers, secondaryHeaders, files, batchMode, setError }: OptionsProps) {
+export default function PrivacyOptions({ tool, options, setOptions, headers }: OptionsProps) {
  return <>{(tool.action === 'ANONYMIZE' || tool.action === 'HASH_DATA') && (
                 <div>
-                  <p className="block text-sm font-bold text-slate-700 mb-2">
-                    Select Columns
-                    {(!options.columns || options.columns.length === 0) && (
-                      <span className="text-red-500 text-xs ml-2">(At least one column required)</span>
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-slate-700">
+                      Select Columns
+                      {(!options.columns || options.columns.length === 0) && (
+                        <span className="text-red-500 text-xs ml-2">(At least one column required)</span>
+                      )}
+                    </p>
+                    {headers.length > 0 && (
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        <button type="button" onClick={() => setOptions({ ...options, columns: [...headers] })} className="text-emerald-700 hover:underline">Select all</button>
+                        <span className="text-slate-300">·</span>
+                        <button type="button" onClick={() => setOptions({ ...options, columns: [] })} className="text-slate-500 hover:underline">Clear</button>
+                      </div>
                     )}
-                  </p>
+                  </div>
                   <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-white scrollbar-thin">
-                    {headers.map(h => (
+                    {headers.length === 0 ? (
+                      <p className="p-2 text-sm text-slate-500">Reading column headers from the uploaded file…</p>
+                    ) : headers.map(h => (
                       <label key={h} className="flex items-center p-3 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
                         <input
                           type="checkbox"
@@ -57,10 +68,14 @@ export default function PrivacyOptions({ tool, options, setOptions, headers, sec
                     type="password"
                     autoComplete="off"
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                    placeholder="Enter a strong password..."
+                    placeholder={tool.action === 'ENCRYPT' ? 'Enter a strong password (8+ characters)...' : 'Enter the encryption password...'}
                     value={options.password ?? ''} onChange={(e) => setOptions({ ...options, password: e.target.value })}
                   />
-                  <p className="text-xs text-slate-500 mt-2">⚠️ Remember this password! It cannot be recovered.</p>
+                  <p className="text-xs text-slate-500 mt-2">
+                    {tool.action === 'ENCRYPT'
+                      ? '⚠️ Remember this password! It cannot be recovered.'
+                      : 'Enter the password that was used when encrypting this file.'}
+                  </p>
                 </Field>
               )}</>;
 }

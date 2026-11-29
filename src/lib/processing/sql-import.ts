@@ -5,10 +5,12 @@ type Token = { kind: 'word' | 'identifier' | 'value' | 'punctuation'; text: stri
 /** Deliberately bounded SQL: one table, explicit columns, literal single/multiple VALUES tuples. */
 export function parseSqlRows(source: string, dialect = 'ansi'): Row[] {
   const tokens: Token[] = [];
+  const triviaRe = /(?:\s+|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)/y;
+  const wordOrNumberRe = /(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z0-9_$]*)/y;
   let position = 0;
   while (position < source.length) {
-    const rest = source.slice(position);
-    const trivia = /^(?:\s+|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)/.exec(rest);
+    triviaRe.lastIndex = position;
+    const trivia = triviaRe.exec(source);
     if (trivia) { position += trivia[0].length; continue; }
     const character = source[position++];
     if ("'\"`[".includes(character)) {
@@ -32,7 +34,8 @@ export function parseSqlRows(source: string, dialect = 'ansi'): Row[] {
     } else if (('(),;'.includes(character) || (character === '.' && !/[0-9]/.test(source[position] || '')))) tokens.push({ kind: 'punctuation', text: character });
     else {
       position--;
-      const match = /^(?:[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z0-9_$]*)/.exec(source.slice(position));
+      wordOrNumberRe.lastIndex = position;
+      const match = wordOrNumberRe.exec(source);
       if (!match) throw new Error(`Unsupported SQL near character ${position + 1}. Use INSERT statements with literal values.`);
       position += match[0].length;
       tokens.push({ kind: /^[+\-.\d]/.test(match[0]) ? 'value' : 'word', text: match[0] });

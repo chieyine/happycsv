@@ -121,7 +121,7 @@ head -n 1 output.ndjson | jq .
 
 ## Converting NDJSON back to CSV
 
-Use [NDJSON to CSV](/tool/ndjson-to-csv/) when every record has a reasonably tabular shape. Nested objects and arrays require a policy: flatten them into columns, serialize them as JSON text, or move them into a related table.
+Use [NDJSON to CSV](/tool/ndjson-to-csv/) when every record has a reasonably tabular shape. Nested objects and arrays require a policy: flatten them into columns, serialise them as JSON text, or move them into a related table.
 
 No automatic choice is correct for every dataset. Inspect the result and confirm that a round trip has not collapsed nested data or changed missing values.
 

@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Chieyine Nelson | HappyCSV Author',
-  description: 'Learn about Chieyine Nelson, the physician, full-stack software engineer, and AI/ML practitioner behind HappyCSV.',
+  description: 'About Chieyine Nelson, the medical doctor, full-stack software engineer, and AI/ML practitioner who built HappyCSV.',
   alternates: { canonical: '/authors/chieyine-nelson' },
 };
 
@@ -38,9 +38,9 @@ export default function ChieyineNelsonPage() {
         <h1 className="content-title">Chieyine Nelson</h1>
         <p className="mt-5 text-xl font-medium text-muted">Physician · Full-stack software engineer · AI and machine learning practitioner</p>
         <div className="content-copy mt-8 max-w-3xl space-y-5 text-lg leading-relaxed">
-          <p>Chieyine Nelson is a medical doctor and full-stack software engineer who builds practical, privacy-conscious technology for working with real-world data.</p>
-          <p>Chieyine’s work sits at the intersection of clinical practice, public health, software engineering, artificial intelligence, and machine learning. That perspective informs HappyCSV’s focus on clear workflows, reliable data transformations, and local-first processing for sensitive files.</p>
-          <p>Chieyine writes and reviews HappyCSV guides with attention to implementation details: supported formats, browser limits, import behavior, data quality, and the risks of moving personal information between tools.</p>
+          <p>Chieyine Nelson is a medical doctor and full-stack software engineer building down-to-earth, privacy-respecting tools for real everyday datasets.</p>
+          <p>Working across clinical medicine, public health, software engineering, and machine learning makes one lesson clear early on: moving sensitive files onto third-party servers just to clean headers, sort dates, or split exports is an unnecessary risk.</p>
+          <p>Every guide and tool workflow on HappyCSV is written and verified directly against real browser limits, Excel quirks, delimiter edge cases, and practical data hygiene.</p>
         </div>
         <div className="mt-8 flex flex-wrap gap-4">
           <a href="https://ng.linkedin.com/in/chieyine-nelson" rel="me noreferrer" className="content-button-primary">LinkedIn profile</a>

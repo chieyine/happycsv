@@ -67,7 +67,7 @@ Your CSV has:
 Pandas is smart, but inconsistent missing values are a pain.
 
 **The Fix:**
-Standardize missing values.
+Standardise missing values.
 
 - If a value is missing, leave it completely blank (`,,`).
 - Or replace all variations with a single standard (like empty string).
@@ -78,7 +78,7 @@ When reading, you can tell Pandas what to treat as NaN:
 df = pd.read_csv('file.csv', na_values=['-', 'n/a', 'Unknown'])
 ```
 
-## 4. Standardize Date Formats
+## 4. Standardise Date Formats
 
 **The Problem:**
 Column has: `2024-01-01`, `1/1/24`, `Jan 1, 2024`.
@@ -155,4 +155,4 @@ After loading, assert the row count, required columns, unique keys and plausible
 
 ---
 
-**Want to automate this?** [HappyCSV](https://happycsv.com) can standardize dates, clean headers, and fix encoding issues in your browser.
+**Want to automate this?** [HappyCSV](/) can standardise dates, clean headers, and fix encoding issues in your browser.

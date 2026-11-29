@@ -65,7 +65,7 @@ Fastest for occasional conversions.
 2. Paste into converter
 3. Download JSON
 
-→ [Convert CSV to JSON](https://happycsv.com/tool/csv-to-json)
+→ [Convert CSV to JSON](/tool/csv-to-json/)
 
 **Advantages:**
 
@@ -454,4 +454,4 @@ Most of the time, a simple converter handles 90% of use cases. The other 10% nee
 
 ---
 
-**Convert CSV to JSON:** [HappyCSV's converter](https://happycsv.com/tool/csv-to-json) creates a readable array of objects from CSV headers and values. Values remain text unless you transform them separately, and large files can require substantial browser memory.
+**Convert CSV to JSON:** [HappyCSV's converter](/tool/csv-to-json/) creates a readable array of objects from CSV headers and values. Values remain text unless you transform them separately, and large files can require substantial browser memory.

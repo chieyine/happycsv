@@ -1,3 +1,4 @@
+import { MAX_FILE_SIZE } from '@/lib/constants';
 import type { ProcessingAction, Row } from '@/lib/tools/types';
 export const MAX_ROWS = 250_000;
 export const MAX_COLUMNS = 1_000;
@@ -28,12 +29,22 @@ const documentActions = new Set<ProcessingAction>([
   'SQL_TO_CSV', 'ICS_TO_CSV', 'VCF_TO_CSV', 'GEOJSON_TO_CSV',
   'MINIFY_JSON', 'PRETTIFY_JSON', 'VALIDATE_JSON', 'CSV_DIAGNOSTIC', 'VALIDATE_CSV',
 ]);
+export function getActionMaxFileSize(action: ProcessingAction): number {
+  if (action === 'REGEX_REPLACE') return 2 * 1024 * 1024;
+  if (documentActions.has(action)) return MAX_DOCUMENT_BYTES;
+  return MAX_FILE_SIZE;
+}
 export function assertActionInput(action: ProcessingAction, files: File[]): void {
+  const actionMax = getActionMaxFileSize(action);
   for (const file of files) {
-    if ((/\.(xlsx|xls|pdf|parquet|json|ndjson|jsonl|xml|html?|ya?ml|ics|vcf|geojson|sql)$/i.test(file.name) || documentActions.has(action)) && file.size > MAX_DOCUMENT_BYTES) {
+    const isDocument = /\.(xlsx|xls|pdf|parquet|json|ndjson|jsonl|xml|html?|ya?ml|ics|vcf|geojson|sql)$/i.test(file.name) || documentActions.has(action);
+    if (action === 'REGEX_REPLACE' && file.size > actionMax) throw new Error('Regular-expression replacement is limited to 2 MB per file.');
+    if (isDocument && file.size > MAX_DOCUMENT_BYTES) {
       throw new Error('Complex document formats are limited to 20 MB per file to limit expanded browser memory.');
     }
-    if (action === 'REGEX_REPLACE' && file.size > 2 * 1024 * 1024) throw new Error('Regular-expression replacement is limited to 2 MB per file.');
+    if (file.size > actionMax) {
+      throw new Error(`Files must be ${Math.round(actionMax / 1024 / 1024)} MB or smaller.`);
+    }
   }
 }
 /** Inspect ZIP central-directory sizes before SheetJS inflates a workbook. ZIP64 is rejected. */

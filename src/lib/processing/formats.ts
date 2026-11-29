@@ -1,10 +1,11 @@
-import { csvParseError } from '@/lib/csv';
+import { assertCsvHeaders, csvParseError } from '@/lib/csv';
 import { safeUnparse } from '@/lib/export-safety';
 import { applyArrayHandling, coerceArrayHandling, normalizeJsonRows } from '@/lib/json-flatten';
 import type { Row } from '@/lib/tools/types';
 import Papa from 'papaparse';
 import type { ProcessingContext } from './context';
 import { parseHtmlRows, parseXmlRows, parseYamlRows } from './document-imports';
+import { assertTableSize } from './limits';
 import { escapeCodeString, escapeSqlValue, getSqlDialect, quoteSqlIdentifier, quoteYaml, sanitizeXmlTag, type SqlDialect } from './shared';
 import { parseSqlRows } from './sql-import';
 
@@ -191,7 +192,8 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       };
       
       const generateHTMLTable = (headers: string[], data: Row[]): string => {
@@ -222,26 +224,26 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
   }
 
   if (action === 'CSV_TO_YAML') {
-      const generateYAML = (data: Row[]): string => {
+      const generateYAML = (headers: string[], data: Row[]): string => {
         const lines = data.map(row => {
-          const entries = Object.entries(row)
-            .map(([key, val]) => `  ${quoteYaml(key)}: ${quoteYaml(val)}`)
+          const entries = headers
+            .map((key) => `  ${quoteYaml(key)}: ${quoteYaml(row[key] ?? '')}`)
             .join('\n');
-          return `- \n${entries}`;
+          return `-\n${entries}`;
         });
         return lines.join('\n');
       };
 
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
-          const { data } = await parseFile(file);
-          const yaml = generateYAML(data);
+          const { data, headers } = await parseFile(file);
+          const yaml = generateYAML(headers, data);
           const blob = new Blob([yaml], { type: 'text/yaml' });
           return { blob, fileName: 'data.yaml' };
         });
       } else {
-        const { data } = await parseFile(files[0]);
-        const yaml = generateYAML(data);
+        const { data, headers } = await parseFile(files[0]);
+        const yaml = generateYAML(headers, data);
         const blob = new Blob([yaml], { type: 'text/yaml' });
         emit({ status: 'DONE', blob, fileName: 'data.yaml' });
       }
@@ -250,49 +252,45 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
   }
 
   if (action === 'TSV_TO_CSV') {
-      if (batchMode && files.length > 1) {
-        await processBatch(action, files, options, async (file) => {
-          const text = await readAsText(file);
-          // Parse as TSV (tab-delimited)
-          const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
-          const parseError = csvParseError(result.errors);
-          if (parseError) throw new Error(parseError);
-          // Re-output as CSV
-          const csv = safeUnparse(result.data);
-          const blob = new Blob([csv], { type: 'text/csv' });
-          return { blob, fileName: 'converted.csv' };
-        });
-      } else {
-        const text = await readAsText(files[0]);
-        const result = Papa.parse(text, { delimiter: '\t', header: true, skipEmptyLines: true });
-          const parseError = csvParseError(result.errors);
-          if (parseError) throw new Error(parseError);
-        const csv = safeUnparse(result.data);
-        const blob = new Blob([csv], { type: 'text/csv' });
-        emit({ status: 'DONE', blob, fileName: 'converted.csv' });
-      }
+      const convertTsv = async (file: File) => {
+        const text = await readAsText(file);
+        const result = Papa.parse<Row>(text, { delimiter: '\t', header: true, skipEmptyLines: true });
+        const parseError = csvParseError(result.errors);
+        if (parseError) throw new Error(parseError);
+        const headers = result.meta.fields || [];
+        assertCsvHeaders(headers);
+        assertTableSize(result.data.length, headers.length);
+        const csv = safeUnparse(result.data, { columns: headers });
+        return { blob: new Blob([csv], { type: 'text/csv' }), fileName: 'converted.csv' };
+      };
+      if (batchMode && files.length > 1) await processBatch(action, files, options, convertTsv);
+      else emit({ status: 'DONE', ...await convertTsv(files[0]) });
     
     return true;
   }
 
   if (action === 'CSV_TO_XML') {
       const { data, headers } = await parseFile(files[0]);
-      const escapeXml = (str: string) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const invalidXmlChars = /[\x00-\x08\x0B\x0C\x0E-\x1F]/;
+      const escapeXml = (str: string) => {
+        if (invalidXmlChars.test(str)) throw new Error('XML 1.0 does not allow control characters in text values.');
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      };
       const tagNames = new Map<string, string>();
       const usedTags = new Set<string>();
       headers.forEach(h => tagNames.set(h, sanitizeXmlTag(h, usedTags)));
-      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<data>\n';
-      data.forEach((row, i) => {
-        xml += '  <row>\n';
+      const parts: string[] = ['<?xml version="1.0" encoding="UTF-8"?>\n<data>\n'];
+      data.forEach((row) => {
+        parts.push('  <row>\n');
         headers.forEach(h => {
           const val = escapeXml(String(row[h] ?? ''));
           const tag = tagNames.get(h)!;
-          xml += `    <${tag}>${val}</${tag}>\n`;
+          parts.push(`    <${tag}>${val}</${tag}>\n`);
         });
-        xml += '  </row>\n';
+        parts.push('  </row>\n');
       });
-      xml += '</data>';
-      const blob = new Blob([xml], { type: 'text/xml' });
+      parts.push('</data>');
+      const blob = new Blob([parts.join('')], { type: 'text/xml' });
       emit({ status: 'DONE', blob, fileName: 'data.xml' });
     
     return true;
@@ -330,34 +328,34 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
   }
 
   if (action === 'CSV_TO_PHP') {
-      const { data } = await parseFile(files[0]);
-      let php = "<?php\n$data = [\n";
+      const { data, headers } = await parseFile(files[0]);
+      const parts = ["<?php\n$data = [\n"];
       data.forEach(row => {
-        php += "  [\n";
-        Object.entries(row).forEach(([k, v]) => {
-          php += `    '${escapeCodeString(k)}' => '${escapeCodeString(v)}',\n`;
+        parts.push("  [\n");
+        headers.forEach((k) => {
+          parts.push(`    '${escapeCodeString(k)}' => '${escapeCodeString(row[k] ?? '')}',\n`);
         });
-        php += "  ],\n";
+        parts.push("  ],\n");
       });
-      php += "];\n";
-      const blob = new Blob([php], { type: 'text/plain' });
+      parts.push("];\n");
+      const blob = new Blob([parts.join('')], { type: 'text/plain' });
       emit({ status: 'DONE', blob, fileName: 'data.php' });
     
     return true;
   }
 
   if (action === 'CSV_TO_RUBY') {
-      const { data } = await parseFile(files[0]);
-      let ruby = "data = [\n";
+      const { data, headers } = await parseFile(files[0]);
+      const parts = ["data = [\n"];
       data.forEach(row => {
-        ruby += "  {\n";
-        Object.entries(row).forEach(([k, v]) => {
-          ruby += `    '${escapeCodeString(k)}' => '${escapeCodeString(v)}',\n`;
+        parts.push("  {\n");
+        headers.forEach((k) => {
+          parts.push(`    '${escapeCodeString(k)}' => '${escapeCodeString(row[k] ?? '')}',\n`);
         });
-        ruby += "  },\n";
+        parts.push("  },\n");
       });
-      ruby += "]\n";
-      const blob = new Blob([ruby], { type: 'text/plain' });
+      parts.push("]\n");
+      const blob = new Blob([parts.join('')], { type: 'text/plain' });
       emit({ status: 'DONE', blob, fileName: 'data.rb' });
     
     return true;
@@ -437,8 +435,18 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
 
   if (action === 'MARKDOWN_TO_CSV') {
       const text = await readAsText(files[0]);
-      const lines = text.split('\n').filter(l => l.trim().startsWith('|'));
-      if (lines.length < 2) throw new Error('No markdown table found');
+      const allLines = text.split(/\r?\n/);
+      const startIndex = allLines.findIndex(l => l.trim().startsWith('|'));
+      const lines: string[] = [];
+      if (startIndex >= 0) {
+        for (let i = startIndex; i < allLines.length; i++) {
+          if (!allLines[i].trim().startsWith('|')) break;
+          lines.push(allLines[i]);
+        }
+      }
+      if (lines.length < 3 || !/^\|\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?$/.test(lines[1].trim())) {
+        throw new Error('No valid Markdown table found. Include a header row, separator row (---), and at least one data row.');
+      }
       
       const parseRow = (line: string) => {
         const cells: string[] = []; let current = ''; let escaped = false;
@@ -448,14 +456,16 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
           if (char === '|') { cells.push(current.trim()); current = ''; } else current += char;
         }
         cells.push(current.trim());
-        return cells.map(c => c.replace(/<br>/g, '\n'));
+        return cells.map(c => c.replace(/<br\s*\/?>/gi, '\n'));
       };
       const headers = parseRow(lines[0]);
-      const dataLines = lines.slice(2).filter(l => !l.match(/^\|[\s-:|]+\|$/));
+      const dataLines = lines.slice(2);
+      if (dataLines.length === 0) throw new Error('The Markdown table contains no data rows.');
+      assertTableSize(dataLines.length, headers.length);
       const data = dataLines.map(l => {
         const cells = parseRow(l);
         const row: Row = {};
-        headers.forEach((h, i) => { row[h] = cells[i] || ''; });
+        headers.forEach((h, i) => { row[h] = cells[i] ?? ''; });
         return row;
       });
       

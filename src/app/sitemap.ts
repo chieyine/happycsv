@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pageUrl = (path: string) => `${baseUrl}${path === '/' ? '/' : `${path}/`}`;
   // Keep generated timestamps stable. A changing timestamp on every build makes
   // crawlers repeatedly re-evaluate unchanged pages.
-  const siteLastModified = new Date('2026-08-15T00:00:00.000Z');
+  const siteLastModified = new Date('2026-11-29T00:00:00.000Z');
   const routes = new Map<string, MetadataRoute.Sitemap[number]>();
   // Keep the highest-priority entry when two sources produce the same URL
   // (e.g. a slug that is both a registered tool and an indexable landing page).

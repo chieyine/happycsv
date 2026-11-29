@@ -6,14 +6,21 @@ const NUMERIC_TEXT = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
 const SPREADSHEET_FORMULA_PREFIX = /^[\t\r\n ]*[=+@-]/;
 
 /**
+ * Return true when text starts with a spreadsheet formula prefix and is not a plain number.
+ */
+export function isFormulaLikeValue(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed || NUMERIC_TEXT.test(trimmed)) return false;
+  return SPREADSHEET_FORMULA_PREFIX.test(value);
+}
+
+/**
  * Prevent a text cell from being interpreted as a spreadsheet formula.
  * Numeric text, including negative numbers, is preserved as data.
  */
 export function safeSpreadsheetValue(value: unknown): unknown {
-  if (typeof value !== "string") return value;
-  const trimmed = value.trim();
-  if (!trimmed || NUMERIC_TEXT.test(trimmed)) return value;
-  return SPREADSHEET_FORMULA_PREFIX.test(value) ? `'${value}` : value;
+  return isFormulaLikeValue(value) ? `'${value as string}` : value;
 }
 
 export function sanitizeTabularData(data: unknown): unknown {
@@ -55,7 +62,7 @@ export function safeUnparse(data: unknown, config?: Papa.UnparseConfig): string 
 }
 
 /** Serialize streaming headers through the same escaping and collision policy as object rows. */
-export const csvHeader = (headers: string[]) => safeUnparse([], { columns: headers });
+export const csvHeader = (headers: string[]) => safeUnparse([], { columns: headers }).replace(/\r?\n$/, '');
 
 export function spreadsheetHeaders(columns: unknown[]): string[] {
   const used = new Set<string>();

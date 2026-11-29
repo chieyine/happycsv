@@ -63,7 +63,7 @@ const typeColors: Record<string, string> = {
   mixed: 'bg-amber-100 text-amber-600',
 };
 
-function ColumnCard({ column, index }: { column: ColumnStats; index: number }) {
+function ColumnCard({ column }: { column: ColumnStats }) {
   const [expanded, setExpanded] = useState(false);
   
   return (
@@ -120,7 +120,9 @@ function ColumnCard({ column, index }: { column: ColumnStats; index: number }) {
       )}
       
       {/* Expand Toggle */}
-      <button 
+      <button
+        type="button"
+        aria-expanded={expanded}
         onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center justify-center gap-1 text-xs text-slate-500 hover:text-slate-700 py-1"
       >
@@ -246,7 +248,7 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {summary.columns.map((column, index) => (
-            <ColumnCard key={column.name} column={column} index={index} />
+            <ColumnCard key={`${column.name}-${index}`} column={column} />
           ))}
         </div>
       </div>

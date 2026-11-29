@@ -95,7 +95,7 @@ If you instead read the first row as column names, `df.T` makes those names the 
 
 ## Method 4: Process it in the browser
 
-The [HappyCSV transpose tool](https://happycsv.com/tool/transpose-csv/) is suitable for browser-sized files and keeps supported processing on your device. Avoid loading confidential data into any tool unless its handling matches your organization’s rules.
+The [HappyCSV transpose tool](/tool/transpose-csv/) is suitable for browser-sized files and keeps supported processing on your device. Avoid loading confidential data into any tool unless its handling matches your organisation’s rules.
 
 ## Verify the result
 

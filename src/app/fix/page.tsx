@@ -15,8 +15,8 @@ export default function FixIndexPage() {
       <section className="mx-auto max-w-[1180px] px-5 sm:px-8">
         <div className="max-w-3xl">
           <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-accent">Troubleshooting library</p>
-          <h1 className="content-title">Fix the file, not just the error message.</h1>
-          <p className="content-lede mt-6">Start with the symptom you can see. Each walkthrough explains the likely cause, shows the malformed pattern, and gives you a way to verify the repair before the file reaches another system.</p>
+          <h1 className="content-title">Sort out the file, not just the error popup.</h1>
+          <p className="content-lede mt-6">Start with the symptom showing on your screen. Each walkthrough explains what actually went wrong, shows the broken pattern beside the working one, and gives you quick checks before you import the file anywhere else.</p>
         </div>
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {PROBLEM_PAGES.map((page) => (

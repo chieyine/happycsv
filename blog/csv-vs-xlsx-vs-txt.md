@@ -21,14 +21,14 @@ The useful differences are structure, formatting, size, compatibility, and what 
 
 - **Format:** Plain text.
 - **Structure:** Rows separated by newlines, columns separated by commas.
-- **Formatting:** None (no bold, colors, formulas).
+- **Formatting:** None (no bold, colours, formulas).
 - **Compatibility:** Universal. Opens in everything from Notepad to Excel to Python.
 
 ### 2. XLSX (Excel Workbook)
 
 - **Format:** Binary (actually a zipped XML structure).
 - **Structure:** Complex workbook with sheets, rows, columns.
-- **Formatting:** Rich (fonts, colors, borders, merged cells).
+- **Formatting:** Rich (fonts, colours, borders, merged cells).
 - **Features:** Formulas, charts, macros, pivot tables.
 - **Compatibility:** Requires Excel, Google Sheets, or specific libraries.
 
@@ -71,7 +71,7 @@ The useful differences are structure, formatting, size, compatibility, and what 
 **Use XLSX when:**
 
 - **Human analysis:** You are working in Excel doing calculations, charts, and analysis.
-- **Presentation:** You need the data to look good (colors, borders).
+- **Presentation:** You need the data to look good (colours, borders).
 - **Complex models:** You have formulas linking different sheets.
 - **Data validation:** You use dropdowns and cell restrictions.
 
@@ -130,4 +130,4 @@ Choose the right tool for the job, and your data will thank you.
 
 ---
 
-**Need to convert formats?** [HappyCSV](https://happycsv.com) can help you transform and clean your data regardless of the format.
+**Need to convert formats?** Use HappyCSV's [CSV to Excel](/tool/csv-to-excel/) and [Excel to CSV](/tool/excel-to-csv/) converters locally in your browser.

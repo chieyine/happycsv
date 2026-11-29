@@ -1,10 +1,24 @@
 import { getTool, TOOLS } from './registry';
 import { getToolGuidance } from './tool-guidance';
+import { TOOL_SEO_PROFILES } from './tool-seo-profiles';
 import { capabilities, PROCESSING_LIMITS } from './tools/spec';
 
 export interface ToolSEO {
-  h1Title: string; metaDescription: string; howToSteps: string[]; whyPoints: string[];
-  faqs: { question: string; answer: string }[]; relatedTools: string[]; relatedArticles?: string[];
+  seoTitle?: string;
+  h1Title: string;
+  metaDescription: string;
+  bestFor?: string;
+  workflowContext?: string;
+  howToHeading?: string;
+  howToSteps: string[];
+  whyPoints: string[];
+  checklistTitle?: string;
+  checklistItems?: string[];
+  commonPitfalls?: Array<{ issue: string; fix: string }>;
+  faqs: { question: string; answer: string }[];
+  hasUniqueFaqs?: boolean;
+  relatedTools: string[];
+  relatedArticles?: string[];
 }
 const RELATED: Record<string, { relatedTools?: string[]; relatedArticles?: string[] }> = {
   "merge-csv": {"relatedTools":["split-large-file","smart-split"],"relatedArticles":["merge-multiple-csv-files","merge-csv-different-headers","merge-csv-order-by-date"]},
@@ -12,7 +26,7 @@ const RELATED: Record<string, { relatedTools?: string[]; relatedArticles?: strin
   "remove-duplicates": {"relatedArticles":["remove-duplicates-csv"],"relatedTools":["merge-csv","compare-files","trim-whitespace"]},
   "find-replace": {"relatedTools":["case-converter","trim-whitespace"],"relatedArticles":["find-and-replace-in-csv","how-to-clean-csv-data"]},
   "excel-to-csv": {"relatedTools":["csv-to-excel","json-to-csv","merge-csv"],"relatedArticles":["convert-excel-to-csv","excel-vs-csv"]},
-  "csv-to-excel": {"relatedTools":["excel-to-csv","merge-csv","json-to-csv"],"relatedArticles":["convert-excel-to-csv","excel-vs-csv"]},
+  "csv-to-excel": {"relatedTools":["excel-to-csv","merge-csv","json-to-csv"],"relatedArticles":["csv-wont-open-excel","excel-changes-numbers","convert-excel-to-csv","excel-vs-csv"]},
   "transpose-csv": {"relatedTools":["merge-csv","split-by-column","column-manager"],"relatedArticles":["transpose-csv-data"]},
   "remove-empty-rows": {"relatedTools":["trim-whitespace","remove-duplicates","repair-csv"],"relatedArticles":["how-to-clean-csv-data","remove-duplicates-csv"]},
   "split-by-column": {"relatedArticles":["split-large-csv-files"],"relatedTools":["split-large-file","merge-csv","smart-split"]},
@@ -114,20 +128,42 @@ const RELATED: Record<string, { relatedTools?: string[]; relatedArticles?: strin
 export function getToolSEO(slug: string): ToolSEO | null {
   const tool = getTool(slug);
   if (!tool) return null;
+  const relatedTools = RELATED[slug]?.relatedTools || TOOLS.filter(item => item.category === tool.category && item.slug !== slug).slice(0, 3).map(item => item.slug);
+  const relatedArticles = RELATED[slug]?.relatedArticles;
+  const profile = TOOL_SEO_PROFILES[slug];
+  if (profile) {
+    return {
+      ...profile,
+      hasUniqueFaqs: profile.faqs.length > 0,
+      relatedTools,
+      relatedArticles,
+    };
+  }
   const capability = capabilities[tool.action];
   const guidance = getToolGuidance(slug, tool.description);
+  const batchDetail = tool.supportsBatch
+    ? 'Supports batch processing for up to 50 files (500 MB combined) downloaded as a ZIP archive.'
+    : tool.maxFiles > 1
+      ? `Accepts up to ${tool.maxFiles} files per browser run.`
+      : `Processes single files locally (${PROCESSING_LIMITS.split('.')[0]}).`;
+  const points = Array.from(new Set([
+    tool.description,
+    capability?.details || guidance.output,
+    batchDetail,
+    'Runs locally in your browser with zero server uploads or account sign-up.',
+  ])).filter(point => point && point !== 'A new file or report produced locally in your browser.');
+
   return {
+    seoTitle: tool.seoTitle,
     h1Title: tool.title,
-    metaDescription: tool.description + ' Process locally in your browser with HappyCSV.',
+    metaDescription: `${tool.description} Runs locally in your browser with HappyCSV.`,
+    bestFor: guidance.bestFor,
+    howToHeading: `How to use ${tool.title}`,
     howToSteps: guidance.workflow,
-    whyPoints: [tool.description, capability?.details || guidance.output, 'Files are processed locally in this browser.', 'Keep the source file and review the result before importing it elsewhere.'],
-    faqs: [
-      { question: 'What does this tool support?', answer: capability?.details || guidance.output },
-      { question: 'What are the processing limits?', answer: PROCESSING_LIMITS },
-      { question: 'Are my files uploaded?', answer: 'No. File processing stays in your browser. Files are not automatically saved for the next visit.' },
-      { question: 'Can I process multiple files?', answer: tool.supportsBatch ? 'Yes, up to 50 files and 500 MB combined, subject to the per-file and processing limits. Batch results download as a ZIP; errors identify any omitted files.' : tool.maxFiles > 1 ? 'Yes. Add the files required for this operation and review their order before processing.' : 'This tool processes one file at a time.' },
-    ],
-    relatedTools: RELATED[slug]?.relatedTools || TOOLS.filter(item => item.category === tool.category && item.slug !== slug).slice(0, 3).map(item => item.slug),
-    relatedArticles: RELATED[slug]?.relatedArticles,
+    whyPoints: points,
+    faqs: [],
+    hasUniqueFaqs: false,
+    relatedTools,
+    relatedArticles,
   };
 }

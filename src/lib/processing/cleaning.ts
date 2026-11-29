@@ -41,7 +41,7 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
           append(csvHeader(headers) + '\r\n');
         }, (row, headers) => {
           if (action === 'DEDUPE') {
-            const key = JSON.stringify(row);
+            const key = JSON.stringify(headers.map((header) => String(row[header] ?? '')));
             if (seen.has(key)) return;
             seen.add(key);
           }
@@ -150,7 +150,13 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
         }
         if (i % 50 === 0) emit({ status: 'PROGRESS', progress: Math.round(i / Math.max(data.length, 1) * 95) });
       }
-      return { blob: new Blob([safeUnparse(result, { columns: [...headers, groupColumn, scoreColumn] })], { type: 'text/csv' }), fileName: 'fuzzy_duplicates.csv' };
+      return {
+        blob: new Blob([safeUnparse(result, { columns: [...headers, groupColumn, scoreColumn] })], { type: 'text/csv' }),
+        fileName: 'fuzzy_duplicates.csv',
+        message: result.length
+          ? `Flagged ${result.length} similar row(s) across ${group - 1} group(s).`
+          : 'No similar rows found at this threshold.',
+      };
     };
     if (batchMode && files.length > 1) await processBatch(action, files, options, convert);
     else emit({ status: 'DONE', ...await convert(files[0]) });
@@ -182,13 +188,14 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
       if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
+      const slugColumn = generatedColumns(headers, [`${targetCol}_slug`])[0];
       const slugify = (s: string) => s.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
       const processed = data.map(row => {
         const newRow = { ...row };
-        newRow[`${targetCol}_slug`] = slugify(String(row[targetCol] ?? ''));
+        newRow[slugColumn] = slugify(String(row[targetCol] ?? ''));
         return newRow;
       });
-      const output = safeUnparse(processed);
+      const output = safeUnparse(processed, { columns: [...headers, slugColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'slugified.csv' });
     

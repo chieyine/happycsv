@@ -34,7 +34,7 @@ This is the big one. Same person appearing multiple times in your list.
 - Signed up through different forms
 - Imported from multiple sources
 - Person updated email, but old one wasn't removed
-- Spelling variations you didn't normalize
+- Spelling variations you didn't normalise
 
 ### How to Remove Them
 
@@ -59,7 +59,7 @@ Keep the 2024 entry (more recent, might have updated info).
 
 How? Sort by date descending before deduplicating. First occurrence = most recent.
 
-→ [Remove completely identical rows](https://happycsv.com/tool/remove-duplicates). To deduplicate by email alone, first keep only the email column or use a key-aware workflow.
+→ [Remove completely identical rows](/tool/remove-duplicates/). To deduplicate by email alone, first keep only the email column or use a key-aware workflow.
 
 ### Quick Check
 
@@ -85,7 +85,7 @@ These look identical to humans but are different to computers. Your ESP might re
 
 **Fix:** Trim leading and trailing spaces from all email addresses.
 
-→ [Trim whitespace](https://happycsv.com/tool/trim-whitespace)
+→ [Trim whitespace](/tool/trim-whitespace/)
 
 ### Convert to Lowercase
 
@@ -101,7 +101,7 @@ While technically `John@Email.COM` works, best practice is `john@email.com`.
 
 **Fix:** Convert entire email column to lowercase.
 
-→ [Convert to lowercase](https://happycsv.com/tool/case-converter)
+→ [Convert to lowercase](/tool/case-converter/)
 
 ### Remove Extra Characters
 
@@ -219,7 +219,7 @@ One-time soft bounces can stay.
 
 ## Step 5: Segment and Tag
 
-Before sending, organize your list.
+Before sending, organise your list.
 
 ### Engagement-Based Segments
 
@@ -389,12 +389,12 @@ If any spike, investigate immediately.
 
 **Deduplication:** Remove duplicate email addresses  
 **Format validation:** Check for basic email syntax  
-**Case conversion:** Standardize to lowercase  
+**Case conversion:** Standardise to lowercase  
 **Whitespace trimming:** Remove extra spaces
 
 All these can be done with CSV tools before importing to your ESP:
 
-→ [Email list cleaning tools](https://happycsv.com)
+→ [Email list cleaning tools](/)
 
 **ESP-Specific Tools:**
 
@@ -449,4 +449,4 @@ Skip it, and you're gambling with your email marketing's entire future. Not wort
 
 ---
 
-**Clean your email list now:** Use [HappyCSV's tools](https://happycsv.com/tool/remove-duplicates) to remove identical rows, then use the separate whitespace and case tools as needed. File contents are processed in your browser; review the output before importing it elsewhere.
+**Clean your email list now:** Use [HappyCSV's tools](/tool/remove-duplicates/) to remove identical rows, then use the separate whitespace and case tools as needed. File contents are processed in your browser; review the output before importing it elsewhere.

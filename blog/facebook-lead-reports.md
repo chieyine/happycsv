@@ -123,7 +123,7 @@ sarah@email.com, Sarah Jones, 555-5678
 
 Keeps first occurrence, removes subsequent duplicates. Perfect.
 
-→ [Remove duplicate leads](https://happycsv.com/tool/remove-duplicates)
+→ [Remove duplicate leads](/tool/remove-duplicates/)
 
 ## Real Example: Monthly Lead Merge
 
@@ -194,9 +194,9 @@ john
 j smith
 ```
 
-All the same person (probably). Before importing to your CRM, standardize the name format. Title case works best: "John Smith".
+All the same person (probably). Before importing to your CRM, standardise the name format. Title case works best: "John Smith".
 
-→ [Standardize name formatting](https://happycsv.com/tool/case-converter)
+→ [Standardise name formatting](/tool/case-converter/)
 
 ### Mistake #3: Ignoring Whitespace
 
@@ -212,7 +212,7 @@ Your email tool sees these as three different addresses. Two of them will bounce
 
 Trim whitespace before importing.
 
-→ [Remove extra spaces](https://happycsv.com/tool/trim-whitespace)
+→ [Remove extra spaces](/tool/trim-whitespace/)
 
 ### Mistake #4: Not Checking for Privacy Compliance
 
@@ -225,7 +225,7 @@ Check with your legal team if this applies to you.
 Before you import your merged lead file to your CRM or email platform:
 
 **✓ Removed duplicates** (based on email)  
-**✓ Standardized name formatting** (Title Case)  
+**✓ Standardised name formatting** (Title Case)  
 **✓ Trimmed whitespace** (leading/trailing spaces)  
 **✓ Verified email format** (basic validation)  
 **✓ Added source tracking** (if needed)  
@@ -245,7 +245,7 @@ You can merge Facebook lead CSVs with:
 
 For occasional merges (monthly or quarterly), browser-based tools are perfect. No installation, no subscription, processes locally so your lead data stays private.
 
-→ [Merge your lead files](https://happycsv.com/tool/merge-csv)
+→ [Merge your lead files](/tool/merge-csv/)
 
 ## The Bottom Line
 
@@ -267,4 +267,4 @@ Give it a try. Your future self (who would otherwise be copy-pasting in Excel) w
 
 ---
 
-**Ready to combine your Facebook leads?** Use [HappyCSV's merge tool](https://happycsv.com/tool/merge-csv) - it's free and built specifically for this kind of workflow.
+**Ready to combine your Facebook leads?** Use [HappyCSV's merge tool](/tool/merge-csv/) - it's free and built specifically for this kind of workflow.

@@ -3,7 +3,21 @@ import ColumnReorder from '../ColumnReorder';
 import Field from './Field';
 import type { OptionsProps } from './types';
 export default function TableOptions({ tool, options, setOptions, headers, secondaryHeaders, files, batchMode, setError }: OptionsProps) {
- return <>{tool.action === 'SPLIT_ROWS' && (
+ return <>{tool.action === 'MERGE' && (
+                <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(options.includeBom)}
+                    onChange={(e) => setOptions({ ...options, includeBom: e.target.checked })}
+                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                  />
+                  <span className="text-sm text-slate-700">
+                    <span className="font-semibold text-slate-800 block">Add UTF-8 BOM for Windows Excel</span>
+                    <span className="text-xs text-slate-500">Recommended when opening the merged CSV directly in Windows Excel with international characters.</span>
+                  </span>
+                </label>
+              )}
+{tool.action === 'SPLIT_ROWS' && (
                 <Field label={<>Rows per file</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
                   
                   <input
@@ -82,31 +96,94 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                 </Field>
               )}
 {tool.action === 'COLUMN_MANAGER' && (
-                <Field label={<>Select Columns to Keep</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
-                  
-                  <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-white scrollbar-thin">
-                    {headers.map(h => (
-                      <label key={h} className="flex items-center p-3 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
-                        <input
-                          type="checkbox"
-                          className="w-5 h-5 mr-3 rounded text-emerald-500 focus:ring-emerald-500 border-slate-300"
-                          checked={(options.columnsToKeep || headers).includes(h)}
-                          onChange={(e) => {
-                            const current = options.columnsToKeep || headers;
-                            if (e.target.checked) {
-                              if (!current.includes(h)) setOptions({ ...options, columnsToKeep: [...current, h] });
-                            } else {
-                              setOptions({ ...options, columnsToKeep: current.filter((c: string) => c !== h) });
-                            }
-                          }}
-                        />
-                        <span className="text-slate-700 font-medium">{h}</span>
-                      </label>
-                    ))}
-                  </div>
+                <div className="space-y-6">
+                  <fieldset>
+                    <legend className="mb-2 block text-sm font-bold text-slate-700">Select Columns to Keep</legend>
+                    <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-white scrollbar-thin">
+                      {headers.map(h => (
+                        <label key={h} className="flex items-center p-3 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
+                          <input
+                            type="checkbox"
+                            className="w-5 h-5 mr-3 rounded text-emerald-500 focus:ring-emerald-500 border-slate-300"
+                            checked={(options.columnsToKeep || headers).includes(h)}
+                            onChange={(e) => {
+                              const current = options.columnsToKeep || headers;
+                              if (e.target.checked) {
+                                if (!current.includes(h)) setOptions({ ...options, columnsToKeep: [...current, h] });
+                              } else {
+                                setOptions({ ...options, columnsToKeep: current.filter((c: string) => c !== h) });
+                              }
+                            }}
+                          />
+                          <span className="text-slate-700 font-medium">{h}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  <ColumnReorder columns={options.newColumnOrder || headers} onReorder={(newColumnOrder) => setOptions({ ...options, newColumnOrder })} />
+                  {(options.columnsToKeep || headers).length > 0 && (
+                    <fieldset>
+                      <legend className="mb-2 block text-sm font-bold text-slate-700">Rename Columns (Optional)</legend>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {(options.columnsToKeep || headers).map((h) => (
+                          <Field key={`rename-${h}`} label={<>{h}</>} labelClassName="mb-1 block text-xs font-semibold text-slate-500">
+                            <input
+                              type="text"
+                              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+                              placeholder={h}
+                              value={options.columnRenames?.[h] ?? ''}
+                              onChange={(e) => {
+                                const nextRenames = { ...(options.columnRenames || {}) };
+                                if (e.target.value) nextRenames[h] = e.target.value;
+                                else delete nextRenames[h];
+                                setOptions({ ...options, columnRenames: nextRenames });
+                              }}
+                            />
+                          </Field>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
+                </div>
+              )}
+{tool.action === 'ADD_ROW_NUMBERS' && (
+                <Field label={<>Row number column name</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                  <input
+                    type="text"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                    placeholder="row_number"
+                    value={options.columnName ?? 'row_number'}
+                    onChange={(e) => setOptions({ ...options, columnName: e.target.value })}
+                  />
                 </Field>
               )}
-{tool.action === 'COLUMN_MANAGER' && <ColumnReorder columns={options.newColumnOrder || headers} onReorder={(newColumnOrder) => setOptions({ ...options, newColumnOrder })} />}
+{tool.action === 'UNPIVOT' && (
+                <fieldset>
+                  <legend className="mb-2 block text-sm font-bold text-slate-700">ID columns (keep fixed)</legend>
+                  <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl p-3 bg-white scrollbar-thin">
+                    {headers.map((h) => {
+                      const activeIds = options.idColumns && options.idColumns.length > 0 ? options.idColumns : (headers[0] ? [headers[0]] : []);
+                      return (
+                        <label key={h} className="flex items-center p-3 hover:bg-slate-50 rounded-lg cursor-pointer transition-colors">
+                          <input
+                            type="checkbox"
+                            className="w-5 h-5 mr-3 rounded text-emerald-500 focus:ring-emerald-500 border-slate-300"
+                            checked={activeIds.includes(h)}
+                            onChange={(e) => {
+                              const next = e.target.checked
+                                ? (activeIds.includes(h) ? activeIds : [...activeIds, h])
+                                : activeIds.filter((c) => c !== h);
+                              setOptions({ ...options, idColumns: next });
+                            }}
+                          />
+                          <span className="text-slate-700 font-medium">{h}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2 text-xs text-slate-500">All unselected columns will be unpivoted into “variable” and “value” columns.</p>
+                </fieldset>
+              )}
 {tool.action === 'SORT' && (
                 <div className="space-y-4">
                   <Field label={<>Sort by Column</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -125,11 +202,11 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                   <div>
                     <p className="block text-sm font-bold text-slate-700 mb-2">Sort Order</p>
                     <div className="flex gap-4">
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.order !== 'desc' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.order !== 'desc' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="sortOrder" checked={options.order !== 'desc'} onChange={() => setOptions({ ...options, order: 'asc' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">Ascending (A→Z, 1→9)</span>
                       </label>
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.order === 'desc' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.order === 'desc' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="sortOrder" checked={options.order === 'desc'} onChange={() => setOptions({ ...options, order: 'desc' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">Descending (Z→A, 9→1)</span>
                       </label>
@@ -194,8 +271,11 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                     max="100000"
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
                     placeholder="100"
-                    value={options.sampleSize ?? 100}
-                    onChange={(e) => setOptions({ ...options, sampleSize: parseInt(e.target.value) })}
+                    value={options.sampleSize ?? ''}
+                    onChange={(e) => {
+                      const val = e.target.value === '' ? undefined : parseInt(e.target.value, 10);
+                      setOptions({ ...options, sampleSize: Number.isNaN(val) ? undefined : val });
+                    }}
                   />
                   <p className="text-xs text-slate-500 mt-2">Randomly selects this many rows from your data</p>
                 </Field>
@@ -205,11 +285,11 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                   <div>
                     <p className="block text-sm font-bold text-slate-700 mb-2">Mode</p>
                     <div className="flex gap-4">
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.mode !== 'tail' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.mode !== 'tail' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="headTail" checked={options.mode !== 'tail'} onChange={() => setOptions({ ...options, mode: 'head' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">First N rows (Head)</span>
                       </label>
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.mode === 'tail' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.mode === 'tail' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="headTail" checked={options.mode === 'tail'} onChange={() => setOptions({ ...options, mode: 'tail' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">Last N rows (Tail)</span>
                       </label>
@@ -222,8 +302,11 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                       min="1"
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
                       placeholder="10"
-                      value={options.count ?? 10}
-                      onChange={(e) => setOptions({ ...options, count: parseInt(e.target.value) })}
+                      value={options.count ?? ''}
+                      onChange={(e) => {
+                        const val = e.target.value === '' ? undefined : parseInt(e.target.value, 10);
+                        setOptions({ ...options, count: Number.isNaN(val) ? undefined : val });
+                      }}
                     />
                   </Field>
                 </div>
@@ -282,7 +365,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                   </div>
                   <Field label={<>Number of Rows</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
                     
-                    <input type="number" min="1" max="10000" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="100" value={options.rows ?? 100} onChange={(e) => setOptions({ ...options, rows: parseInt(e.target.value) })} />
+                    <input type="number" min="1" max="10000" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="100" value={options.rows ?? ''} onChange={(e) => { const val = e.target.value === '' ? undefined : parseInt(e.target.value, 10); setOptions({ ...options, rows: Number.isNaN(val) ? undefined : val }); }} />
                     <p className="text-xs text-slate-500 mt-2">Maximum 10,000 rows</p>
                   </Field>
                 </div>

@@ -33,6 +33,7 @@ export async function parseXmlRows(text: string): Promise<Row[]> {
     const obj = value as Record<string, unknown>;
     const children = Object.keys(obj).filter((key) => !key.startsWith('@') && key !== '#text');
     if (children.length && String(obj['#text'] ?? '').trim()) throw new Error('Mixed XML text and child elements are not supported. Export records with separate fields.');
+    if (children.length && Object.prototype.hasOwnProperty.call(obj, '#text')) delete obj['#text'];
     children.forEach((key) => checkContent(obj[key], depth + 1));
   };
   checkContent(root);
@@ -70,10 +71,15 @@ export async function parseHtmlRows(text: string): Promise<Row[]> {
       }
       if (!inTable) return;
       if (name === 'script' || name === 'style') ignored++;
-      if (name === 'tr') row = [];
+      if (name === 'tr') {
+        if (inCell) { row?.push(cell.trim()); inCell = false; }
+        if (row) { assertTableSize(rows.length + 1, row.length); rows.push(row); }
+        row = [];
+      }
       if (name === 'th' || name === 'td') {
         if (!row) throw new Error('Each HTML cell must belong to a table row.');
-        if ([attrs.rowspan, attrs.colspan].some((span) => span !== undefined && span !== '1')) throw new Error('Merged HTML cells are not supported. Expand rowspans and colspans before converting.');
+        if (inCell) { row.push(cell.trim()); inCell = false; }
+        if ([attrs.rowspan, attrs.colspan].some((span) => span !== undefined && span.trim() !== '1')) throw new Error('Merged HTML cells are not supported. Expand rowspans and colspans before converting.');
         inCell = true; cell = '';
       }
       if (name === 'br' && inCell) cell += '\n';

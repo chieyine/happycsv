@@ -20,7 +20,7 @@ Here are the hard limits for the most common tools.
 ## 1. Microsoft Excel
 
 **The Limit:** 1,048,576 rows.
-**The Behavior:** If you open a CSV with 2 million rows, Excel will load the first 1,048,576 and simply **delete the rest**. It usually gives a warning: "Text file contains more data than will fit on one worksheet."
+**The Behaviour:** If you open a CSV with 2 million rows, Excel will load the first 1,048,576 and simply **delete the rest**. It usually gives a warning: "Text file contains more data than will fit on one worksheet."
 
 **Column Limit:** 16,384 columns (Column XFD).
 
@@ -32,7 +32,7 @@ Here are the hard limits for the most common tools.
 ## 2. Google Sheets
 
 **The Limit:** 10 million cells.
-**The Behavior:** This is a _cell_ limit, not just rows.
+**The Behaviour:** This is a _cell_ limit, not just rows.
 
 - If you have 1 column, you can have 10 million rows.
 - If you have 10 columns, you can have 1 million rows.
@@ -46,7 +46,7 @@ Here are the hard limits for the most common tools.
 
 **Notepad (Windows):** Struggles with files > 500MB.
 **Notepad++:** Can handle larger files (up to 2GB on 64-bit), but gets slow.
-**VS Code:** Optimized for code, not large data. Will warn you on large files.
+**VS Code:** Optimised for code, not large data. Will warn you on large files.
 **Vim / Sublime Text:** Generally handle large files better than standard editors.
 
 **The Limit:** Usually limited by your computer's RAM. If you have 16GB RAM, you can't open a 20GB text file in a standard editor because it tries to load it all into memory.
@@ -56,7 +56,7 @@ Here are the hard limits for the most common tools.
 ## 4. Databases (MySQL, PostgreSQL)
 
 **The Limit:** Effectively unlimited.
-**The Behavior:** Databases are designed for this. A table can hold billions of rows.
+**The Behaviour:** Databases are designed for this. A table can hold billions of rows.
 **Import Limit:** The `LOAD DATA` command has no inherent limit, though server configurations (`max_allowed_packet`) might need tweaking.
 
 **Solution:** This is the correct place for large data. Import your large CSV into a database, then query just the slice you need.
@@ -64,7 +64,7 @@ Here are the hard limits for the most common tools.
 ## 5. Python (Pandas)
 
 **The Limit:** Your RAM.
-**The Behavior:** `pd.read_csv()` loads the entire file into memory. A 1GB CSV might take 2-3GB of RAM to process. If you run out of RAM, Python crashes (`MemoryError`).
+**The Behaviour:** `pd.read_csv()` loads the entire file into memory. A 1GB CSV might take 2-3GB of RAM to process. If you run out of RAM, Python crashes (`MemoryError`).
 
 **Solution:** Process in chunks.
 
@@ -85,7 +85,7 @@ for chunk in pd.read_csv('large_file.csv', chunksize=10000):
 
 ## What to Do with a "Too Big" CSV
 
-1. **Split It:** Break it into chunks of 1 million rows. -> [Split Tool](https://happycsv.com/tool/split-large-file)
+1. **Split It:** Break it into chunks of 1 million rows. -> [Split Tool](/tool/split-large-file/)
 2. **Filter It:** Use a command line tool or script to extract only the rows you need (e.g., "Only rows from 2024").
 3. **Database It:** Import to SQL and use queries.
 
@@ -99,4 +99,4 @@ For a repeatable pipeline, process in chunks and write each result incrementally
 
 ---
 
-**File too big for Excel?** [HappyCSV's Split Tool](https://happycsv.com/tool/split-large-file) can chop your large CSV into Excel-safe chunks without installing software.
+**File too big or failing in Excel?** [HappyCSV's Split Tool](/tool/split-large-file/) can chop your large CSV into Excel-safe chunks, or use [CSV to Excel](/tool/csv-to-excel/) to convert CSV data directly into a `.xlsx` workbook in your browser.

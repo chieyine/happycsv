@@ -152,3 +152,7 @@ When another system requires CSV, export a new copy. Then reopen that exported f
 - date that could be interpreted in two regional formats.
 
 Opening a CSV is easy. Opening it without silently changing what the fields mean takes one extra decision: choose a tool that matches the job, and tell that tool which values are text.
+
+---
+
+**Want to open a messy CSV cleanly in Excel?** Convert it in your browser with HappyCSV's [CSV to Excel converter](/tool/csv-to-excel/) to choose the source encoding, auto-fit column widths, and keep leading zeros intact.

@@ -1,4 +1,5 @@
 import { ArticleSchema } from '@/components/ArticleSchema';
+import LiveCsvCreator from '@/components/blog/LiveCsvCreator';
 import LiveDelimiterDemo from '@/components/blog/LiveDelimiterDemo';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { RelatedArticles } from '@/components/RelatedArticles';
@@ -32,8 +33,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `https://happycsv.com/blog/${slug}/`;
   const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image`;
 
+  const title = /HappyCSV/i.test(post.title) ? post.title : `${post.title} | HappyCSV`;
+
   return {
-    title: post.title,
+    title,
     description: post.description,
     keywords: post.keywords,
     authors: [{ name: post.author }],
@@ -115,7 +118,21 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
               </p>
             </header>
 
-            {recommendedTool && <aside className="mb-8 rounded-xl border border-line bg-card p-5 text-sm text-muted" aria-label="Current tool capabilities"><p className="font-semibold text-ink">Using HappyCSV for this task</p><p className="mt-2">{capabilities[recommendedTool.action]?.details || recommendedTool.description}</p><details className="mt-2"><summary>Processing limits</summary><p>{PROCESSING_LIMITS}</p></details></aside>}
+            {recommendedTool && (
+              <aside className="mb-8 flex flex-col gap-4 rounded-2xl border border-line bg-soft p-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between" aria-label="Recommended HappyCSV tool">
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink">Try it locally: {recommendedTool.title}</p>
+                  <p className="mt-1">{capabilities[recommendedTool.action]?.details || recommendedTool.description}</p>
+                  <details className="mt-2"><summary className="cursor-pointer font-medium text-ink">Processing limits</summary><p className="mt-1">{PROCESSING_LIMITS}</p></details>
+                </div>
+                <Link
+                  href={`/tool/${recommendedToolSlug}`}
+                  className="content-button-primary inline-flex shrink-0 items-center justify-center whitespace-nowrap text-sm"
+                >
+                  Open {recommendedTool.title} →
+                </Link>
+              </aside>
+            )}
 
             {/* Content */}
             <div className="prose prose-lg prose-slate max-w-none 
@@ -139,6 +156,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                   pre: ({ children, node: _node, ...props }) => {
                     const child = Children.toArray(children)[0];
                     if (isValidElement<{ className?: string }>(child) && child.props.className === 'language-happycsv-demo-delimiter') return <LiveDelimiterDemo />;
+                    if (isValidElement<{ className?: string }>(child) && child.props.className === 'language-happycsv-demo-creator') return <LiveCsvCreator />;
                     return <pre {...props}>{children}</pre>;
                   },
                 }}

@@ -75,7 +75,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         right.data.forEach((rightRow) => {
           if (matchedRight.has(rightRow)) return;
           const row: Row = { ...Object.fromEntries(left.headers.map((header) => [header, ''])) };
-          row[leftColumn] = rightRow[rightColumn] ?? '';
+          if (leftColumn === rightColumn) row[leftColumn] = rightRow[rightColumn] ?? '';
           right.headers.forEach((header, index) => {
             if (header === rightColumn && header === leftColumn) return;
             row[rightHeaders[index]] = rightRow[header] ?? '';
@@ -121,8 +121,9 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         return normalized;
       }));
       emit({ status: 'PROGRESS', progress: 90, message: 'Writing merged output…' });
+      const bom = options?.includeBom ? '\uFEFF' : '';
       const output = safeUnparse(rows, { columns: headers });
-      const blob = new Blob([output], { type: 'text/csv' });
+      const blob = new Blob([bom + output], { type: 'text/csv;charset=utf-8' });
       emit({ status: 'DONE', blob, fileName: 'happy_merged.csv', message: `${rows.length} merged rows.` });
     
     return true;
@@ -186,9 +187,9 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       // Normalize column order for both files to ensure accurate comparison
       // Sort headers alphabetically to match
       const normalizedHeaders = Array.from(new Set([...fileA.headers, ...fileB.headers])).sort();
-      
+
       // Normalize rows: reorder columns to match normalized header order
-      const normalizeRow = (row: Row, originalHeaders: string[]) => {
+      const normalizeRow = (row: Row) => {
         const normalized: Row = {};
         normalizedHeaders.forEach(header => {
           normalized[header] = row[header] ?? '';
@@ -196,35 +197,36 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         return normalized;
       };
 
-      const normalizedA = fileA.data.map(r => normalizeRow(r, fileA.headers));
-      const normalizedB = fileB.data.map(r => normalizeRow(r, fileB.headers));
+      const normalizedA = fileA.data.map(normalizeRow);
+      const normalizedB = fileB.data.map(normalizeRow);
+      const keysA = normalizedA.map(r => JSON.stringify(r));
+      const keysB = normalizedB.map(r => JSON.stringify(r));
 
       // Simple comparison: Find rows in A not in B, and B not in A
-      // Use normalized rows for comparison
-      const countsA = new Map<string, number>();
       const countsB = new Map<string, number>();
-      normalizedA.forEach(r => countsA.set(JSON.stringify(r), (countsA.get(JSON.stringify(r)) || 0) + 1));
-      normalizedB.forEach(r => countsB.set(JSON.stringify(r), (countsB.get(JSON.stringify(r)) || 0) + 1));
-      const onlyInA = normalizedA.filter(r => {
-        const key = JSON.stringify(r); const remaining = countsB.get(key) || 0;
+      keysB.forEach(key => countsB.set(key, (countsB.get(key) || 0) + 1));
+      const onlyInA = normalizedA.filter((_, index) => {
+        const key = keysA[index];
+        const remaining = countsB.get(key) || 0;
         if (remaining > 0) { countsB.set(key, remaining - 1); return false; }
         return true;
       });
       const remainingA = new Map<string, number>();
-      normalizedA.forEach(r => remainingA.set(JSON.stringify(r), (remainingA.get(JSON.stringify(r)) || 0) + 1));
-      const onlyInB = normalizedB.filter(r => {
-        const key = JSON.stringify(r); const remaining = remainingA.get(key) || 0;
+      keysA.forEach(key => remainingA.set(key, (remainingA.get(key) || 0) + 1));
+      const onlyInB = normalizedB.filter((_, index) => {
+        const key = keysB[index];
+        const remaining = remainingA.get(key) || 0;
         if (remaining > 0) { remainingA.set(key, remaining - 1); return false; }
         return true;
       });
 
-      // Create a combined report with normalized headers
+      const [sourceColumn, statusColumn] = generatedColumns(normalizedHeaders, ['_SOURCE', '_STATUS']);
       const report = [
-        ...onlyInA.map(r => ({ ...r, _SOURCE: files[0].name, _STATUS: 'Unique to File A' })),
-        ...onlyInB.map(r => ({ ...r, _SOURCE: files[1].name, _STATUS: 'Unique to File B' }))
+        ...onlyInA.map(r => ({ ...r, [sourceColumn]: files[0].name, [statusColumn]: 'Unique to File A' })),
+        ...onlyInB.map(r => ({ ...r, [sourceColumn]: files[1].name, [statusColumn]: 'Unique to File B' }))
       ];
 
-      const output = safeUnparse(report, { columns: [...normalizedHeaders, '_SOURCE', '_STATUS'] });
+      const output = safeUnparse(report, { columns: [...normalizedHeaders, sourceColumn, statusColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'comparison_report.csv' });
     
@@ -251,47 +253,16 @@ export async function processTables(context: ProcessingContext): Promise<boolean
   }
 
   if (action === 'SMART_SPLIT') {
-      if (batchMode && files.length > 1) {
-        await processBatch(action, files, options, async (file) => {
-          const { data, headers } = await parseFile(file);
-          const { columnToSplit } = options || {};
-          
-          if (!columnToSplit || !headers.includes(columnToSplit)) {
-            throw new Error(`Column "${columnToSplit}" not found in file.`);
-          }
-          
-          const splitColumns = generatedColumns(headers, ['Title', 'First', 'Middle', 'Last', 'Suffix'].map((suffix) => columnToSplit + '_' + suffix));
-          const processed = data.map(row => {
-            const fullName = String(row[columnToSplit] || '');
-            const parsed = parseFullName(fullName);
-            
-            return {
-              ...row,
-              [splitColumns[0]]: parsed.title || '',
-              [splitColumns[1]]: parsed.first || '',
-              [splitColumns[2]]: parsed.middle || '',
-              [splitColumns[3]]: parsed.last || '',
-              [splitColumns[4]]: parsed.suffix || ''
-            };
-          });
-          
-          const output = safeUnparse(processed);
-          const blob = new Blob([output], { type: 'text/csv' });
-          return { blob, fileName: 'smart_split.csv' };
-        });
-      } else {
-        const { data, headers } = await parseFile(files[0]);
+      const splitFile = async (file: File) => {
+        const { data, headers } = await parseFile(file);
         const { columnToSplit } = options || {};
-        
         if (!columnToSplit || !headers.includes(columnToSplit)) {
           throw new Error(`Column "${columnToSplit}" not found in file.`);
         }
-        
         const splitColumns = generatedColumns(headers, ['Title', 'First', 'Middle', 'Last', 'Suffix'].map((suffix) => columnToSplit + '_' + suffix));
-          const processed = data.map(row => {
+        const processed = data.map(row => {
           const fullName = String(row[columnToSplit] || '');
           const parsed = parseFullName(fullName);
-          
           return {
             ...row,
             [splitColumns[0]]: parsed.title || '',
@@ -301,61 +272,38 @@ export async function processTables(context: ProcessingContext): Promise<boolean
             [splitColumns[4]]: parsed.suffix || ''
           };
         });
-        
-        const output = safeUnparse(processed);
-        const blob = new Blob([output], { type: 'text/csv' });
-        emit({ status: 'DONE', blob, fileName: 'smart_split.csv' });
-      }
-    
+        const output = safeUnparse(processed, { columns: [...headers, ...splitColumns] });
+        return { blob: new Blob([output], { type: 'text/csv' }), fileName: 'smart_split.csv' };
+      };
+      if (batchMode && files.length > 1) await processBatch(action, files, options, splitFile);
+      else emit({ status: 'DONE', ...await splitFile(files[0]) });
+
     return true;
   }
 
   if (action === 'TRANSPOSE') {
-      if (batchMode && files.length > 1) {
-        await processBatch(action, files, options, async (file) => {
-          const { data, headers } = await parseFile(file);
-          if (data.length === 0) throw new Error('File has no data to transpose');
-        assertTableSize(headers.length, data.length + 1);
-          
-          const transposed: Row[] = [];
-          headers.forEach((header) => {
-            const row: Row = { 'Column_Name': header };
-            data.forEach((dataRow, dataIdx) => {
-              row[`Row_${dataIdx + 1}`] = dataRow[header];
-            });
-            transposed.push(row);
-          });
-          
-          const output = safeUnparse(transposed);
-          const blob = new Blob([output], { type: 'text/csv' });
-          return { blob, fileName: 'transposed.csv' };
-        });
-      } else {
-        const { data, headers } = await parseFile(files[0]);
-        
+      const transposeFile = async (file: File, reportProgress: boolean) => {
+        const { data, headers } = await parseFile(file);
         if (data.length === 0) throw new Error('File has no data to transpose');
-        
+        assertTableSize(headers.length, data.length + 1);
         const transposed: Row[] = [];
-        
         headers.forEach((header, headerIdx) => {
           const row: Row = { 'Column_Name': header };
           data.forEach((dataRow, dataIdx) => {
             row[`Row_${dataIdx + 1}`] = dataRow[header];
           });
           transposed.push(row);
-          
-          // Report progress
-          if (headerIdx % 10 === 0) {
+          if (reportProgress && headerIdx % 10 === 0) {
             const progress = Math.min(95, Math.round(((headerIdx + 1) / headers.length) * 100));
             emit({ status: 'PROGRESS', progress });
           }
         });
-        
         const output = safeUnparse(transposed);
-        const blob = new Blob([output], { type: 'text/csv' });
-        emit({ status: 'DONE', blob, fileName: 'transposed.csv' });
-      }
-    
+        return { blob: new Blob([output], { type: 'text/csv' }), fileName: 'transposed.csv' };
+      };
+      if (batchMode && files.length > 1) await processBatch(action, files, options, (file) => transposeFile(file, false));
+      else emit({ status: 'DONE', ...await transposeFile(files[0], true) });
+
     return true;
   }
 
@@ -475,6 +423,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         const val = row[h];
         return val !== null && val !== undefined && String(val).trim() !== '';
       }));
+      if (nonEmpty.length === 0) throw new Error('All columns in this file are empty.');
       const output = safeUnparse(data, { columns: nonEmpty });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'cleaned.csv' });
@@ -534,7 +483,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         }
         return newRow;
       });
-      const output = safeUnparse(processed);
+      const output = safeUnparse(processed, { columns: [...headers, outputColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'timestamps.csv' });
     
@@ -641,7 +590,12 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       });
       return row;
     });
-    emit({ status: 'DONE', blob: new Blob([safeUnparse(output, { columns: [rowField, ...names] })], { type: 'text/csv' }), fileName: 'pivot.csv', message: excluded + ' blank, non-numeric, or identifier values excluded from numeric aggregation.' });
+    emit({
+      status: 'DONE',
+      blob: new Blob([safeUnparse(output, { columns: [rowField, ...names] })], { type: 'text/csv' }),
+      fileName: 'pivot.csv',
+      ...(excluded > 0 ? { message: `${excluded} blank, non-numeric, or identifier values excluded from numeric aggregation.` } : {}),
+    });
     return true;
   }
 
@@ -652,6 +606,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       const missingId = ids.find((id: string) => !headers.includes(id));
       if (missingId) throw new Error(`Column "${missingId}" was not found.`);
       const valueCols = headers.filter((h: string) => !ids.includes(h));
+      if (valueCols.length === 0) throw new Error('Leave at least one column unselected so there are value columns to unpivot.');
       const [variableColumn, valueColumn] = generatedColumns(ids, ['variable', 'value']);
       assertTableSize(data.length * valueCols.length, ids.length + 2);
       
@@ -677,7 +632,8 @@ export async function processTables(context: ProcessingContext): Promise<boolean
     const { newColumnName = 'calculated', formula } = options;
     if (!formula || formula.length > 1000) throw new Error('Enter a formula of up to 1,000 characters.');
     const { data, headers } = await parseFile(files[0]);
-    const outputColumn = generatedColumns(headers, [newColumnName])[0];
+    const requestedName = String(newColumnName ?? '').trim() || 'calculated';
+    const outputColumn = generatedColumns(headers, [requestedName])[0];
     const processed = data.map((row, index) => {
       const expression = formula.replace(/\[([^\]]+)\]/g, (_, name: string) => {
         if (!headers.includes(name)) throw new Error('Unknown formula column: ' + name);
@@ -687,7 +643,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       });
       return { ...row, [outputColumn]: evaluateArithmetic(expression) };
     });
-    emit({ status: 'DONE', blob: new Blob([safeUnparse(processed)], { type: 'text/csv' }), fileName: 'calculated.csv', message: 'Result column: ' + outputColumn });
+    emit({ status: 'DONE', blob: new Blob([safeUnparse(processed, { columns: [...headers, outputColumn] })], { type: 'text/csv' }), fileName: 'calculated.csv', message: 'Result column: ' + outputColumn });
     return true;
   }
 
@@ -705,7 +661,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         return { ...row, [outputColumn]: converted };
       });
       
-      const output = safeUnparse(processed);
+      const output = safeUnparse(processed, { columns: [...headers, outputColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'currency_converted.csv' });
     
@@ -730,7 +686,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
         return { ...row, [outputColumn]: converted };
       });
       
-      const output = safeUnparse(processed);
+      const output = safeUnparse(processed, { columns: [...headers, outputColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
       emit({ status: 'DONE', blob, fileName: 'unit_converted.csv' });
     

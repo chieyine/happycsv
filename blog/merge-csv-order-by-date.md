@@ -34,7 +34,7 @@ This breaks charts, running totals, and time-series analysis.
 4. Choose your **Date Column**.
 5. Order: **Oldest to Newest**.
 
-**Crucial Step:** Ensure Excel recognizes the column as "Date" and not "Text". If it sorts like `01/01/2024, 01/02/2023, 02/01/2024`, it's treating them as text.
+**Do not skip this:** Ensure Excel recognises the column as "Date" rather than "Text". If it sorts as `01/01/2024, 01/02/2023, 02/01/2024`, Excel is treating your dates as plain text.
 
 ## Method 2: Python (Pandas)
 
@@ -121,7 +121,7 @@ Merging isn't enough. You must **Sort** after merging to ensure data integrity.
 
 ## Decide how ties and time zones should behave
 
-Dates alone cannot establish an order between multiple events on the same day. If the source has timestamps, preserve them and normalize all offsets to a common zone for sorting. Keep the original timestamp as well when local time matters to reviewers.
+Dates alone cannot establish an order between multiple events on the same day. If the source has timestamps, preserve them and normalise all offsets to a common zone for sorting. Keep the original timestamp as well when local time matters to reviewers.
 
 Choose a deterministic tie-breaker such as source filename and original row number. Otherwise, two runs can place equal timestamps in a different order, making the output appear to change even when the data did not.
 
@@ -131,4 +131,4 @@ If records come from several systems, also check whether their clocks and export
 
 ---
 
-**Messy timeline?** [HappyCSV](https://happycsv.com) provides separate merge and sort tools. Merge first, then run the combined CSV through Sort CSV using a consistently formatted date column.
+**Messy timeline?** [HappyCSV](/) provides separate merge and sort tools. Merge first, then run the combined CSV through Sort CSV using a consistently formatted date column.

@@ -45,13 +45,14 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
     const mode = options.mode || 'single';
     if (!['single','all','merge'].includes(mode)) throw new Error('Choose a supported sheet mode.');
     if (batchMode && mode !== 'single') throw new Error('Choose one sheet per workbook for a batch, or process one workbook at a time.');
+    const bom = options.includeBom ? '\uFEFF' : '';
     const convert = async (file: File) => {
       const workbook = readWorkbook(await file.arrayBuffer());
       const selected = options.selectedSheet || workbook.SheetNames[0];
       if (!workbook.Sheets[selected]) throw new Error('The selected sheet is missing from ' + file.name + '. Choose the first-sheet option to process different workbook layouts.');
       const data = sheetRows(workbook.Sheets[selected]);
       if (!data.length) throw new Error('The selected worksheet contains no data rows.');
-      return { blob: new Blob([safeUnparse(data)], { type: 'text/csv' }), fileName: 'converted.csv' };
+      return { blob: new Blob([bom + safeUnparse(data)], { type: 'text/csv;charset=utf-8' }), fileName: 'converted.csv' };
     };
     if (mode === 'single') {
       if (batchMode && files.length > 1) await processBatch(action, files, options, convert);
@@ -62,7 +63,7 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
       if (mode === 'all') {
         const zip = new JSZip(); const used = new Set<string>(); let totalBytes = 0;
         for (const sheet of sheets) {
-          const blob = new Blob([safeUnparse(sheet.data)], { type: 'text/csv' });
+          const blob = new Blob([bom + safeUnparse(sheet.data)], { type: 'text/csv;charset=utf-8' });
           totalBytes += blob.size;
           if (totalBytes > MAX_OUTPUT_BYTES) throw new Error('The combined sheet exports exceed 128 MB.');
           zip.file(uniqueColumnName(sheet.name.replace(/[^a-z0-9]/gi, '_') || 'sheet', used) + '.csv', blob);
@@ -74,43 +75,50 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
         assertTableSize(sheets.reduce((sum, sheet) => sum + sheet.data.length, 0), headers.length + 1);
         const data = sheets.flatMap((sheet) => sheet.data.map((row) => ({ ...row, [name]: sheet.name })));
         if (!data.length) throw new Error('The workbook contains no data rows.');
-        emit({ status: 'DONE', blob: new Blob([safeUnparse(data, { columns: [name, ...headers] })], { type: 'text/csv' }), fileName: 'merged_sheets.csv' });
+        emit({ status: 'DONE', blob: new Blob([bom + safeUnparse(data, { columns: [name, ...headers] })], { type: 'text/csv;charset=utf-8' }), fileName: 'merged_sheets.csv' });
       }
     }
     return true;
   }
 
   if (action === 'CSV_TO_EXCEL') {
-      if (batchMode && files.length > 1) {
-        // Batch processing
-        await processBatch(action, files, options, async (file) => {
-          const { data, headers } = await parseFile(file);
-          const wb = XLSX.utils.book_new();
-          const safeHeaders = spreadsheetHeaders(headers);
-          const safeRows = data.map((row) => headers.map((header) => safeSpreadsheetValue(row[header])));
-          const ws = XLSX.utils.aoa_to_sheet([safeHeaders, ...safeRows]);
-          XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-          const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-          const blob = new Blob([wbout], { 
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
-          });
-          return { blob, fileName: 'converted.xlsx' };
-        });
-      } else {
-        // Single file
-        const { data, headers } = await parseFile(files[0]);
+      const sanitizeSheetName = (raw?: string) => {
+        const cleaned = String(raw || '').replace(/[\[\]:*?/\\]/g, '').trim().slice(0, 31);
+        return cleaned || 'Sheet1';
+      };
+      const sheetName = sanitizeSheetName(options.sheetName);
+      const autoFit = options.autoFitColumns !== false;
+      const sourceEncoding = options.sourceEncoding || 'utf-8';
+      const convertCsvToExcel = async (file: File) => {
+        const { data, headers } = await parseFile(file, sourceEncoding);
         const wb = XLSX.utils.book_new();
         const safeHeaders = spreadsheetHeaders(headers);
         const safeRows = data.map((row) => headers.map((header) => safeSpreadsheetValue(row[header])));
         const ws = XLSX.utils.aoa_to_sheet([safeHeaders, ...safeRows]);
-        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+        if (autoFit) {
+          const sampleRows = safeRows.slice(0, 500);
+          ws['!cols'] = safeHeaders.map((header, colIndex) => {
+            let maxLen = header.length;
+            for (const row of sampleRows) {
+              const len = String(row[colIndex] ?? '').length;
+              if (len > maxLen) maxLen = len;
+            }
+            return { wch: Math.min(50, Math.max(10, maxLen + 2)) };
+          });
+        }
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
         const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const blob = new Blob([wbout], { 
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+        const blob = new Blob([wbout], {
+          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         });
-        emit({ status: 'DONE', blob, fileName: 'converted.xlsx' });
+        return { blob, fileName: 'converted.xlsx' };
+      };
+      if (batchMode && files.length > 1) {
+        await processBatch(action, files, options, convertCsvToExcel);
+      } else {
+        emit({ status: 'DONE', ...(await convertCsvToExcel(files[0])) });
       }
-    
+
     return true;
   }
 

@@ -124,9 +124,9 @@ const definitions: ToolConfig[] = [
   // 1. Organize Data
   {
     slug: "merge-csv",
-    title: "Merge Files",
-    seoTitle: "Merge CSV & Excel Files | HappyCSV",
-    description: "Upload multiple files and stack them into one large master file.",
+    title: "Merge CSV Files",
+    seoTitle: "Merge CSV Files Online — Free CSV Combiner (No Upload) | HappyCSV",
+    description: "Combine multiple CSV or Excel files into one master CSV in your browser. Aligns mismatched headers and keeps your files private.",
     icon: 'Merge',
     accepts: { 'text/csv': ['.csv'], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
     action: "MERGE",
@@ -137,7 +137,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "split-large-file",
     title: "Split Large File",
-    seoTitle: "Split Large CSV Files | HappyCSV",
+    seoTitle: "Split Large CSV Files Online — Split by Row Count Free | HappyCSV",
     description: "Break a large file into smaller files of N rows each.",
     icon: 'Split',
     accepts: { 'text/csv': ['.csv'] },
@@ -149,7 +149,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "split-by-column",
     title: "Split by Column",
-    seoTitle: "Split CSV by Column Value | HappyCSV",
+    seoTitle: "Split CSV by Column Value Online — Export Grouped Files | HappyCSV",
     description: "Automatically split one file into many based on a specific column.",
     icon: 'Scissors',
     accepts: { 'text/csv': ['.csv'] },
@@ -161,7 +161,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "remove-duplicates",
     title: "Remove Duplicates",
-    seoTitle: "Remove Duplicate Rows | HappyCSV",
+    seoTitle: "Remove Duplicate Rows from CSV Online — Free Deduplicator | HappyCSV",
     description: "Upload a list and in your browser delete duplicate rows.",
     icon: 'Eraser',
     accepts: { 'text/csv': ['.csv'] },
@@ -172,9 +172,9 @@ const definitions: ToolConfig[] = [
   },
   {
     slug: "compare-files",
-    title: "Compare Files",
-    seoTitle: "Compare Two CSV Files | HappyCSV",
-    description: "Find rows that are different (or matching) between two files.",
+    title: "Compare CSV Files",
+    seoTitle: "Compare Two CSV Files Online — Find Differences Free | HappyCSV",
+    description: "Compare two CSV files in your browser to find rows unique to each file, even when column order differs.",
     icon: 'FileDiff',
     accepts: { 'text/csv': ['.csv'] },
     action: "COMPARE",
@@ -199,8 +199,8 @@ const definitions: ToolConfig[] = [
   {
     slug: "excel-to-csv",
     title: "Excel to CSV",
-    seoTitle: "Convert Excel to CSV | HappyCSV",
-    description: "Convert messy .xlsx files into clean, machine-readable CSVs.",
+    seoTitle: "Excel to CSV Converter — Free Online .xlsx/.xls to CSV | HappyCSV",
+    description: "Convert Excel (.xlsx or .xls) files into clean CSVs with sheet selection, merge mode, and optional Windows UTF-8 BOM.",
     icon: 'FileSpreadsheet',
     accepts: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },
     action: "EXCEL_TO_CSV",
@@ -211,8 +211,8 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-excel",
     title: "CSV to Excel",
-    seoTitle: "Convert CSV to Excel | HappyCSV",
-    description: "Convert CSV files to an Excel (.xlsx) workbook while keeping cell values as text.",
+    seoTitle: "CSV to Excel Converter — Free Online .xlsx (No Upload) | HappyCSV",
+    description: "Convert CSV files to an Excel (.xlsx) workbook with custom encoding support, auto-sized columns, and preserved leading zeros.",
     icon: 'FileSpreadsheet',
     accepts: { 'text/csv': ['.csv'] },
     action: "CSV_TO_EXCEL",
@@ -223,7 +223,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "json-to-csv",
     title: "JSON to CSV",
-    seoTitle: "Convert JSON to CSV | HappyCSV",
+    seoTitle: "JSON to CSV Converter Online — Flatten Nested JSON & Arrays | HappyCSV",
     description: "Turn complex JSON data arrays into readable CSV spreadsheets.",
     icon: 'FileJson',
     accepts: { 'application/json': ['.json'] },
@@ -235,7 +235,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-json",
     title: "CSV to JSON",
-    seoTitle: "Convert CSV to JSON | HappyCSV",
+    seoTitle: "CSV to JSON Converter Online — Free, Private | HappyCSV",
     description: "Convert CSV spreadsheets into JSON format for developers.",
     icon: 'FileCode',
     accepts: { 'text/csv': ['.csv'] },
@@ -247,7 +247,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-sql",
     title: "CSV to SQL",
-    seoTitle: "Convert CSV to SQL | HappyCSV",
+    seoTitle: "CSV to SQL Converter Online — Generate INSERT Statements | HappyCSV",
     description: "Turn a spreadsheet into 'INSERT INTO' database code.",
     icon: 'Database',
     accepts: { 'text/csv': ['.csv'] },
@@ -319,7 +319,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "tsv-to-csv",
     title: "TSV to CSV",
-    seoTitle: "Convert TSV to CSV | HappyCSV",
+    seoTitle: "TSV to CSV Converter Online — Tab-Delimited to CSV Free | HappyCSV",
     description: "Convert tab-separated values to comma-separated CSV format.",
     icon: 'FileSpreadsheet',
     accepts: { 'text/tab-separated-values': ['.tsv'], 'text/plain': ['.txt'] },
@@ -333,7 +333,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "find-replace",
     title: "Find & Replace",
-    seoTitle: "Find and Replace in CSV | HappyCSV",
+    seoTitle: "CSV Find and Replace Online — Bulk Edit Cells Free | HappyCSV",
     description: "Replace matching text in CSV data cells while keeping headers unchanged.",
     icon: 'Search',
     accepts: { 'text/csv': ['.csv'] },
@@ -357,7 +357,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "trim-whitespace",
     title: "Trim Whitespace",
-    seoTitle: "Trim Whitespace in CSV | HappyCSV",
+    seoTitle: "Trim Whitespace in CSV Online — Clean Leading & Trailing Spaces | HappyCSV",
     description: "Remove invisible accidental spaces from cells.",
     icon: 'Scissors',
     accepts: { 'text/csv': ['.csv'] },
@@ -419,7 +419,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "repair-csv",
     title: "Repair Broken CSV",
-    seoTitle: "Repair Broken CSV Files | HappyCSV",
+    seoTitle: "Repair Broken CSV Files Online — Fix Column Mismatches | HappyCSV",
     description: "Normalize CSV structure and preserve extra fields. Broken quotes require manual correction.",
     icon: 'RefreshCw',
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt'] },
@@ -431,7 +431,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "fix-encoding",
     title: "Fix Encoding",
-    seoTitle: "Fix CSV Encoding | HappyCSV",
+    seoTitle: "Fix CSV Encoding Online — Repair Garbled Characters to UTF-8 | HappyCSV",
     description: "Fix weird symbols (e.g., Ã© -> é).",
     icon: 'Type',
     accepts: { 'text/csv': ['.csv'] },
@@ -511,7 +511,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "xml-to-csv",
     title: "XML to CSV",
-    seoTitle: "Convert XML to CSV | HappyCSV",
+    seoTitle: "XML to CSV Converter Online — Keep Attributes & Records | HappyCSV",
     description: "Parse XML files and convert to CSV format.",
     icon: 'FileSpreadsheet',
     accepts: { 'text/xml': ['.xml'], 'application/xml': ['.xml'] },
@@ -523,7 +523,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-pdf",
     title: "CSV to PDF",
-    seoTitle: "Convert CSV to PDF Table | HappyCSV",
+    seoTitle: "CSV to PDF Converter Online — Printable Text Report | HappyCSV",
     description: "Export a basic text PDF. Long cells are truncated and non-ASCII characters are replaced.",
     icon: 'FileText',
     accepts: { 'text/csv': ['.csv'] },
@@ -1115,7 +1115,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-viewer",
     title: "CSV Viewer",
-    seoTitle: "Open and View CSV Files Online | HappyCSV",
+    seoTitle: "Online CSV Viewer — Open & Search CSV Files Privately | HappyCSV",
     description: "Preview and search the first 500 CSV rows privately in your browser.",
     icon: 'Eye',
     accepts: { 'text/csv': ['.csv'] },
@@ -1127,7 +1127,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-editor",
     title: "CSV Editor",
-    seoTitle: "Edit CSV Files Online | HappyCSV",
+    seoTitle: "Online CSV Editor — Edit & Download CSV Files Free | HappyCSV",
     description: "Edit CSV cells locally in your browser, review changes, and download a clean copy without uploading your data.",
     icon: 'Edit3',
     accepts: { 'text/csv': ['.csv'] },
@@ -1139,7 +1139,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "join-csv",
     title: "Join CSV Files",
-    seoTitle: "Join Two CSV Files by Column | HappyCSV",
+    seoTitle: "Join Two CSV Files Online — Left, Inner, Right & Full Join | HappyCSV",
     description: "Join two CSV files by email, ID, SKU, or another matching column with inner, left, right, and unmatched modes.",
     icon: 'ArrowDownUp',
     accepts: { 'text/csv': ['.csv'] },
@@ -1151,7 +1151,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-diagnostic",
     title: "CSV Diagnostic",
-    seoTitle: "Diagnose and Validate CSV Files | HappyCSV",
+    seoTitle: "CSV Diagnostic Tool — Check Delimiters, Encoding & Errors | HappyCSV",
     description: "Find delimiter, encoding, header, row-shape, type, and data-quality problems before importing a CSV.",
     icon: 'AlertTriangle',
     accepts: { 'text/csv': ['.csv'], 'text/plain': ['.txt', '.tsv'] },
@@ -1163,7 +1163,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-vcf",
     title: "CSV to VCF",
-    seoTitle: "Convert CSV to VCF vCard Contacts | HappyCSV",
+    seoTitle: "CSV to VCF Converter Online — Contacts Spreadsheet to vCard | HappyCSV",
     description: "Detect and manually map contact columns, preview the result, choose vCard 3.0 or 4.0, and export contacts for iPhone, iCloud, Google Contacts, and Outlook.",
     icon: 'Contact',
     accepts: { 'text/csv': ['.csv'] },
@@ -1175,7 +1175,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "vcf-to-csv",
     title: "VCF to CSV",
-    seoTitle: "Convert VCF vCard Contacts to CSV | HappyCSV",
+    seoTitle: "VCF to CSV Converter Online — vCard Contacts to Spreadsheet | HappyCSV",
     description: "Convert vCard contact files into a spreadsheet-ready CSV for cleanup, analysis, or migration.",
     icon: 'Contact',
     accepts: { 'text/vcard': ['.vcf'], 'text/x-vcard': ['.vcf'], 'text/plain': ['.vcf'] },
@@ -1271,7 +1271,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "csv-to-parquet",
     title: "CSV to Parquet",
-    seoTitle: "Convert CSV to Parquet | HappyCSV",
+    seoTitle: "CSV to Parquet Converter Online — Browser WASM (No Upload) | HappyCSV",
     description: "Convert tabular CSV data into compressed Apache Parquet for analytics, DuckDB, Python, and data pipelines.",
     icon: 'Database',
     accepts: { 'text/csv': ['.csv'] },
@@ -1283,7 +1283,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "parquet-to-csv",
     title: "Parquet to CSV",
-    seoTitle: "Convert Parquet to CSV | HappyCSV",
+    seoTitle: "Parquet to CSV Converter Online — Inspect & Export Locally | HappyCSV",
     description: "Open Apache Parquet files and export their rows to CSV for spreadsheets, sharing, and inspection.",
     icon: 'Database',
     accepts: { 'application/vnd.apache.parquet': ['.parquet'], 'application/octet-stream': ['.parquet'] },
@@ -1379,6 +1379,20 @@ const definitions: ToolConfig[] = [
 ];
 
 
-export const TOOLS: ToolConfig[] = definitions.map(tool => ({ ...tool, supportsBatch: supportsBatch(tool.action), ...(capabilities[tool.action] ? { description: capabilities[tool.action]!.description, title: capabilities[tool.action]!.title || tool.title, seoTitle: (capabilities[tool.action]!.title || tool.title) + ' | HappyCSV' } : {}) }));
+export const TOOLS: ToolConfig[] = definitions.map(tool => {
+  const capability = capabilities[tool.action];
+  const resolvedTitle = capability?.title || tool.title;
+  return {
+    ...tool,
+    supportsBatch: supportsBatch(tool.action),
+    ...(capability
+      ? {
+          description: capability.description,
+          title: resolvedTitle,
+          seoTitle: capability.title ? `${capability.title} | HappyCSV` : tool.seoTitle,
+        }
+      : {}),
+  };
+});
 
 export const getTool = (slug: string) => TOOLS.find(t => t.slug === slug);

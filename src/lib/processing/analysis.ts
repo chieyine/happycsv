@@ -1,8 +1,9 @@
-import { safeUnparse } from '@/lib/export-safety';
+import { isFormulaLikeValue, safeUnparse } from '@/lib/export-safety';
 import type { Row } from '@/lib/tools/types';
 import Papa from 'papaparse';
 import { generatedColumns } from './columns';
 import type { ProcessingContext } from './context';
+import { assertTableSize } from './limits';
 import { inferColumnType, isoDate, isoTimestamp, strictNumber } from './values';
 
 export async function processAnalysis(context: ProcessingContext): Promise<boolean> {
@@ -77,7 +78,7 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
       const findings: Row[] = [];
       data.forEach((row, rowIndex) => headers.forEach((header) => {
         const value = String(row[header] ?? '');
-        if (/^[\t\r\n ]*[=+@-]/.test(value) && !/^[+-]?\d+(?:\.\d+)?$/.test(value.trim())) {
+        if (isFormulaLikeValue(value)) {
           findings.push({ row: rowIndex + 2, column: header, value, reason: 'Formula-like input may execute when opened in a spreadsheet.' });
         }
       }));
@@ -122,15 +123,18 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
 
   if (action === 'VALIDATE_CSV') {
       const text = await readAsText(files[0]);
-      const result = Papa.parse(text, { header: true, skipEmptyLines: true });
+      const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
       const issues: string[] = [];
-      if (result.errors.length > 0) {
-        result.errors.forEach(e => issues.push(`Row ${e.row}: ${e.message}`));
-      }
+      result.errors
+        .filter((e) => e.code !== 'UndetectableDelimiter')
+        .forEach((e) => issues.push(`Row ${typeof e.row === 'number' ? e.row + 2 : '?'}: ${e.message}`));
       const headers = result.meta.fields || [];
-      const data = result.data as Row[];
+      const data = result.data;
+      assertTableSize(data.length, headers.length);
       data.forEach((row, i) => {
-        const colCount = Object.keys(row).length;
+        const extra = Array.isArray(row.__parsed_extra) ? row.__parsed_extra.length : 0;
+        const baseCount = Object.keys(row).filter((key) => key !== '__parsed_extra').length;
+        const colCount = baseCount + extra;
         if (colCount !== headers.length) issues.push(`Row ${i + 2}: Expected ${headers.length} columns, got ${colCount}`);
       });
       const status = issues.length === 0 ? '✅ Valid CSV!' : '❌ Issues Found!';
@@ -156,9 +160,14 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
           stats.push({ column: h, count: vals.length, sum: sum.toFixed(2), average: avg.toFixed(2), min, max, std_dev: stdDev.toFixed(2) });
         }
       });
-      const output = safeUnparse(stats);
+      const output = safeUnparse(stats, { columns: ['column', 'count', 'sum', 'average', 'min', 'max', 'std_dev'] });
       const blob = new Blob([output], { type: 'text/csv' });
-      emit({ status: 'DONE', blob, fileName: 'statistics.csv' });
+      emit({
+        status: 'DONE',
+        blob,
+        fileName: 'statistics.csv',
+        ...(stats.length === 0 ? { message: 'No numeric columns found.' } : {}),
+      });
     
     return true;
   }
@@ -168,7 +177,7 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
       const profile: Row[] = headers.map(h => {
         const vals = data.map(r => r[h]);
         const nonEmpty = vals.filter(v => v !== null && v !== undefined && String(v).trim() !== '');
-        const unique = new Set(vals.map(v => String(v)));
+        const unique = new Set(vals.map(v => String(v ?? '')));
         const numVals = vals.map(v => strictNumber(String(v ?? ''))).filter(v => !isNaN(v));
         return {
           column: h, total: vals.length, non_empty: nonEmpty.length, empty: vals.length - nonEmpty.length,
@@ -240,7 +249,7 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
       let filledCells = 0;
       headers.forEach(h => { data.forEach(r => { if (r[h] !== null && r[h] !== undefined && String(r[h]).trim() !== '') filledCells++; }); });
       const completeness = totalCells > 0 ? (filledCells / totalCells) * 100 : 0;
-      const report = `CSV Completeness Report\n====================\n\nTotal Rows: ${data.length}\nTotal Columns: ${headers.length}\nTotal Cells: ${totalCells}\nFilled Cells: ${filledCells}\n\nCOMPLETENESS: ${completeness.toFixed(1)}%\n\nCompleteness: ${completeness.toFixed(1)}%`;
+      const report = `CSV Completeness Report\n====================\n\nTotal Rows: ${data.length}\nTotal Columns: ${headers.length}\nTotal Cells: ${totalCells}\nFilled Cells: ${filledCells}\n\nCompleteness: ${completeness.toFixed(1)}%`;
       const blob = new Blob([report], { type: 'text/plain' });
       emit({ status: 'DONE', blob, fileName: 'quality_report.txt' });
     
@@ -262,19 +271,30 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
           const pairs = data.map(r => [strictNumber(String(r[col1])), strictNumber(String(r[col2]))]).filter(([a, b]) => !isNaN(a) && !isNaN(b));
           if (pairs.length < 3) continue;
           const n = pairs.length;
-          const sum1 = pairs.reduce((a, p) => a + p[0], 0), sum2 = pairs.reduce((a, p) => a + p[1], 0);
-          const sum1Sq = pairs.reduce((a, p) => a + p[0] * p[0], 0), sum2Sq = pairs.reduce((a, p) => a + p[1] * p[1], 0);
-          const pSum = pairs.reduce((a, p) => a + p[0] * p[1], 0);
-          const num = pSum - (sum1 * sum2 / n);
-          const den = Math.sqrt((sum1Sq - sum1 * sum1 / n) * (sum2Sq - sum2 * sum2 / n));
+          const mean1 = pairs.reduce((a, p) => a + p[0], 0) / n;
+          const mean2 = pairs.reduce((a, p) => a + p[1], 0) / n;
+          let num = 0, ss1 = 0, ss2 = 0;
+          for (const [x, y] of pairs) {
+            const dx = x - mean1;
+            const dy = y - mean2;
+            num += dx * dy;
+            ss1 += dx * dx;
+            ss2 += dy * dy;
+          }
+          const den = Math.sqrt(ss1 * ss2);
           const r = den === 0 ? NaN : num / den;
           correlations.push({ column_1: col1, column_2: col2, paired_rows: pairs.length, correlation: Number.isFinite(r) ? Math.max(-1, Math.min(1, r)).toFixed(4) : 'undefined (constant column or numeric overflow)' });
         }
       }
       
-      const output = safeUnparse(correlations);
+      const output = safeUnparse(correlations, { columns: ['column_1', 'column_2', 'paired_rows', 'correlation'] });
       const blob = new Blob([output], { type: 'text/csv' });
-      emit({ status: 'DONE', blob, fileName: 'correlations.csv' });
+      emit({
+        status: 'DONE',
+        blob,
+        fileName: 'correlations.csv',
+        ...(correlations.length === 0 ? { message: 'Need at least two numeric columns with 3+ paired rows.' } : {}),
+      });
     
     return true;
   }
@@ -308,9 +328,14 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
       const reasonColumn = generatedColumns(headers, ['_outlier_reason'])[0];
       const outliers = data.filter((_, i) => outlierIndices.has(i)).map(row => ({ ...row, [reasonColumn]: strictNumber(String(row[targetCol])) < lowerBound ? 'below_lower' : 'above_upper' }));
       
-      const output = safeUnparse(outliers);
+      const output = safeUnparse(outliers, { columns: [...headers, reasonColumn] });
       const blob = new Blob([output], { type: 'text/csv' });
-      emit({ status: 'DONE', blob, fileName: 'outliers.csv' });
+      emit({
+        status: 'DONE',
+        blob,
+        fileName: 'outliers.csv',
+        message: `${outliers.length} outlier row(s) detected using ${method === 'zscore' ? 'Z-score' : 'IQR'}.`,
+      });
     
     return true;
   }

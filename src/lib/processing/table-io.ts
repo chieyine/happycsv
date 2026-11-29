@@ -26,7 +26,7 @@ export function readWorkbook(buffer: ArrayBuffer): XLSX.WorkBook {
 export function sheetRows(sheet: XLSX.WorkSheet): Row[] {
   return XLSX.utils.sheet_to_json<Row>(sheet, { defval: '', raw: false });
 }
-export async function parseFile(file: File, action: ProcessingAction): Promise<TableData> {
+export async function parseFile(file: File, action: ProcessingAction, sourceEncoding?: string): Promise<TableData> {
   if (/\.(xlsx|xls)$/i.test(file.name)) {
     const workbook = readWorkbook(await file.arrayBuffer());
     const data = sheetRows(workbook.Sheets[workbook.SheetNames[0]]);
@@ -34,8 +34,20 @@ export async function parseFile(file: File, action: ProcessingAction): Promise<T
     const headers = Array.from(new Set(data.flatMap((row) => Object.keys(row))));
     return { data, headers };
   }
+  let text: string;
+  if (sourceEncoding && sourceEncoding.toLowerCase() !== 'utf-8') {
+    let decoder: TextDecoder;
+    try {
+      decoder = new TextDecoder(sourceEncoding);
+    } catch {
+      throw new Error(`Unsupported source encoding: ${sourceEncoding}`);
+    }
+    text = decoder.decode(await file.arrayBuffer());
+  } else {
+    text = await file.text();
+  }
   const data: Row[] = []; let headers: string[] = [];
-  Papa.parse<Row>(await file.text(), {
+  Papa.parse<Row>(text, {
     header: true, skipEmptyLines: true,
     step(result) {
       headers = result.meta.fields || headers;

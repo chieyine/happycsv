@@ -72,7 +72,7 @@ A mostly numeric column containing one value such as `unknown` may become a stri
 
 ### Dates interpreted inconsistently
 
-`01/02/2026` has no universal meaning. Normalize dates before conversion, preferably to an unambiguous format, and decide whether a field represents a date, local date-time, or instant in UTC.
+`01/02/2026` has no universal meaning. Normalise dates before conversion, preferably to an unambiguous format, and decide whether a field represents a date, local date-time, or instant in UTC.
 
 ### Empty values confused with empty strings
 

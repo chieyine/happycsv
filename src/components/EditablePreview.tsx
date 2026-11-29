@@ -139,31 +139,39 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
   };
 
   const handleSaveFile = () => {
-    const csv = safeUnparse(data, { columns: headers });
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const outputName = /\.csv$/i.test(file.name)
-      ? file.name.replace(/\.csv$/i, '_edited.csv')
-      : `${file.name}_edited.csv`;
-    
-    if (onSave) {
-      onSave(blob, outputName);
-    } else {
-      // Download directly
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = outputName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    try {
+      const csv = safeUnparse(data, { columns: headers });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const outputName = /\.csv$/i.test(file.name)
+        ? file.name.replace(/\.csv$/i, '_edited.csv')
+        : `${file.name}_edited.csv`;
+
+      if (onSave) {
+        onSave(blob, outputName);
+      } else {
+        // Download directly
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = outputName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      setSaved(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not export the edited CSV.');
     }
-    
-    setSaved(true);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleCellSave();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+      handleCellSave();
+    }
     if (e.key === 'Escape') handleCellCancel();
   };
 
@@ -200,6 +208,7 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
         <div className="flex items-center gap-2">
           {edits.length > 0 && (
             <button
+              type="button"
               onClick={handleUndo}
               className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
             >
@@ -210,6 +219,7 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
           
           {edits.length > 0 && (
             <button
+              type="button"
               onClick={handleSaveFile}
               disabled={editingCell !== null}
               className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-emerald-500 rounded-lg hover:bg-emerald-600"
@@ -271,10 +281,10 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
                             autoFocus
                             className="w-full px-2 py-1 text-sm border border-emerald-300 rounded focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                           />
-                          <button onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-600 hover:bg-emerald-100 rounded">
+                          <button type="button" onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-600 hover:bg-emerald-100 rounded">
                             <Save className="w-4 h-4" />
                           </button>
-                          <button onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-400 hover:bg-slate-100 rounded">
+                          <button type="button" onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-400 hover:bg-slate-100 rounded">
                             <X className="w-4 h-4" />
                           </button>
                         </div>

@@ -9,7 +9,7 @@ keywords: mailchimp csv, merge mailchimp lists, combine email lists, mailchimp e
 
 # Merge Mailchimp Exports (Email Marketing Guide)
 
-You have three different audiences in Mailchimp. Or you exported your "Unsubscribed" list separately from your "Cleaned" list. Now you need them all in one place-maybe to move to a new platform, or just to analyze your total reach.
+You have three different audiences in Mailchimp. Or you exported your "Unsubscribed" list separately from your "Cleaned" list. Now you need them all in one place-maybe to move to a new platform, or just to analyse your total reach.
 
 Merging Mailchimp CSV exports is a common task, but it requires care to avoid duplicates and data loss.
 
@@ -31,11 +31,11 @@ Copying the rows together without reconciliation creates several problems:
 
 ## Step-by-Step Merge Guide
 
-### Step 1: Unzip and Organize
+### Step 1: Unzip and Organise
 
 Extract all your CSVs into one folder.
 
-### Step 2: Standardize Columns
+### Step 2: Standardise Columns
 
 Open each CSV. Ensure the core columns match:
 
@@ -68,16 +68,16 @@ _Why?_ When you merge, you'll want to know the status of each row.
 
 **Method B: Merge Tool (Faster)**
 Use a CSV merge tool to stack them automatically.
--> [Merge CSV Files](https://happycsv.com/tool/merge-csv)
+-> [Merge CSV Files](/tool/merge-csv/)
 
-### Step 5: Deduplicate (Crucial!)
+### Step 5: Remove Duplicate Contacts (Do Not Skip)
 
 Now you have one big file, but "john@example.com" might be in there twice.
 
 **Which one do you keep?**
 
 - Usually, you want the **most recent** status.
-- Or you want to prioritize "Unsubscribed" (to ensure you don't accidentally email them).
+- Or you want to prioritise "Unsubscribed" (to ensure you don't accidentally email them).
 
 1. Sort your merged file.
 2. Use a "Remove Duplicates" tool.
@@ -107,7 +107,7 @@ If you are merging to re-import:
 
 ## Summary
 
-1. **Standardize** your columns.
+1. **Standardise** your columns.
 2. **Label** your data sources (Status).
 3. **Merge** the files.
 4. **Deduplicate** carefully (respect Unsubscribes).
@@ -117,10 +117,10 @@ If you are merging to re-import:
 
 The most serious merging mistake is restoring someone who previously unsubscribed or was cleaned because of delivery problems. Build a suppression set from every export before choosing the surviving profile. If an address appears as subscribed in one file and unsubscribed in another, investigate the event dates and apply Mailchimp’s current rules; do not let a simple “latest non-empty row” rule resubscribe it.
 
-Normalize email addresses for matching, but retain the original values for review. Decide how to handle aliases, role accounts and changed addresses rather than treating fuzzy email matches as certain identities. Merge tags and profile fields only when their meanings are compatible across audiences.
+Normalise email addresses for matching, but retain the original values for review. Decide how to handle aliases, role accounts and changed addresses rather than treating fuzzy email matches as certain identities. Merge tags and profile fields only when their meanings are compatible across audiences.
 
 Import a small tagged batch first. Confirm field mapping, marketing status and tag behaviour inside Mailchimp before uploading the full list. Keep the merge crosswalk and import result so a disputed record can be traced back to its source export.
 
 ---
 
-**Merging lists?** [HappyCSV](https://happycsv.com/tool/merge-csv) can combine multiple Mailchimp exports with matching headers without installing software. Align different headers and preserve suppression status before merging.
+**Merging lists?** [HappyCSV](/tool/merge-csv/) can combine multiple Mailchimp exports with matching headers without installing software. Align different headers and preserve suppression status before merging.

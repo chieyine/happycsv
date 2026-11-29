@@ -25,7 +25,7 @@ Fuzzy matching uses algorithms to calculate how similar two strings are. The mos
 
 ## Find Fuzzy Duplicates Online
 
--> [Fuzzy Duplicate Finder](https://happycsv.com/tool/fuzzy-duplicates)
+-> [Fuzzy Duplicate Finder](/tool/fuzzy-duplicates/)
 
 1. Upload your CSV
 2. Select the column to compare
@@ -76,7 +76,7 @@ Jonathan Smith,jonathan@email.com,1,0.72
 - "123 Main St" vs "123 Main Street"
 - "New York, NY" vs "New York NY"
 
-### Company Name Normalization
+### Company Name Normalisation
 
 - "Microsoft Corp" vs "Microsoft Corporation"
 - "Apple Inc." vs "Apple"
@@ -105,7 +105,7 @@ Two people can share a name. Two companies can have similar trading names. Never
 
 Choose thresholds from labelled examples rather than intuition. Review known matches and known non-matches, then measure how the threshold behaves. Names, addresses and product descriptions need different normalisation and scoring rules.
 
-Before comparison, normalize case and surrounding whitespace, but preserve the source values in separate columns. Removing punctuation, titles or legal suffixes can help matching, yet those details may also distinguish genuine records.
+Before comparison, normalise case and surrounding whitespace, but preserve the source values in separate columns. Removing punctuation, titles or legal suffixes can help matching, yet those details may also distinguish genuine records.
 
 Keep an audit column for the final decision: confirmed duplicate, separate record, or unresolved. That small step prevents the same pair from being reviewed repeatedly and makes later merges defensible.
 
@@ -117,4 +117,4 @@ Create a crosswalk from every retired identifier to the surviving record. That c
 
 ---
 
-**Catch the typos.** [HappyCSV](https://happycsv.com) finds fuzzy duplicates that exact matching misses.
+**Catch the typos.** [HappyCSV](/) finds fuzzy duplicates that exact matching misses.

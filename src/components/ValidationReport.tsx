@@ -64,13 +64,14 @@ export default function ValidationReport({ file, className }: ValidationReportPr
         const data = parsed.data as Record<string, unknown>[];
         const headers = parsed.meta.fields || [];
 
-        // Check for parsing errors
-        if (parsed.errors.length > 0) {
+        // Check for parsing errors (ignore single-column delimiter auto-detection note)
+        const realErrors = parsed.errors.filter(error => error.code !== 'UndetectableDelimiter');
+        if (realErrors.length > 0) {
           issues.push({
             type: 'error',
             title: 'Parsing Errors Detected',
-            description: `Found ${parsed.errors.length} parsing error(s). The file may have formatting issues.`,
-            count: parsed.errors.length,
+            description: `Found ${realErrors.length} parsing error(s). The file may have formatting issues.`,
+            count: realErrors.length,
             suggestedTool: { slug: 'repair-csv', title: 'Repair CSV' }
           });
           score -= 20;

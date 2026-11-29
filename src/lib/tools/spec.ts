@@ -64,7 +64,10 @@ export const getOutputExtension = (action: string, originalExt: string): string 
 
 
 const defaults: Partial<Record<ProcessingAction, ToolOptions>> = {
- EXCEL_TO_CSV: { mode: 'single' }, CASE_CONVERT: { caseType: 'title' },
+ MERGE: { includeBom: false },
+ EXCEL_TO_CSV: { mode: 'single', includeBom: false },
+ CSV_TO_EXCEL: { sourceEncoding: 'utf-8', sheetName: 'Sheet1', autoFitColumns: true },
+ CASE_CONVERT: { caseType: 'title' },
  JSON_TO_CSV: { arrayHandling: 'stringify' }, SQL_TO_CSV: { dialect: 'ansi' },
  CSV_TO_SQL: { tableName: 'my_table', dialect: 'ansi' }, SQL_CREATE_TABLE: { tableName: 'my_table', dialect: 'ansi' },
  SQL_UPDATE: { tableName: 'my_table', dialect: 'ansi' }, SQL_DELETE: { tableName: 'my_table', dialect: 'ansi' }, CSV_TO_SQLITE: { tableName: 'data' },

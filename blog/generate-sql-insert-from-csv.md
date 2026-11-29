@@ -47,7 +47,7 @@ For quick, one-off tasks, use a tool.
 2. Specify the Table Name (e.g., `users`).
 3. Download the `.sql` file.
 
--> [Convert CSV to SQL](https://happycsv.com/tool/csv-to-sql)
+-> [Convert CSV to SQL](/tool/csv-to-sql/)
 
 ## Method 2: Excel Formula Hack
 
@@ -152,4 +152,4 @@ Before generation, validate that the CSV headers map to the intended columns and
 
 ---
 
-**Need to generate SQL quickly?** [HappyCSV's SQL tool](https://happycsv.com/tool/csv-to-sql) quotes identifiers and string literals and emits one INSERT per row. Review the SQL dialect, inferred empty values, and every statement before execution.
+**Need to generate SQL quickly?** [HappyCSV's SQL tool](/tool/csv-to-sql/) quotes identifiers and string literals and emits one INSERT per row. Review the SQL dialect, inferred empty values, and every statement before execution.

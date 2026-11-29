@@ -20,7 +20,7 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
       "name": "HappyCSV",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://happycsv.com/favicon.svg"
+        "url": "https://happycsv.com/icon.png"
       }
     },
     "mainEntityOfPage": {

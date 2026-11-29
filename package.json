@@ -29,6 +29,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@tailwindcss/typography": "^0.5.19",
     "@vercel/analytics": "^1.6.1",
+    "@vercel/speed-insights": "^2.1.1",
     "apache-arrow": "^18.1.0",
     "clsx": "^2.1.0",
     "fast-xml-parser": "^5.11.1",

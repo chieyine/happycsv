@@ -1,5 +1,5 @@
 ---
-title: "How to Anonymize CSV Data Without Ruining the Dataset"
+title: "How to Anonymise CSV Data Without Ruining the Dataset"
 description: "A practical method for removing or replacing names, emails, IDs, dates, and other identifying fields while preserving useful CSV data."
 datePublished: 2025-12-05
 dateModified: 2026-08-15
@@ -7,7 +7,7 @@ author: Chieyine Nelson
 keywords: anonymize csv, de-identify csv data, mask personal data, pseudonymize csv, remove pii csv
 ---
 
-# How to Anonymize CSV Data Without Ruining the Dataset
+# How to Anonymise CSV Data Without Ruining the Dataset
 
 Deleting the `Name` column rarely makes a dataset anonymous. A row can still identify someone through an email address, phone number, customer ID, exact date of birth, postcode, IP address, or an unusual combination of ordinary fields.
 
@@ -45,7 +45,7 @@ Drop unused identifiers and free-text fields. This gives better protection than 
 
 Replace precise values with broader groups. Turn `1992-04-17` into `30-39`, or a full postcode into a region. Check the resulting groups: a category containing one person is still revealing.
 
-### Pseudonymize
+### Pseudonymise
 
 Replace an identifier with a consistent token when records must remain linkable. Do not use a plain hash of an email address. Email addresses are easy to guess and compare against hashed values.
 
@@ -78,7 +78,7 @@ For software testing, fabricated names and addresses are often safer than transf
 
 1. Work on a copy and keep the original in its approved location.
 2. Inventory every column, including hidden spreadsheet columns and free text.
-3. Mark each field as remove, generalize, pseudonymize, synthesize or retain.
+3. Mark each field as remove, generalize, pseudonymise, synthesize or retain.
 4. Apply the transformations consistently across related files.
 5. Search the output for known names, email patterns, phone formats and identifiers.
 6. Test rare combinations. Filter by age, location, job and event date to see whether a row stands alone.
@@ -87,12 +87,12 @@ For software testing, fabricated names and addresses are often safer than transf
 
 ## Common mistakes
 
-Masking part of an email address can leave the domain, employer or username recognizable. Sequential IDs reveal ordering and may match identifiers in another system. Randomizing each occurrence independently breaks repeat-customer analysis. Keeping the lookup table beside the sanitized file defeats pseudonymization.
+Masking part of an email address can leave the domain, employer or username recognizable. Sequential IDs reveal ordering and may match identifiers in another system. Randomizing each occurrence independently breaks repeat-customer analysis. Keeping the lookup table beside the sanitized file defeats pseudonymisation.
 
-The most serious mistake is treating anonymization as a formatting task. It is a disclosure-risk decision. For sensitive or public datasets, ask someone familiar with the data and the applicable privacy rules to review the output before release.
+The most serious mistake is treating anonymisation as a formatting task. It is a disclosure-risk decision. For sensitive or public datasets, ask someone familiar with the data and the applicable privacy rules to review the output before release.
 
 ## Check the exported CSV
 
 Open the final file in a plain-text editor as well as a spreadsheet. Confirm that removed columns are genuinely absent, not merely hidden. Check a sample of rows, then scan the whole file programmatically for patterns you intended to remove. Keep only the minimum data needed for the receiving purpose.
 
-For low-risk browser-based cleanup, [HappyCSV’s CSV tools](https://happycsv.com/) process supported files on your device. Review your organization’s rules before loading personal or confidential data into any software.
+For low-risk browser-based cleanup, [HappyCSV’s CSV tools](/) process supported files on your device. Review your organisation’s rules before loading personal or confidential data into any software.

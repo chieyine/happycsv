@@ -1,6 +1,6 @@
 ---
 title: "How to Remove Duplicates from CSV Files (3 Methods)"
-description: "Remove duplicate rows from CSV files using Excel, Google Sheets, or specialized tools. Learn when to use exact vs fuzzy matching."
+description: "Remove duplicate rows from CSV files using Excel, Google Sheets, or specialised tools. Learn when to use exact vs fuzzy matching."
 datePublished: 2025-12-05
 dateModified: 2026-08-15
 author: Chieyine Nelson
@@ -121,7 +121,7 @@ Similar to Excel, slightly different interface.
 
 ## Method 3: Dedicated Deduplication Tools
 
-For large files or more control, use specialized tools.
+For large files or more control, use specialised tools.
 
 **Advantages:**
 
@@ -137,7 +137,7 @@ For large files or more control, use specialized tools.
 3. Preview results
 4. Download cleaned file
 
-→ [Remove duplicates from CSV](https://happycsv.com/tool/remove-duplicates)
+→ [Remove duplicates from CSV](/tool/remove-duplicates/)
 
 **When to use this:**
 
@@ -184,11 +184,11 @@ Same person, but slight variations. Standard tools won't catch these as duplicat
 - Python scripts with fuzzy matching libraries
 - Paid data cleaning software
 
-**Workaround:** Standardize data first, then deduplicate:
+**Workaround:** Standardise data first, then deduplicate:
 
 1. Convert everything to lowercase
 2. Trim whitespace
-3. Standardize formats (remove dashes from phone numbers, etc.)
+3. Standardise formats (remove dashes from phone numbers, etc.)
 4. Then run deduplication
 
 This catches many fuzzy duplicates by making them exact.
@@ -201,7 +201,7 @@ When duplicates exist, which copy should you keep?
 
 - Original entry is usually more accurate
 - First signup date matters (for analytics)
-- Default behavior of most tools
+- Default behaviour of most tools
 
 **Keep Last Occurrence:**
 
@@ -255,7 +255,7 @@ You remove 500 duplicates. But did you remove the right 500? Or did you accident
 
 **✓ Correct columns selected** - Only columns that define uniqueness
 
-**✓ Data standardized** - Lowercase, trimmed, formatted consistently
+**✓ Data standardised** - Lowercase, trimmed, formatted consistently
 
 **✓ Sort order set** - If keeping first/last matters
 
@@ -311,7 +311,7 @@ You have 10,000 email addresses collected from:
 
 **Step 1:** Combine all into one CSV
 
-**Step 2:** Standardize
+**Step 2:** Standardise
 
 - Convert emails to lowercase
 - Trim whitespace
@@ -337,19 +337,19 @@ Removing duplicates is straightforward:
 1. Define what makes a row unique
 2. Choose method (Excel for small, tool for large)
 3. Backup first
-4. Standardize data
+4. Standardise data
 5. Deduplicate
 6. Verify results
 
 **Key points:**
 
 - Exact matching is easy; fuzzy matching is hard
-- Standardize first (lowercase, trim) to catch more duplicates
+- Standardise first (lowercase, trim) to catch more duplicates
 - Always backup before deduplicating
 - Verify results before using the cleaned file
 
-Got duplicates to remove? Start with standardization (lowercase + trim whitespace), then deduplicate. You'll catch 90% of real-world duplicates with this approach.
+Got duplicates to remove? Start with standardisation (lowercase + trim whitespace), then deduplicate. You'll catch 90% of real-world duplicates with this approach.
 
 ---
 
-**Remove exact duplicate rows from your CSV:** [HappyCSV's deduplication tool](https://happycsv.com/tool/remove-duplicates) keeps the first completely identical row. Standardize case and trim whitespace first if those differences should be ignored.
+**Remove exact duplicate rows from your CSV:** [HappyCSV's deduplication tool](/tool/remove-duplicates/) keeps the first completely identical row. Standardise case and trim whitespace first if those differences should be ignored.

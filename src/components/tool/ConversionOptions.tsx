@@ -5,7 +5,16 @@ import { ContactPreview, MappingPreview } from './Previews';
 import type { OptionsProps } from './types';
 export default function ConversionOptions({ tool, options, setOptions, headers, secondaryHeaders, files, batchMode, setError }: OptionsProps) {
  return <>
- {tool.action === 'SQL_TO_CSV' && <Field label="SQL dialect"><select value={options.dialect || 'ansi'} onChange={event => setOptions({ ...options, dialect: event.target.value })}><option value="ansi">Standard SQL (ANSI)</option><option value="mysql">MySQL backslash escapes</option><option value="sqlite">SQLite</option><option value="postgres">PostgreSQL</option></select></Field>}{tool.action === 'EXCEL_TO_CSV' && (
+ {tool.action === 'SQL_TO_CSV' && (
+   <Field label="SQL dialect" labelClassName="block text-sm font-bold text-slate-700 mb-2">
+     <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500" value={options.dialect || 'ansi'} onChange={event => setOptions({ ...options, dialect: event.target.value })}>
+       <option value="ansi">Standard SQL (ANSI)</option>
+       <option value="mysql">MySQL backslash escapes</option>
+       <option value="sqlite">SQLite</option>
+       <option value="postgres">PostgreSQL</option>
+     </select>
+   </Field>
+ )}{tool.action === 'EXCEL_TO_CSV' && (
                 <div className="space-y-6">
                   <Field label={<>
                       Select Sheet
@@ -34,12 +43,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       Conversion Mode
                     </p>
                     <div className="space-y-3">
-                      <label className="flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30"
-                        style={{
-                          borderColor: options.mode === 'single' ? 'rgb(16 185 129)' : 'rgb(226 232 240)',
-                          backgroundColor: options.mode === 'single' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'
-                        }}
-                      >
+                      <label className={`flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30 ${options.mode === 'single' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input
                           type="radio"
                           name="excelMode"
@@ -54,12 +58,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                         </div>
                       </label>
 
-                      <label className="flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30"
-                        style={{
-                          borderColor: options.mode === 'all' ? 'rgb(16 185 129)' : 'rgb(226 232 240)',
-                          backgroundColor: options.mode === 'all' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'
-                        }}
-                      >
+                      <label className={`flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30 ${options.mode === 'all' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input
                           type="radio"
                           name="excelMode"
@@ -74,12 +73,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                         </div>
                       </label>
 
-                      <label className="flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30"
-                        style={{
-                          borderColor: options.mode === 'merge' ? 'rgb(16 185 129)' : 'rgb(226 232 240)',
-                          backgroundColor: options.mode === 'merge' ? 'rgba(16, 185, 129, 0.05)' : 'transparent'
-                        }}
-                      >
+                      <label className={`flex items-start p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/30 ${options.mode === 'merge' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input
                           type="radio"
                           name="excelMode"
@@ -95,6 +89,62 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       </label>
                     </div>
                   </div>
+
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(options.includeBom)}
+                      onChange={(e) => setOptions({ ...options, includeBom: e.target.checked })}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span className="text-sm text-slate-700">
+                      <span className="font-semibold text-slate-800 block">Add UTF-8 BOM for Windows Excel</span>
+                      <span className="text-xs text-slate-500">Recommended if you will double-click the CSV in Windows Excel and have accented, Chinese, or symbol characters.</span>
+                    </span>
+                  </label>
+                </div>
+              )}
+{tool.action === 'CSV_TO_EXCEL' && (
+                <div className="space-y-5">
+                  <div className="grid gap-5 md:grid-cols-2">
+                    <Field label={<>CSV source encoding</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                      <select
+                        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+                        value={options.sourceEncoding || 'utf-8'}
+                        onChange={(e) => setOptions({ ...options, sourceEncoding: e.target.value })}
+                      >
+                        <option value="utf-8">UTF-8 (Default)</option>
+                        <option value="gb18030">GB18030 / GBK (Chinese)</option>
+                        <option value="windows-1252">Windows-1252 (Western European)</option>
+                        <option value="iso-8859-1">ISO-8859-1 (Latin-1)</option>
+                        <option value="shift-jis">Shift JIS (Japanese)</option>
+                        <option value="euc-kr">EUC-KR (Korean)</option>
+                        <option value="utf-16le">UTF-16LE</option>
+                      </select>
+                    </Field>
+                    <Field label={<>Worksheet name</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                      <input
+                        type="text"
+                        maxLength={31}
+                        className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+                        placeholder="Sheet1"
+                        value={options.sheetName ?? 'Sheet1'}
+                        onChange={(e) => setOptions({ ...options, sheetName: e.target.value })}
+                      />
+                    </Field>
+                  </div>
+                  <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={options.autoFitColumns !== false}
+                      onChange={(e) => setOptions({ ...options, autoFitColumns: e.target.checked })}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span className="text-sm text-slate-700">
+                      <span className="font-semibold text-slate-800 block">Auto-fit column widths</span>
+                      <span className="text-xs text-slate-500">Sizes columns to fit your headers and cell values so Excel opens without clipped text.</span>
+                    </span>
+                  </label>
                 </div>
               )}
 {tool.action === 'JSON_TO_CSV' && (
@@ -116,14 +166,15 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
               )}
 {tool.action === 'CSV_TO_SQL' && (
                 <div className="space-y-4">
-                  <p className="block text-sm font-bold text-slate-700 mb-2">Table Name</p>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
-                    placeholder="e.g. users"
-                    value={options.tableName ?? 'my_table'}
-                    onChange={(e) => setOptions({ ...options, tableName: e.target.value })}
-                  />
+                  <Field label={<>Table Name</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                    <input
+                      type="text"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                      placeholder="e.g. users"
+                      value={options.tableName ?? 'my_table'}
+                      onChange={(e) => setOptions({ ...options, tableName: e.target.value })}
+                    />
+                  </Field>
                   <Field label={<>SQL dialect</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
                     
                     <select className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-emerald-500 focus:ring-emerald-500" value={options.dialect || 'ansi'} onChange={(e) => setOptions({ ...options, dialect: e.target.value })}>
@@ -149,7 +200,11 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       <option value="">Auto-detect</option>{headers.map((header) => <option key={header} value={header}>{header}</option>)}
                     </select>
                   </Field>
-                {files[0] && <MappingPreview file={files[0]} fields={[{ label: 'Latitude', column: options.latitudeColumn || findHeaderByAliases(headers, ['lat', 'latitude', 'y']) }, { label: 'Longitude', column: options.longitudeColumn || findHeaderByAliases(headers, ['lon', 'lng', 'longitude', 'x']) }]} />}
+                  {files[0] && (
+                    <div className="md:col-span-2">
+                      <MappingPreview file={files[0]} fields={[{ label: 'Latitude', column: options.latitudeColumn || findHeaderByAliases(headers, ['lat', 'latitude', 'y']) }, { label: 'Longitude', column: options.longitudeColumn || findHeaderByAliases(headers, ['lon', 'lng', 'longitude', 'x']) }]} />
+                    </div>
+                  )}
                 </div>
               )}
 {tool.action === 'CSV_TO_VCF' && (
@@ -208,7 +263,11 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       </select>
                     </Field>
                   ))}
-                  {files[0] && <MappingPreview file={files[0]} fields={[{ label: 'Title', column: options.summaryColumn || findHeaderByAliases(headers, ['summary', 'subject', 'title', 'event']) || headers[0] || '' }, { label: 'Start', column: options.startColumn || findHeaderByAliases(headers, ['start', 'startdate', 'startdatetime', 'date']) || '' }, { label: 'End', column: options.endColumn || findHeaderByAliases(headers, ['end', 'enddate', 'enddatetime']) }, { label: 'Location', column: options.locationColumn || findHeaderByAliases(headers, ['location', 'venue', 'place']) }]} />}
+                  {files[0] && (
+                    <div className="md:col-span-2">
+                      <MappingPreview file={files[0]} fields={[{ label: 'Title', column: options.summaryColumn || findHeaderByAliases(headers, ['summary', 'subject', 'title', 'event']) || headers[0] || '' }, { label: 'Start', column: options.startColumn || findHeaderByAliases(headers, ['start', 'startdate', 'startdatetime', 'date']) || '' }, { label: 'End', column: options.endColumn || findHeaderByAliases(headers, ['end', 'enddate', 'enddatetime']) }, { label: 'Location', column: options.locationColumn || findHeaderByAliases(headers, ['location', 'venue', 'place']) }]} />
+                    </div>
+                  )}
                 </div>
               )}
 {tool.action === 'CSV_TO_SQLITE' && (
@@ -289,11 +348,11 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                   <div>
                     <p className="block text-sm font-bold text-slate-700 mb-2">Direction</p>
                     <div className="flex gap-4">
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.direction !== 'to_unix' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.direction !== 'to_unix' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="tsDir" checked={options.direction !== 'to_unix'} onChange={() => setOptions({ ...options, direction: 'from_unix' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">Unix → Date</span>
                       </label>
-                      <label className="flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300" style={{ borderColor: options.direction === 'to_unix' ? 'rgb(16 185 129)' : 'rgb(226 232 240)' }}>
+                      <label className={`flex-1 flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all hover:border-emerald-300 ${options.direction === 'to_unix' ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200'}`}>
                         <input type="radio" name="tsDir" checked={options.direction === 'to_unix'} onChange={() => setOptions({ ...options, direction: 'to_unix' })} className="mr-3 text-emerald-500" />
                         <span className="font-medium">Date → Unix</span>
                       </label>
@@ -302,15 +361,54 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                 </div>
               )}
 {(tool.action === 'FREQUENCY' || tool.action === 'OUTLIERS' || tool.action === 'SLUGIFY' || tool.action === 'NUMBER_FORMAT') && (
-                <Field label={<>Select Column</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
-                  
-                  <div className="relative">
-                    <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
-                      {headers.map(h => <option key={h} value={h}>{h}</option>)}
-                    </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
-                  </div>
-                </Field>
+                <div className="space-y-4">
+                  <Field label={<>Select Column</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                    <div className="relative">
+                      <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
+                        {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    </div>
+                  </Field>
+                  {tool.action === 'OUTLIERS' && (
+                    <Field label={<>Detection method</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                      <div className="relative">
+                        <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, method: e.target.value })} value={options.method || 'iqr'}>
+                          <option value="iqr">IQR (1.5× interquartile range)</option>
+                          <option value="zscore">Z-score (|z| &gt; 3)</option>
+                        </select>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      </div>
+                    </Field>
+                  )}
+                  {tool.action === 'NUMBER_FORMAT' && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <Field label={<>Locale</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                        <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white" onChange={(e) => setOptions({ ...options, locale: e.target.value })} value={options.locale || 'en-US'}>
+                          <option value="en-US">English (US — 1,234.56)</option>
+                          <option value="en-GB">English (UK — 1,234.56)</option>
+                          <option value="de-DE">German (DE — 1.234,56)</option>
+                          <option value="fr-FR">French (FR — 1 234,56)</option>
+                          <option value="es-ES">Spanish (ES — 1.234,56)</option>
+                          <option value="ja-JP">Japanese (JP — 1,234.56)</option>
+                        </select>
+                      </Field>
+                      <Field label={<>Decimal places</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
+                        <input
+                          type="number"
+                          min="0"
+                          max="20"
+                          className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none"
+                          value={options.decimals ?? ''}
+                          onChange={(e) => {
+                            const val = e.target.value === '' ? undefined : parseInt(e.target.value, 10);
+                            setOptions({ ...options, decimals: Number.isNaN(val) ? undefined : val });
+                          }}
+                        />
+                      </Field>
+                    </div>
+                  )}
+                </div>
               )}
 {tool.action === 'CURRENCY_CONVERT' && (
                 <div className="space-y-4">
@@ -335,7 +433,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                   </div>
                   <Field label={<>Exchange Rate</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
                     
-                    <input type="number" step="0.0001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.85" value={options.rate ?? 0.85} onChange={(e) => setOptions({ ...options, rate: Number.isFinite(parseFloat(e.target.value)) ? parseFloat(e.target.value) : 0.85 })} />
+                    <input type="number" step="0.0001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.85" value={options.rate ?? ''} onChange={(e) => { const parsed = parseFloat(e.target.value); setOptions({ ...options, rate: Number.isFinite(parsed) ? parsed : undefined }); }} />
                     <p className="text-xs text-slate-500 mt-2">Enter the rate (e.g., 0.85 means 1 USD = 0.85 EUR)</p>
                   </Field>
                 </div>
@@ -363,7 +461,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                   </div>
                   <Field label={<>Conversion Factor</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
                     
-                    <input type="number" step="0.000001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.621371" value={options.factor ?? 0.621371} onChange={(e) => setOptions({ ...options, factor: parseFloat(e.target.value) })} />
+                    <input type="number" step="0.000001" className="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none" placeholder="0.621371" value={options.factor ?? ''} onChange={(e) => { const parsed = parseFloat(e.target.value); setOptions({ ...options, factor: Number.isFinite(parsed) ? parsed : undefined }); }} />
                     <p className="text-xs text-slate-500 mt-2">Multiply by this factor (e.g., 0.621371 for km→miles)</p>
                   </Field>
                 </div>

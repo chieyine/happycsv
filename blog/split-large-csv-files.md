@@ -46,7 +46,7 @@ This is the most common approach - break your file into chunks of X rows each.
 3. Download ZIP containing all split files
 4. Each file includes headers automatically
 
-→ [Split CSV by rows](https://happycsv.com/tool/split-large-file)
+→ [Split CSV by rows](/tool/split-large-file/)
 
 **Option B: Command Line (Linux/Mac)**
 
@@ -104,7 +104,7 @@ Each file contains only rows where Country matches that value.
 3. Tool creates one file per unique value
 4. Download ZIP with all files
 
-→ [Split CSV by column](https://happycsv.com/tool/split-by-column)
+→ [Split CSV by column](/tool/split-by-column/)
 
 **Using Excel (Small Files Only):**
 
@@ -368,7 +368,7 @@ Eventually you might need to recombine split files.
 2. Use merge tool
 3. Download combined file
 
-→ [Merge CSV files](https://happycsv.com/tool/merge-csv)
+→ [Merge CSV files](/tool/merge-csv/)
 
 **Command line:**
 
@@ -404,4 +404,4 @@ Large CSV files don't have to be scary. Split them into manageable pieces and su
 
 ---
 
-**Split your CSV files easily:** [HappyCSV's split tools](https://happycsv.com/tool/split-large-file) handle both row-based and column-based splitting, preserve headers automatically, and package everything in a ZIP for easy download.
+**Split your CSV files easily:** [HappyCSV's split tools](/tool/split-large-file/) handle both row-based and column-based splitting, preserve headers automatically, and package everything in a ZIP for easy download.

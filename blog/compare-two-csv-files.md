@@ -26,7 +26,7 @@ For quick visual comparison.
 2. Upload File B (New).
 3. The tool highlights changes: Green (Added), Red (Deleted), Yellow (Changed).
 
--> [Compare CSV Files](https://happycsv.com/tool/compare-files)
+-> [Compare CSV Files](/tool/compare-files/)
 
 ## Method 2: Excel "Inquire" or Conditional Formatting
 
@@ -115,7 +115,7 @@ Ensure you aren't comparing the header row as data.
 
 `$100` vs `100`.
 `2024-01-01` vs `1/1/24`.
-These are "changes" to a computer, even if the value is the same. Clean/standardize data before comparing.
+These are "changes" to a computer, even if the value is the same. Clean/standardise data before comparing.
 
 ### 4. Floating Point Numbers
 
@@ -127,7 +127,7 @@ Computers might see these as different. Use a tool that allows "fuzzy" numeric c
 - **Visual/Small files:** Use Excel Conditional Formatting or an Online Tool.
 - **Quick Check:** Use `diff` command.
 - **Data Analysis:** Use Python/Pandas.
-- **Crucial Step:** Sort both files before starting!
+- **Important step:** Sort both files first before comparing line by line!
 
 ## Classify differences, do not just count them
 
@@ -145,10 +145,10 @@ Finally, reconcile the counts. Old-only, new-only, changed and unchanged groups 
 
 ## Preserve evidence for important comparisons
 
-When the comparison supports an audit, migration or financial review, keep the two untouched source files with the result. Record the key column, normalization rules, ignored columns, numeric tolerance and the time the comparison was run. A result without its rules is difficult to reproduce.
+When the comparison supports an audit, migration or financial review, keep the two untouched source files with the result. Record the key column, normalisation rules, ignored columns, numeric tolerance and the time the comparison was run. A result without its rules is difficult to reproduce.
 
 Be careful with personal data in difference reports. A compact report containing the record key and changed fields is easier to review and safer to share than two complete customer exports. Restrict access to the same level as the source data, and delete temporary copies when the review is finished.
 
 ---
 
-**Need to see the difference?** [HappyCSV's Compare Tool](https://happycsv.com/tool/compare-files) visualizes changes locally in your browser.
+**Need to see the difference?** [HappyCSV's Compare Tool](/tool/compare-files/) visualises changes locally in your browser.

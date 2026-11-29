@@ -1,6 +1,6 @@
 ---
 title: "How to Clean CSV Data Without Hiding the Original Problems"
-description: "Learn practical techniques to clean messy CSV files. Remove duplicates, fix formatting, and standardize data without Excel crashes or complex scripts."
+description: "Learn practical techniques to clean messy CSV files. Remove duplicates, fix formatting, and standardise data without Excel crashes or complex scripts."
 datePublished: 2025-12-05
 dateModified: 2026-08-15
 author: Chieyine Nelson
@@ -41,9 +41,9 @@ Excel thinks these are three different companies. They're not.
 
 **Quick fix:** Use a trimming tool that removes leading and trailing spaces from every cell. Your "Apple Inc" will finally match across all rows.
 
-→ [Try the Trim Whitespace tool](https://happycsv.com/tool/trim-whitespace)
+→ [Try the Trim Whitespace tool](/tool/trim-whitespace/)
 
-### 2. Standardize Your Dates
+### 2. Standardise Your Dates
 
 If you've ever imported a CSV into a database and watched all your dates turn into "0000-00-00", you know this pain.
 
@@ -67,7 +67,7 @@ Dec 5, 2024
 
 Now everything sorts correctly, imports successfully, and you can actually filter by date range without crying.
 
-→ [Standardize your dates here](https://happycsv.com/tool/standardize-dates)
+→ [Standardise your dates here](/tool/standardize-dates/)
 
 ### 3. Remove the Duplicates (For Real)
 
@@ -75,13 +75,13 @@ Excel has a "Remove Duplicates" button, but here's what they don't tell you: it 
 
 A proper deduplication tool compares the actual data, not just the exact text. It'll catch:
 
-- Capitalization differences
+- Capitalisation differences
 - Those pesky extra spaces we talked about
 - Rows that are 99% identical (because someone edited one field)
 
 **Pro tip:** Always keep the first occurrence of each unique row. That's usually the original, correct entry before someone started making "helpful" edits.
 
-→ [Remove duplicates the smart way](https://happycsv.com/tool/remove-duplicates)
+→ [Remove duplicates the smart way](/tool/remove-duplicates/)
 
 ### 4. Fix Text Case Consistency
 
@@ -98,7 +98,7 @@ Pick a standard and stick to it. Title case (John Smith) is usually best for nam
 
 A bulk case converter lets you fix an entire column without installing software instead of manually retyping 5,000 rows.
 
-→ [Convert text case](https://happycsv.com/tool/case-converter)
+→ [Convert text case](/tool/case-converter/)
 
 ### 5. Validate Your Structure
 
@@ -116,7 +116,7 @@ If you're merging multiple files or doing complex transformations, check your ou
 Let's say you exported your customer list from Mailchimp. It's got 10,000 rows with names, emails, and signup dates. You need to import it to your e-commerce platform.
 
 **Step 1:** Trim whitespace (20 seconds)  
-**Step 2:** Standardize the date formats (30 seconds)  
+**Step 2:** Standardise the date formats (30 seconds)  
 **Step 3:** Remove duplicates - found 247 (10 seconds)  
 **Step 4:** Convert names to title case (20 seconds)  
 **Step 5:** Quick validation check (60 seconds)
@@ -153,10 +153,10 @@ Clean data isn't optional if you want your tools to actually work. Dirty CSV fil
 
 Spending 5 minutes to clean your data upfront saves 5 hours of frustration later. Trust me on this.
 
-Got a messy CSV file right now? Start with trimming whitespace and removing duplicates. Those two steps alone fix about 80% of common issues. Then tackle the format standardization if you need it.
+Got a messy CSV file right now? Start with trimming whitespace and removing duplicates. Those two steps alone fix about 80% of common issues. Then tackle the format standardisation if you need it.
 
 Your future self will thank you when your import actually works on the first try.
 
 ---
 
-**Need help cleaning your CSV files?** Check out our free tools at [HappyCSV](https://happycsv.com) - everything runs in your browser, zero data upload required.
+**Need help cleaning your CSV files?** Check out our free tools at [HappyCSV](/) - everything runs in your browser, zero data upload required.

@@ -5,14 +5,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 const CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
-  Organize: "Merge, split, compare, and arrange files.",
-  Convert: "Turn data into the format your next tool needs.",
-  "Edit & Clean": "Fix values, whitespace, columns, and duplicates.",
-  "Optimize & Repair": "Repair structure, encoding, and import issues.",
-  "Data Analysis": "Profile, validate, and understand your data.",
-  Developer: "Generate JSON, SQL, XML, YAML, and code.",
-  Security: "Anonymize, redact, hash, and encrypt locally.",
-  Productivity: "Handle the small transformations that add up.",
+  Organize: "Merge, split, compare, and line up files cleanly.",
+  Convert: "Move files into the format your next tool needs.",
+  "Edit & Clean": "Sort out text values, whitespace, columns, and duplicate rows.",
+  "Optimize & Repair": "Fix broken column counts, encoding errors, and messy structure.",
+  "Data Analysis": "Profile, validate, and summarise your dataset locally.",
+  Developer: "Generate JSON, SQL, XML, YAML, and developer formats.",
+  Security: "Anonymise, redact, hash, and encrypt right inside your browser.",
+  Productivity: "Handle everyday numeric, currency, unit, and date jobs fast.",
 };
 
 const CATEGORY_ORDER: ToolCategory[] = [
@@ -29,7 +29,7 @@ const CATEGORY_ORDER: ToolCategory[] = [
 export const metadata: Metadata = {
   title: "All Tools - Private CSV, Excel & Data Tools | HappyCSV",
   description:
-    "Browse every HappyCSV tool by category. Merge, split, clean, convert, analyze, and protect CSV, Excel, JSON, SQL, and more — processed privately in your browser.",
+    "Browse every HappyCSV tool by category. Merge, split, clean, convert, analyse, and protect CSV, Excel, JSON, SQL, and more right inside your browser.",
   alternates: { canonical: "/tools" },
 };
 
@@ -65,8 +65,7 @@ export default function ToolsIndexPage() {
           Every HappyCSV tool in one place
         </h1>
         <p className="mt-4 text-base leading-relaxed text-slate-500">
-          All {TOOLS.length} tools run entirely in your browser — files are never uploaded to a
-          server. Pick a category below, or jump straight to any tool.
+          All {TOOLS.length} tools run right inside your browser so files never leave your computer. Pick a category below, or jump straight to the tool you need.
         </p>
       </header>
 

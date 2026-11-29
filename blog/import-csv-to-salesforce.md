@@ -115,7 +115,7 @@ For heavy lifting, use the desktop Data Loader application.
 **Error:** You tried to import "USA" but the picklist only accepts "United States".
 **Fix:**
 
-- Standardize your CSV to match the picklist values exactly.
+- Standardise your CSV to match the picklist values exactly.
 - Or, temporarily disable "Restrict picklist to the values defined in the value set" in Salesforce field settings.
 
 ### 4. "ID not found" (During Updates)
@@ -139,4 +139,4 @@ After the sample succeeds, compare field values in Salesforce rather than relyin
 
 ---
 
-**Need to clean your data before Salesforce?** [HappyCSV](https://happycsv.com) can standardize recognized dates, remove exact duplicate rows, and help inspect the file. Always test a small Salesforce import first; no preprocessing tool can guarantee acceptance.
+**Need to clean your data before Salesforce?** [HappyCSV](/) can standardise recognised dates, remove exact duplicate rows, and help inspect the file. Always test a small Salesforce import first; no preprocessing tool can guarantee acceptance.

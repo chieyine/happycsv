@@ -1,22 +1,18 @@
-"use client";
-
+import ProcessingHistory from '@/components/ProcessingHistory';
 import ToolFinder from '@/components/ToolFinder';
 import { ICON_MAP, TOOLS, ToolCategory } from '@/lib/registry';
 import { ArrowRight, Check, FileSpreadsheet, LockKeyhole, WandSparkles, Zap } from 'lucide-react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 
-const ProcessingHistory = dynamic(() => import('@/components/ProcessingHistory'), { ssr: false });
-
 const CATEGORIES: Array<{ name: ToolCategory; kicker: string; description: string }> = [
-  { name: 'Organize', kicker: 'Shape the work', description: 'Merge, split, compare, and arrange files.' },
-  { name: 'Convert', kicker: 'Move formats', description: 'Turn data into the format your next tool needs.' },
-  { name: 'Edit & Clean', kicker: 'Make it usable', description: 'Fix values, whitespace, columns, and duplicates.' },
-  { name: 'Optimize & Repair', kicker: 'Make it reliable', description: 'Repair structure, encoding, and import issues.' },
-  { name: 'Data Analysis', kicker: 'See the signal', description: 'Profile, validate, and understand your data.' },
-  { name: 'Developer', kicker: 'Ship the output', description: 'Generate JSON, SQL, XML, YAML, and code.' },
-  { name: 'Security', kicker: 'Reduce exposure', description: 'Anonymize, redact, hash, and encrypt locally.' },
-  { name: 'Productivity', kicker: 'Finish faster', description: 'Handle the small transformations that add up.' },
+  { name: 'Organize', kicker: 'Shape your files', description: 'Merge, split, compare, and line up rows cleanly.' },
+  { name: 'Convert', kicker: 'Switch formats', description: 'Move files into the format your next tool needs.' },
+  { name: 'Edit & Clean', kicker: 'Tidy messy tables', description: 'Sort out text, whitespace, columns, and duplicate rows.' },
+  { name: 'Optimize & Repair', kicker: 'Fix broken exports', description: 'Fix column shifts, encoding errors, and messy structure.' },
+  { name: 'Data Analysis', kicker: 'Inspect your data', description: 'Profile, check quality, and pull quick numbers locally.' },
+  { name: 'Developer', kicker: 'Code & API outputs', description: 'Build JSON, SQL, XML, YAML, and dev formats without stress.' },
+  { name: 'Security', kicker: 'Protect private fields', description: 'Anonymise, redact, hash, and encrypt right inside your browser.' },
+  { name: 'Productivity', kicker: 'Finish faster', description: 'Sort out the everyday conversions that save hours.' },
 ];
 
 export default function Home() {
@@ -29,15 +25,15 @@ export default function Home() {
             <h1 className="max-w-4xl text-[clamp(3.4rem,8vw,7.8rem)] font-semibold leading-[0.91] tracking-[-0.085em] text-ink">Your data,<br /><span className="text-accent">in a better place.</span></h1>
           </div>
           <div className="max-w-lg pb-1 lg:pb-2">
-            <p className="text-xl leading-8 tracking-[-0.02em] text-muted">A calm, private workspace for cleaning, converting, and understanding CSV, Excel, JSON, and other everyday data files.</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-muted"><span className="inline-flex items-center gap-2"><LockKeyhole className="h-4 w-4 text-accent" /> Files stay local</span><span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-accent" /> No account</span><span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-accent" /> Free to use</span></div>
+            <p className="text-xl leading-8 tracking-[-0.02em] text-muted">A fast, private workspace for cleaning, converting, and inspecting CSV, Excel, JSON, and everyday data files right inside your browser.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-muted"><span className="inline-flex items-center gap-2"><LockKeyhole className="h-4 w-4 text-accent" /> Nothing leaves your browser</span><span className="inline-flex items-center gap-2"><Zap className="h-4 w-4 text-accent" /> No sign-up</span><span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-accent" /> Free to use</span></div>
           </div>
         </div>
 
         <div className="relative mt-10 overflow-hidden rounded-[2rem] bg-soft p-6 sm:p-8 lg:p-10">
           <div className="absolute -right-16 -top-28 h-72 w-72 rounded-full border-[36px] border-[#c2e99a] opacity-70" />
           <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-accent">A better first step</p><h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-ink sm:text-4xl">Start with one file. Leave with a clearer next step.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-[#42604b]">Open a focused tool, try the sample data, and see the result before you commit to a bigger workflow.</p></div>
+            <div><p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-accent">Start here</p><h2 className="max-w-2xl text-3xl font-semibold tracking-[-0.045em] text-ink sm:text-4xl">Drop one file. Leave with a clean result.</h2><p className="mt-4 max-w-xl text-sm leading-7 text-muted">Pick a focused tool below, test with our sample CSV if you want, and double-check the output preview before downloading.</p></div>
             <Link href="#tool-finder" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#10211f] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">Find your tool <ArrowRight className="h-4 w-4 text-[#b6ed76]" /></Link>
           </div>
         </div>
@@ -47,12 +43,12 @@ export default function Home() {
 
       <section className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-3 sm:grid-cols-3">
-          {[[String(TOOLS.length), 'focused workflows'], ['100%', 'local processing'], ['0', 'accounts required']].map(([value, label]) => <div key={label} className="rounded-2xl border border-line bg-white/70 p-5"><p className="text-3xl font-semibold tracking-[-0.06em] text-ink">{value}</p><p className="mt-1 text-sm text-muted">{label}</p></div>)}
+          {[[String(TOOLS.length), 'focused tools'], ['100%', 'browser-local processing'], ['0', 'accounts or logins needed']].map(([value, label]) => <div key={label} className="rounded-2xl border border-line bg-white/70 p-5"><p className="text-3xl font-semibold tracking-[-0.06em] text-ink">{value}</p><p className="mt-1 text-sm text-muted">{label}</p></div>)}
         </div>
       </section>
 
       <section id="tools" className="mx-auto mt-24 max-w-[1440px] scroll-mt-28 px-5 sm:px-8 lg:px-12">
-        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">The toolkit</p><h2 className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-ink">Everything in its place.</h2></div><p className="max-w-sm text-sm leading-6 text-muted">A considered set of workflows for files, contacts, calendars, maps, and developer data.</p></div>
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">All categories</p><h2 className="mt-2 text-4xl font-semibold tracking-[-0.06em] text-ink">Everything neatly grouped.</h2></div><p className="max-w-sm text-sm leading-6 text-muted">Straightforward tools for spreadsheets, contacts, calendars, maps, and developer formats.</p></div>
         <div className="grid gap-16 lg:grid-cols-2">
           {CATEGORIES.map((category, index) => {
             const categoryTools = TOOLS.filter((tool) => tool.category === category.name);
@@ -62,7 +58,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto mt-24 max-w-[1440px] px-5 sm:px-8 lg:px-12"><div className="grid gap-0 overflow-hidden rounded-[2rem] bg-[#10211f] text-white lg:grid-cols-[1fr_1fr]"><div className="p-8 sm:p-12"><WandSparkles className="h-8 w-8 text-[#b6ed76]" /><h2 className="mt-8 max-w-lg text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">Good tools get out of your way.</h2><p className="mt-5 max-w-md text-sm leading-7 text-slate-300">No dashboards to configure. No files waiting in a queue. Just the right workflow, a clear result, and control over what happens next.</p></div><div className="border-t border-white/10 bg-white/[0.04] p-8 sm:p-12 lg:border-l lg:border-t-0"><div className="mb-8 flex items-center gap-3 text-sm font-semibold text-[#b6ed76]"><FileSpreadsheet className="h-5 w-5" /> Built for careful work</div><ul className="space-y-5 text-sm text-slate-300">{['Private by default: files stay in your browser.', 'Clear limits and progress when a job is large.', 'A useful preview before you download the result.', 'Simple links to the next tool when the job continues.'].map((item) => <li key={item} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#b6ed76]" />{item}</li>)}</ul></div></div></section>
+      <section className="mx-auto mt-24 max-w-[1440px] px-5 sm:px-8 lg:px-12"><div className="grid gap-0 overflow-hidden rounded-[2rem] bg-[#10211f] text-white lg:grid-cols-[1fr_1fr]"><div className="p-8 sm:p-12"><WandSparkles className="h-8 w-8 text-[#b6ed76]" /><h2 className="mt-8 max-w-lg text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">Good tools stay out of your way.</h2><p className="mt-5 max-w-md text-sm leading-7 text-slate-300">No noisy dashboards to set up. No waiting on server upload queues. Just pick the tool you need, check the result, and move on with your work.</p></div><div className="border-t border-white/10 bg-white/[0.04] p-8 sm:p-12 lg:border-l lg:border-t-0"><div className="mb-8 flex items-center gap-3 text-sm font-semibold text-[#b6ed76]"><FileSpreadsheet className="h-5 w-5" /> Built for practical data work</div><ul className="space-y-5 text-sm text-slate-300">{['Private by default: files stay right inside your browser.', 'Clear size limits and progress bars when files get large.', 'Table and raw previews so you can double-check before downloading.', 'One-click handoff to the next tool when your cleanup takes two steps.'].map((item) => <li key={item} className="flex gap-3"><Check className="mt-0.5 h-4 w-4 shrink-0 text-[#b6ed76]" />{item}</li>)}</ul></div></div></section>
 
       <div className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12"><ProcessingHistory /></div>
     </main>

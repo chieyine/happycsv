@@ -50,7 +50,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       tool = getTool(landingPage.toolSlug);
       seoContent = landingPage.seo;
       if (!tool) return {};
-      const title = seoContent?.h1Title || tool.seoTitle;
+      const rawTitle = seoContent?.seoTitle || seoContent?.h1Title || tool.seoTitle;
+      const title = /HappyCSV/i.test(rawTitle) ? rawTitle : `${rawTitle} | HappyCSV`;
       const description = seoContent?.metaDescription || tool.description;
       const canonicalPath = `/tool/${slug}/`;
       return {
@@ -74,7 +75,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   
   if (!tool) return {};
   
-  const title = seoContent?.h1Title || tool.seoTitle;
+  const rawTitle = seoContent?.seoTitle || tool.seoTitle;
+  const title = /HappyCSV/i.test(rawTitle) ? rawTitle : `${rawTitle} | HappyCSV`;
   const description = seoContent?.metaDescription || tool.description;
   const canonicalPath = `/tool/${slug}/`;
 
@@ -126,15 +128,16 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://happycsv.com/' },
-      { '@type': 'ListItem', position: 2, name: tool.title, item: canonicalUrl },
+      { '@type': 'ListItem', position: 2, name: seoContent?.h1Title || tool.title, item: canonicalUrl },
     ],
   };
 
+  const howToName = seoContent?.howToHeading || `How to use ${tool.title}`;
   const howToSchema = seoContent?.howToSteps?.length
     ? {
         '@context': 'https://schema.org',
         '@type': 'HowTo',
-        name: `How to ${tool.title}`,
+        name: howToName,
         description: seoContent.metaDescription,
         step: seoContent.howToSteps.map((step, index) => ({
           '@type': 'HowToStep',
@@ -146,60 +149,48 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     : null;
 
   return (
-    <main className="min-h-screen pb-24 pt-28">
-      <nav aria-label="Breadcrumb" className="mx-auto mb-8 max-w-[1440px] px-5 text-sm text-slate-500 sm:px-8 lg:px-12">
+    <main className="min-h-screen pb-24 pt-20 sm:pt-24">
+      <nav aria-label="Breadcrumb" className="mx-auto mb-4 max-w-[1440px] px-5 text-sm text-slate-500 sm:mb-6 sm:px-8 lg:px-12">
         <ol className="flex flex-wrap items-center gap-2">
           <li><Link href="/" className="font-medium transition hover:text-accent">Workspace</Link></li>
           <li aria-hidden="true">/</li>
           <li>{tool.category}</li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-medium text-ink">{tool.title}</li>
+          <li aria-current="page" className="font-medium text-ink">{seoContent?.h1Title || tool.title}</li>
         </ol>
       </nav>
       {/* H1 Title - SEO Optimized */}
-      <div className="mx-auto mb-10 max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-accent">{tool.category} · browser workspace</p>
-        <h1 className="max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-ink sm:text-6xl">
+      <div className="mx-auto mb-5 max-w-[1440px] px-5 sm:mb-8 sm:px-8 lg:px-12">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">{tool.category} · browser workspace</p>
+        <h1 className="max-w-4xl text-3xl font-semibold leading-[1.04] tracking-[-0.055em] text-ink sm:text-5xl lg:text-6xl">
           {seoContent?.h1Title || tool.title}
         </h1>
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">
+        <p className="mt-3 max-w-3xl text-base leading-7 text-muted sm:mt-4 sm:text-lg sm:leading-8">
           {seoContent?.metaDescription || tool.description}
         </p>
       </div>
 
       <ToolShellLoader tool={tool} />
 
-      {guidance && (
-        <details className="mx-auto mb-10 max-w-[1440px] rounded-[2rem] border border-line bg-soft p-6 text-left md:p-10 lg:mx-12">
-          <summary className="cursor-pointer font-semibold text-ink">How to use this tool</summary>
-          <div className="mt-5 grid gap-8 md:grid-cols-[1.05fr_1fr]">
-            <div>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-accent">Quick start</p>
-              <h2 id="quick-start-heading" className="text-2xl font-semibold tracking-[-0.04em] text-ink">Built for {guidance.bestFor.toLowerCase().replace(/\.$/, '')}.</h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted">Everything runs in your browser, so you can test the workflow with sample data when available before using production files.</p>
-              <p className="mt-4 text-sm font-semibold text-accent">Output: <span className="font-normal text-muted">{guidance.output}</span></p>
-            </div>
-            <ol className="space-y-3" aria-label="Quick start steps">
-              {guidance.workflow.map((step, index) => (
-                <li key={step} className="flex gap-3 text-sm text-slate-700">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#10211f] text-xs font-bold text-[#b6ed76]">{index + 1}</span>
-                  <span className="pt-1 text-ink">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </details>
-      )}
-
       {/* SEO CONTENT SECTIONS */}
-      <div className="mx-auto mt-24 max-w-4xl space-y-10 px-5 sm:px-8 lg:px-0">
+      <div className="mx-auto mt-16 max-w-4xl space-y-10 px-5 sm:mt-20 sm:px-8 lg:px-0">
         
         {/* HOW TO SECTION - For Featured Snippets */}
         {seoContent?.howToSteps && (
           <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
-              How to {tool.title}
+            <h2 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+              {howToName}
             </h2>
+            {(seoContent?.bestFor || guidance?.bestFor) && (
+              <p className="mb-4 text-base leading-7 text-muted">
+                {seoContent?.bestFor || guidance.bestFor}
+              </p>
+            )}
+            {seoContent?.workflowContext && (
+              <p className="mb-6 rounded-xl border border-line bg-soft p-4 text-sm leading-6 text-ink">
+                {seoContent.workflowContext}
+              </p>
+            )}
             <ol className="space-y-4 text-base leading-7 text-muted">
               {seoContent.howToSteps.map((step, index) => (
                 <li key={index} className="flex gap-4">
@@ -217,7 +208,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         {seoContent?.whyPoints && (
           <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
             <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
-              Why Use This Tool?
+              Key Capabilities
             </h2>
             <ul className="space-y-3 text-base leading-7 text-muted">
               {seoContent.whyPoints.map((point, index) => (
@@ -230,8 +221,42 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </article>
         )}
 
-        {/* FAQ SECTION - Schema-ready */}
-        {seoContent?.faqs && (
+        {/* CHECKLIST SECTION - Specific to workflow landing pages */}
+        {seoContent?.checklistItems && seoContent.checklistItems.length > 0 && (
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+              {seoContent.checklistTitle || 'Before you export or import'}
+            </h2>
+            <ul className="space-y-3 text-base leading-7 text-muted">
+              {seoContent.checklistItems.map((item, index) => (
+                <li key={index} className="flex gap-3">
+                  <span className="shrink-0 font-bold text-accent">•</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        )}
+
+        {/* COMMON PITFALLS & FIXES */}
+        {seoContent?.commonPitfalls && seoContent.commonPitfalls.length > 0 && (
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+              Common Issues and How to Avoid Them
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {seoContent.commonPitfalls.map((pitfall, index) => (
+                <div key={index} className="rounded-xl border border-line bg-soft p-5">
+                  <h3 className="font-semibold text-ink">{pitfall.issue}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted">{pitfall.fix}</p>
+                </div>
+              ))}
+            </div>
+          </article>
+        )}
+
+        {/* FAQ SECTION - Only rendered when tool has specific FAQs */}
+        {seoContent?.faqs && seoContent.faqs.length > 0 && (
           <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
             <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
               Frequently Asked Questions
@@ -345,8 +370,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         />
       )}
       
-      {/* FAQ Schema for Rich Snippets */}
-      {seoContent?.faqs && (
+      {/* FAQ Schema only when tool has unique FAQs */}
+      {seoContent?.hasUniqueFaqs && seoContent.faqs.length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

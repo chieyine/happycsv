@@ -22,7 +22,7 @@ Before we fix it, let's identify the problem:
 **Scenario A:** Double-click does nothing. File doesn't open at all.  
 → File association or permission problem
 
-**Scenario B:** Excel opens but shows error "File format not recognized"  
+**Scenario B:** Excel opens but shows error "File format not recognised"  
 → File corruption or wrong format
 
 **Scenario C:** File opens but data looks wrong (all in one column, weird characters)  
@@ -86,7 +86,7 @@ If your CSV has more rows, Excel either won't open it or will crash trying.
 **Option 1: Split the file first**
 
 Break CSV into smaller chunks:
-→ [Split large CSV files](https://happycsv.com/tool/split-large-file)
+→ [Split large CSV files](/tool/split-large-file/)
 
 **Option 2: Use Google Sheets**
 
@@ -129,7 +129,7 @@ Open in text editor (Notepad):
 - Restore from backup
 - Or try a CSV repair tool
 
-→ [Repair broken CSV](https://happycsv.com/tool/repair-csv)
+→ [Repair broken CSV](/tool/repair-csv/)
 
 **Can't recover?** You might need to regenerate the CSV from its source system.
 
@@ -250,7 +250,7 @@ Or vice versa.
 
 **Method 3: Use tool to fix encoding**
 
-→ [Fix CSV encoding](https://happycsv.com/tool/fix-encoding)
+→ [Fix CSV encoding](/tool/fix-encoding/)
 
 ## Reason 7: Excel Isn't Installed
 
@@ -322,7 +322,7 @@ Need to see what's in the CSV but Excel won't cooperate?
 - Open with Google Sheets
 - Free, works in browser
 
-**Option 3: Browser-based [CSV viewer](https://happycsv.com/tool/csv-viewer)**
+**Option 3: Browser-based [CSV viewer](/tool/csv-viewer/)**
 
 - Many free viewers available
 - Use a viewer whose privacy and file-handling approach fits the data
@@ -332,7 +332,7 @@ Need to see what's in the CSV but Excel won't cooperate?
 
 **Best practices:**
 
-- Save CSVs in [UTF-8 encoding](https://happycsv.com/blog/fix-csv-encoding-issues)
+- Save CSVs in [UTF-8 encoding](/blog/fix-csv-encoding-issues/)
 - Keep files under 100MB when possible
 - Use commas as delimiters (standard)
 - Test files before sending to others
@@ -363,10 +363,10 @@ Need to see what's in the CSV but Excel won't cooperate?
 2. Double-click does nothing? → Fix file association
 3. Excel crashes? → File too large
 4. Opens but looks wrong? → Delimiter or encoding
-5. Error "format not recognized"? → Corrupted or not CSV
+5. Error "format not recognised"? → Corrupted or not CSV
 
 Work through this checklist and you'll find your problem.
 
 ---
 
-**CSV wonopen or looks wrong?** Try our [repair tool](https://happycsv.com/tool/repair-csv) or [encoding fixer](https://happycsv.com/tool/fix-encoding) to get your file working.
+**CSV won't open or looks wrong?** Try our [repair tool](/tool/repair-csv/), [encoding fixer](/tool/fix-encoding/), or convert the file directly into an `.xlsx` workbook with [CSV to Excel](/tool/csv-to-excel/).

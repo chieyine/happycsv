@@ -1,4 +1,11 @@
+import { LANDING_CONTENT_PLATFORMS } from './landing-content-platforms';
+import { LANDING_CONTENT_WORKFLOWS } from './landing-content-workflows';
 import { getToolSEO, type ToolSEO } from './seo-content';
+
+const ALL_LANDING_CONTENT = {
+  ...LANDING_CONTENT_PLATFORMS,
+  ...LANDING_CONTENT_WORKFLOWS,
+};
 
 export interface LandingPageConfig {
   slug: string;
@@ -25,7 +32,6 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
   {
     slug: 'prepare-csv-for-shopify-import',
     toolSlug: 'repair-csv',
-    indexable: false,
     seo: {
       h1Title: 'Prepare CSV for Shopify Import - Fix Formatting Errors',
       relatedTools: ['fix-encoding', 'find-replace'],
@@ -272,7 +278,6 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
   {
     slug: 'convert-csv-to-mysql-insert',
     toolSlug: 'csv-to-sql',
-    indexable: false,
     seo: {
       h1Title: 'Convert CSV to MySQL INSERT - Generate SQL Queries',
       relatedTools: ['csv-to-json', 'excel-to-csv'],
@@ -282,7 +287,6 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
   {
     slug: 'convert-csv-to-postgresql-insert',
     toolSlug: 'csv-to-sql',
-    indexable: false,
     seo: {
       h1Title: 'Convert CSV to PostgreSQL INSERT - Generate SQL',
       relatedTools: ['csv-to-json', 'excel-to-csv'],
@@ -292,7 +296,6 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
   {
     slug: 'convert-csv-to-sqlite-insert',
     toolSlug: 'csv-to-sql',
-    indexable: false,
     seo: {
       h1Title: 'Convert CSV to SQLite INSERT - Mobile Dev Tool',
       relatedTools: ['json-to-csv', 'minify-json'],
@@ -440,10 +443,9 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
   {
     slug: 'convert-excel-to-pipe-delimited',
     toolSlug: 'excel-to-csv',
-    indexable: false,
     seo: {
       h1Title: 'Convert Excel to Pipe Delimited Text',
-      relatedTools: ['find-replace', 'csv-to-excel'],
+      relatedTools: ['change-csv-delimiter', 'find-replace', 'csv-to-excel'],
       relatedArticles: ['csv-delimiters-explained']
     }
   },
@@ -461,25 +463,25 @@ const definitions: Array<Omit<LandingPageConfig, 'seo'> & { seo: Pick<ToolSEO, '
 export const LANDING_PAGES: LandingPageConfig[] = definitions.map(page => {
   const behavior = getToolSEO(page.toolSlug);
   if (!behavior) throw new Error('Unknown landing-page tool: ' + page.toolSlug);
-  return { ...page, seo: { ...behavior, ...page.seo } };
+  const richContent = ALL_LANDING_CONTENT[page.slug];
+  if (!richContent) throw new Error('Missing rich landing-page content for: ' + page.slug);
+  return {
+    ...page,
+    seo: {
+      ...behavior,
+      ...richContent,
+      hasUniqueFaqs: richContent.faqs.length > 0,
+      relatedTools: page.seo.relatedTools,
+      relatedArticles: page.seo.relatedArticles,
+    },
+  };
 });
 
 export const getLandingPage = (slug: string) => LANDING_PAGES.find(p => p.slug === slug);
 
-// A landing page is indexable only when BOTH conditions hold:
-//   1. its slug is allowlisted in INDEXABLE_LANDING_PAGES below (the gate), and
-//   2. no per-page `indexable: false` veto is set (the kill switch).
-// Adding `indexable: true` to a page does nothing on its own — it must also be
-// added to the Set. The remaining variants stay out of the sitemap and carry
-// noindex to avoid doorway-page overlap.
-const INDEXABLE_LANDING_PAGES = new Set([
-  'convert-json-array-to-csv',
-  'minify-geojson',
-  'split-csv-by-date',
-  'merge-excel-files-online',
-  'merge-excel-sheets-into-one',
-  'convert-large-csv-to-json',
-]);
+// Every enriched landing page with unique workflowContext, checklistItems, commonPitfalls,
+// and platform-specific FAQs is eligible for indexing when indexable !== false.
+const INDEXABLE_LANDING_PAGES = new Set(LANDING_PAGES.map(page => page.slug));
 
 export const isLandingPageIndexable = (page: LandingPageConfig) =>
-page.indexable !== false && INDEXABLE_LANDING_PAGES.has(page.slug);
+  page.indexable !== false && INDEXABLE_LANDING_PAGES.has(page.slug);

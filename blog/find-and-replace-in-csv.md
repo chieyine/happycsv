@@ -1,6 +1,6 @@
 ---
 title: "Find and Replace in CSV Files (Bulk Edit Guide)"
-description: "How to find and replace text across large CSV files. Learn methods for Excel, text editors, and specialized tools to bulk edit your data."
+description: "How to find and replace text across large CSV files. Learn methods for Excel, text editors, and specialised tools to bulk edit your data."
 datePublished: 2025-12-05
 dateModified: 2026-08-15
 author: Chieyine Nelson
@@ -28,7 +28,7 @@ If your file opens in Excel (under 1 million rows), this is the easiest way.
 6. Click **Replace All**.
 7. **Save** the file.
 
-**Warning:** Excel might auto-format dates or remove leading zeros when you open the file. If data integrity is critical, use a text editor or specialized tool.
+**Warning:** Excel might auto-format dates or remove leading zeros when you open the file. If data integrity is critical, use a text editor or specialised tool.
 
 ## Method 2: Text Editor (Notepad++, Sublime, VS Code)
 
@@ -77,7 +77,7 @@ sed -i 's/USA/United States/g' data.csv
 
 To be safer, you can target specific columns using `awk`, but that gets complicated.
 
-## Method 4: Specialized CSV Tools (Best Balance)
+## Method 4: Specialised CSV Tools (Best Balance)
 
 If you want the safety of a text editor but the ease of a GUI, use a dedicated CSV tool.
 
@@ -88,7 +88,7 @@ If you want the safety of a text editor but the ease of a GUI, use a dedicated C
 - **Whole-file replacement:** Review the preview because matching text in any column can be changed.
 - **Clear limits:** Use browser-sized files up to the published per-file limit.
 
--> [HappyCSV Find & Replace Tool](https://happycsv.com/tool/find-replace)
+-> [HappyCSV Find & Replace Tool](/tool/find-replace/)
 
 ## Common Pitfalls
 
@@ -124,4 +124,4 @@ Saving in a text editor might change the encoding from UTF-8 to ANSI.
 
 ---
 
-**Need to bulk edit a CSV?** [HappyCSV](https://happycsv.com/tool/find-replace) performs literal replacement across the file and rebuilds valid CSV output. Review the preview before downloading.
+**Need to bulk edit a CSV?** [HappyCSV](/tool/find-replace/) performs literal replacement across the file and rebuilds valid CSV output. Review the preview before downloading.

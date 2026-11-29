@@ -29,7 +29,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
     setSearch("");
 
     try {
-      if (file.type === "text/csv" || /\.csv$/i.test(file.name)) {
+      if (file.type === "text/csv" || /\.(csv|tsv)$/i.test(file.name)) {
         Papa.parse(file, {
             preview: maxRows + 1, // +1 for header
             worker: true,
@@ -39,7 +39,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
                 console.warn("CSV Parse warnings:", results.errors);
               }
               // Ensure all rows are arrays of strings
-              const rows = (results.data as any[]).map(row => {
+              const rows = (results.data as unknown[]).map(row => {
                 if (Array.isArray(row)) return row.map(String);
                 if (typeof row === 'object' && row !== null) return Object.values(row).map(String);
                 return [String(row)];
@@ -94,8 +94,8 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (!file) return null;
   
-  // Don't render anything if not CSV or Excel (unless we want a generic file icon)
-  const isSupported = /\.(csv|xlsx|xls)$/i.test(file.name);
+  // Don't render anything if not CSV, TSV, or Excel
+  const isSupported = /\.(csv|tsv|xlsx|xls)$/i.test(file.name);
   if (!isSupported) return null;
 
   if (loading) {

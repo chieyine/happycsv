@@ -60,7 +60,7 @@ This is the trickiest part. You cannot upload an image file via CSV. You must pr
 
 _WooCommerce will download these images to your server and attach them to the product during import._
 
-## Importing Variable Products (Size/Color)
+## Importing Variable Products (Size/Colour)
 
 This requires multiple rows.
 
@@ -116,4 +116,4 @@ After import, review the WooCommerce results screen and error log. Check prices,
 
 ---
 
-**Preparing a WooCommerce CSV?** Use [HappyCSV](https://happycsv.com) to merge supplier lists, calculate prices, and format your columns before importing.
+**Preparing a WooCommerce CSV?** Use [HappyCSV](/) to merge supplier lists, calculate prices, and format your columns before importing.

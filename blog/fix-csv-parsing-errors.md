@@ -65,7 +65,7 @@ Escape the quotes by doubling them, and quote the whole field.
 
 If your file has 1 million rows, you can't read it manually.
 
-1. **Use a Validator Tool:** Tools like [HappyCSV](https://happycsv.com) scan the file and report "Error on Line 4502".
+1. **Use a Validator Tool:** Tools like [HappyCSV](/) scan the file and report "Error on Line 4502".
 2. **Binary Search:**
    - Split the file in half.
    - Try to import the first half.
@@ -121,4 +121,4 @@ When reporting an error, distinguish physical line numbers from logical records.
 
 ---
 
-**Parser crashing?** [HappyCSV](https://happycsv.com) validates your CSV structure and points you exactly to the broken line.
+**Parser crashing?** [HappyCSV](/) validates your CSV structure and points you exactly to the broken line.

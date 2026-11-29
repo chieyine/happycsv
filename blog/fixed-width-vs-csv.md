@@ -1,15 +1,15 @@
 ---
 title: "Fixed-Width vs CSV: What Fixed-Column Files Are and How to Convert"
-description: "Fixed-width files explained: columns defined by character positions instead of delimiters, where they still appear, and how to convert them to CSV safely."
+description: "Fixed-width files explained simply: columns set by character positions instead of commas, where they still show up, and how to convert them to CSV safely."
 datePublished: 2026-08-22
-dateModified: 2026-08-22
+dateModified: 2026-11-29
 author: Chieyine Nelson
 keywords: fixed width file, fixed column text file, fwf to csv, mainframe export csv, cobol data file
 ---
 
 # Fixed-Width vs CSV: What Fixed-Column Files Are and How to Convert
 
-Open a legacy payroll or bank export and you may see no commas at all — just neatly aligned columns padded with spaces:
+Open an old payroll run, bank clearing extract, or insurance statement and you might not see a single comma inside the file. Instead, every line sits neatly aligned with blank spaces padding each column out to an exact width:
 
 ```
 NAME       ACCT      BALANCE
@@ -17,64 +17,66 @@ JOHN SMITH 001234    1250.00
 ADA BYRON  009876     340.75
 ```
 
-That is a **fixed-width** (or fixed-column) file. There is no delimiter; each field is defined by *character positions* — "name occupies columns 1–10, account 12–17, balance 19–25." The spec lives outside the file, in a layout document from the system that produced it.
+That format is called a **fixed-width** (or fixed-column) file. There is no comma or tab separating fields. Every column lives at exact character offsets, for example: Name sits in positions 1 to 10, Account occupies positions 12 to 17, and Balance fills positions 19 to 25. You cannot tell those boundaries safely from the file alone; they live outside the file inside a layout document provided by the system that exported it.
 
-## Why they still exist
+## Why legacy systems still emit fixed-width files
 
-Mainframe and COBOL-era systems standardized on positional records decades before delimited formats took over. Banks, insurers, government agencies, and payroll providers still emit them because the format never breaks on data content — a balance of `1,250.00` needs no quoting gymnastics when the field simply owns its twenty-five characters.
+Mainframe and COBOL banking software standardised positional text records long before comma-separated exports took over. Clearing houses, pension funds, payroll processors, and government portals still produce fixed-width extracts today because the format never breaks on punctuation inside cell values. An amount like `1,250.00` needs zero escaping when that column always owns twenty-five fixed character slots.
 
-## The conversion problem
+## Why converting fixed-width takes a bit of care
 
-Converting fixed-width to CSV requires the position map. Without it, you must infer columns by eyeballing whitespace — workable for clean files, treacherous when values contain internal spaces (names like `VAN DER BERG`). A practical approach for occasional files:
+To convert fixed-width cleanly to CSV without cutting names or numbers in half, you need the exact column position map. Guessing boundaries purely by staring at vertical spaces can work on very uniform numbers, yet breaks fast the moment a surname contains spaces like `VAN DER BERG` or two adjacent fields touch without a gap.
 
-1. Open the layout spec and list each field's start and end positions.
-2. In a spreadsheet or script, slice every line at those offsets.
-3. Write out as CSV and validate against row counts.
+When converting an occasional fixed-width extract:
 
-For delimiter-style files the browser handles it directly: detect what you actually have with [CSV Diagnostic](/tool/csv-diagnostic), then normalize separators with [Change CSV Delimiter](/tool/change-csv-delimiter). If your "fixed-width" file turns out to use a rare delimiter after all, that path takes seconds instead of an afternoon.
+1. Pull the layout sheet from the vendor and write down each field's start and end character positions.
+2. Slice each line at those exact character indices in Python (`pandas.read_fwf`), SQL staging, or a small script.
+3. Write the sliced fields out as quoted CSV and double-check total row counts and sum totals.
 
-## Which format should you produce?
+Do bear in mind that some exports that look fixed-width at a glance are actually tab-separated or padded around another character. Run [CSV Diagnostic](/tool/csv-diagnostic/) right in your browser first to verify whether a file actually uses a hidden delimiter; if so, you can convert it in seconds using [Change CSV Delimiter](/tool/change-csv-delimiter/) without writing any slicing code.
 
-Downstream tools want CSV: databases ([import guide](/blog/import-csv-database)), spreadsheets, and pandas all speak it natively. Keep fixed-width only when the receiving system demands it — and if you are stuck receiving one, budget time for the position map before promising anyone converted output.
-## A worked conversion
+## Moving data onward to modern tools
 
-Given the layout "NAME columns 1–10, ACCT 12–17, BALANCE 19–25," every line converts positionally:
+Modern databases ([database import guide](/blog/import-csv-database/)), Excel workbooks, CRM importers, and pandas all speak delimited CSV out of the box. Keep fixed-width only if a bank or partner clearing portal strictly requires that legacy input. Once you convert an extract to CSV, keep everything downstream in CSV rather than bouncing back and forth between formats.
+
+## A worked conversion example
+
+Suppose your layout sheet states: `NAME = characters 1 to 10`, `ACCT = characters 12 to 17`, `BALANCE = characters 19 to 25`:
 
 ```
 JOHN SMITH 001234    1250.00
-0123456789^         ^     ^^^^^^^
+1234567890 123456    1234567
 ```
 
-Slice characters 1–10 (`JOHN SMITH`), 12–17 (`001234`), 19–25 (`1250.00`) — then emit `JOHN SMITH,001234,1250.00`. Two details bite in practice:
+Slice characters 1 to 10 (`JOHN SMITH`), 12 to 17 (`001234`), and 19 to 25 (`   1250.00`), trim trailing and leading padding per sliced column, and emit `JOHN SMITH,001234,1250.00`.
 
-- **Leading zeros are data**: account `001234` must survive into CSV as text, or Excel will eat it ([why that happens](/blog/excel-changes-numbers)).
-- **Trailing-space padding is not data**: strip it per field, but only after slicing — trimming first shifts your positions and silently corrupts everything downstream.
+Two small mistakes catch people out often here:
 
-## Validating the result
+- **Leading zeros are part of the ID**: account `001234` must remain text in CSV, otherwise Excel turns it into `1234` ([why Excel changes numbers](/blog/excel-changes-numbers/)). Use [CSV to Excel](/tool/csv-to-excel/) if colleagues need an `.xlsx` workbook with leading zeros protected.
+- **Trim only after slicing**: stripping extra spaces from the raw line before slicing shifts every character index after field one and scrambles the rest of the row silently.
 
-Positional conversion fails loudly (garbled rows) or quietly (shifted balances), so always verify:
+## How to verify your converted CSV
 
-1. Row count matches the source line-for-line.
-2. Numeric columns sum to the control total printed on the layout sheet, if one exists.
-3. Every row parses with the same column count via [CSV Diagnostic](/tool/csv-diagnostic).
+Positional extraction either fails loudly with ugly broken rows or fails quietly by dropping the last digit off an account balance. Always run three checks before trusting the output:
 
-## When you meet one in the wild
+1. Confirm data row count matches the source file line for line.
+2. Compare summed numeric columns against any control total printed in the vendor batch summary.
+3. Drop the finished CSV into [CSV Diagnostic](/tool/csv-diagnostic/) to confirm every single row parses with identical column counts.
 
-Ask for two things from the producing system: the **layout spec** (field names plus positions) and a **control report** (row counts, totals). With those, fixed-width files convert deterministically; without them, you are pattern-matching whitespace and hoping. And once converted, keep the pipeline delimited end-to-end — mixing formats mid-flow reintroduces exactly the ambiguity the conversion just removed.
-## FAQ
+## What to ask when a partner sends fixed-width
 
-**Can I detect positions automatically?**
-Partially. Repeated whitespace columns suggest boundaries, and tools can propose splits — but names containing spaces and right-justified numerics make proposals wrong often enough that checking against the real spec remains essential.
+Always ask the sender for two things straight away: the **layout specification** (exact character offsets and data types) and a **control summary** (line count and amount total). With both documents, fixed-width converts predictably every time. Without them, you are left guessing offsets from whitespace and hoping nothing shifts.
 
-**Why not just ask for CSV instead?**
-Do ask — most modern exports offer it. Fixed-width survives mainly where the producer is old, regulated, or indifferent to your convenience.
+## Frequently asked questions
 
-**Is fixed-width ever better?**
-For machines, marginally: no escaping logic at all, fixed byte offsets for random access. For humans and modern pipelines, CSV wins on every practical axis.
-## More FAQ
+**Can tools detect fixed-width column positions automatically?**
+Only partially. Scripts can scan down lines looking for columns that always contain spaces, yet names with middle spaces or wide values that completely fill a slot easily fool automatic guesses. Always verify against the real layout spec.
 
-**Do I need quotes in CSV after converting from fixed-width?**
-Only for fields containing commas, quotes, or newlines — standard minimal quoting applies exactly as with any other CSV.
+**Why not simply ask the sender for a standard CSV instead?**
+Definitely ask first. Most modern software already has a CSV export toggle, so fixed-width usually survives only on older mainframes or regulated settlement feeds that nobody wants to rewrite.
 
-**What about dates in fixed-width files?**
-They arrive as raw text (`20260822` or `08/22/26` per the layout sheet). Standardize them into ISO format with [Standardize Dates](/tool/standardize-dates) right after conversion, before any import relies on them.
+**Does fixed-width have any advantages over CSV?**
+For older mainframe batch programs reading fixed byte offsets directly off tape or disk, positional records avoided quote parsing completely. For modern analytics, Excel, and web imports, CSV wins on every count.
+
+**Do converted fields need CSV quotes?**
+Only when a sliced string contains commas, quotes, or line breaks, matching normal CSV rules. If date strings arrive as raw `20260822` or `2026-08-22` text, standardise explicit ISO dates right after conversion in [Standardise Dates](/tool/standardize-dates/).

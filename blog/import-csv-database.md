@@ -357,7 +357,7 @@ FROM staging;
 
 **Solution:** Batch import.
 
-**[Split CSV](https://happycsv.com/blog/split-large-csv-files) first:**
+**[Split CSV](/blog/split-large-csv-files/) first:**
 
 ```bash
 split -l 1000000 large.csv chunk_
@@ -549,4 +549,4 @@ ALTER TABLE customers ENABLE TRIGGER ALL;
 
 ---
 
-**Prepare CSVs for database import:** [HappyCSV's tools](https://happycsv.com/tool/csv-to-sql) help [generate SQL INSERT](https://happycsv.com/blog/generate-sql-insert-from-csv) statements and format your CSV for database compatibility.
+**Prepare CSVs for database import:** [HappyCSV's tools](/tool/csv-to-sql/) help [generate SQL INSERT](/blog/generate-sql-insert-from-csv/) statements and format your CSV for database compatibility.

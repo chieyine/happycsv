@@ -18,32 +18,32 @@ export const metadata: Metadata = {
 const groups = [
   {
     title: 'Fix a file that will not open',
-    description: 'Find encoding, delimiter, quoting, and spreadsheet-import problems before changing the data.',
+    description: 'Spot encoding, delimiter, quote, and Excel import trouble before changing your rows.',
     slugs: ['diagnose-csv-file-errors', 'csv-wont-open-excel', 'fix-csv-encoding-issues', 'fix-csv-parsing-errors', 'repair-broken-csv-files'],
   },
   {
     title: 'Clean and check data',
-    description: 'Remove duplicate or empty records, standardize values, and inspect a file before import.',
+    description: 'Strip duplicate or blank rows, standardise values, and inspect exports before upload.',
     slugs: ['how-to-clean-csv-data', 'remove-duplicates-csv', 'anonymize-csv-data', 'compare-two-csv-files', 'find-fuzzy-duplicates'],
   },
   {
     title: 'Merge, split, and reshape',
-    description: 'Combine exports safely, divide large files, join on a key, or change the layout.',
+    description: 'Combine monthly exports, divide huge files, join on a matching column, or rotate tables.',
     slugs: ['merge-multiple-csv-files', 'merge-csv-different-headers', 'how-to-join-csv-files-by-column', 'split-large-csv-files', 'transpose-csv-data'],
   },
   {
     title: 'Excel and spreadsheets',
-    description: 'Move data between CSV and Excel without losing dates, identifiers, precision, or leading zeros.',
+    description: 'Move sheets between CSV and Excel without losing dates, IDs, or leading zeros.',
     slugs: ['excel-changes-numbers', 'convert-excel-to-csv', 'csv-file-size-limits', 'csv-vs-xlsx-vs-txt', 'excel-vs-csv'],
   },
   {
     title: 'Databases and code',
-    description: 'Prepare CSV data for SQL, SQLite, Pandas, JSON, NDJSON, and Parquet workflows.',
+    description: 'Get CSV spreadsheets ready for SQL, SQLite, pandas, JSON, NDJSON, and Parquet workflows.',
     slugs: ['import-csv-database', 'convert-csv-to-sqlite', 'generate-sql-insert-from-csv', 'prepare-csv-for-pandas', 'convert-csv-to-parquet'],
   },
   {
     title: 'Business imports',
-    description: 'Prepare exports for ecommerce stores, CRMs, accounting tools, and email platforms.',
+    description: 'Tidy up files before importing into online stores, CRMs, accounting apps, and mailing lists.',
     slugs: ['shopify-product-csv', 'import-products-woocommerce', 'import-csv-to-salesforce', 'import-csv-to-hubspot', 'clean-email-lists'],
   },
 ];
@@ -52,7 +52,7 @@ const groups = [
 const personas = [
   {
     title: 'For data analysts',
-    description: 'Get exports ready for Excel, Pandas, or a database without writing scripts — profile quality, fix types and headers, then hand off clean files.',
+    description: 'Get exports ready for Excel, pandas, or a database without writing throwaway scripts: check quality, sort out types and headers, and export clean tables.',
     links: [
       { label: 'Prepare CSV for Pandas', href: '/blog/prepare-csv-for-pandas' },
       { label: 'Profile data quality', href: '/tool/data-profiler' },
@@ -63,7 +63,7 @@ const personas = [
   },
   {
     title: 'For marketers',
-    description: 'Combine platform exports, clean contact lists, and keep CRM imports from breaking — all before the campaign deadline.',
+    description: 'Pull platform exports together, clean contact lists, and stop CRM uploads from failing right before a campaign goes out.',
     links: [
       { label: 'Merge Mailchimp exports', href: '/blog/merge-mailchimp-exports' },
       { label: 'Facebook lead reports', href: '/blog/facebook-lead-reports' },
@@ -74,10 +74,10 @@ const personas = [
   },
   {
     title: 'For accountants',
-    description: 'Turn bank downloads and ledgers into import-ready files for QuickBooks, Xero, and Excel without retyping a single row.',
+    description: 'Turn bank CSV downloads and ledgers into neat QuickBooks, Xero, and Excel sheets without retyping numbers manually.',
     links: [
       { label: 'Import transactions to QuickBooks', href: '/blog/import-transactions-quickbooks' },
-      { label: 'Standardize messy dates', href: '/tool/standardize-dates' },
+      { label: 'Standardise messy dates', href: '/tool/standardize-dates' },
       { label: 'Convert bank CSV to Excel', href: '/tool/csv-to-excel' },
       { label: 'Split a huge export', href: '/blog/split-large-csv-files' },
       { label: 'Excel changing your numbers?', href: '/blog/excel-changes-numbers' },
@@ -144,7 +144,7 @@ export default function GuidesPage() {
         <div className="mt-12 rounded-[1.75rem] bg-soft p-8">
           <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">Ready to work on a file?</h2>
           <p className="mt-2 text-lg text-muted">Open a focused tool and process a browser-sized file locally on your device.</p>
-          <Link href="/" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
+          <Link href="/tools" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
         </div>
       </div>
     </main>

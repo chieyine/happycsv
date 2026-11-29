@@ -5,11 +5,11 @@ import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
-  description: 'Learn how to handle CSV files, fix encoding issues, convert formats, and automate your data workflows.',
+  description: 'Practical guides on sorting out broken CSV files, fixing Excel encoding errors, converting formats, and cleaning exports locally.',
   alternates: { canonical: '/blog' },
   openGraph: {
     title: 'HappyCSV Blog - CSV Tips, Tutorials & Guides',
-    description: 'Learn how to handle CSV files, fix encoding issues, convert formats, and automate your data workflows.',
+    description: 'Practical guides on sorting out broken CSV files, fixing Excel encoding errors, converting formats, and cleaning exports locally.',
     type: 'website',
     url: '/blog',
     siteName: 'HappyCSV',
@@ -30,9 +30,9 @@ export default function BlogIndex() {
       <div className="mx-auto max-w-[1440px]">
         <div className="mb-14 max-w-3xl">
           <p className="content-kicker">The HappyCSV journal</p>
-          <h1 className="content-title">Useful answers for messy data.</h1>
+          <h1 className="content-title">Straight answers for messy data.</h1>
           <p className="mt-5 max-w-2xl text-xl leading-8 text-muted">
-            Tutorials, guides, and practical workflows to help you move data with confidence.
+            Practical walkthroughs, debugging notes, and step-by-step guides written for real spreadsheet problems.
           </p>
         </div>
 

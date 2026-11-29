@@ -67,7 +67,7 @@ For **Deals**:
    - HubSpot tries to match CSV headers to Properties.
    - **Green Check:** Mapped successfully.
    - **Exclamation Mark:** Not mapped. Select the correct HubSpot property from the dropdown.
-   - _Tip: If a property doesn't exist (e.g., "Favorite Color"), you can create a new custom property right there._
+   - _Tip: If a property doesn't exist (e.g., "Favorite Colour"), you can create a new custom property right there._
 
 5. **Run Import:**
    - Name your import (e.g., "Trade Show Nov 2024").
@@ -105,7 +105,7 @@ HubSpot accepts several documented date formats, but every value must be valid f
 
 - **Unique identifiers:** Include Email, Company domain name, Record ID, or a custom unique-value property as appropriate for the object and import mode. Confirm whether the import should create, update, or do both.
 - **Lists:** You can choose to add all imported contacts to a static list during the import. Do this! It makes it easy to find them later ("Import Date = Today").
-- **Consent and lawful use:** Import only records your organization is permitted to store and contact. CRM property configuration does not replace a privacy or consent review.
+- **Consent and lawful use:** Import only records your organisation is permitted to store and contact. CRM property configuration does not replace a privacy or consent review.
 
 ## Test the import before committing the full file
 
@@ -119,4 +119,4 @@ Associations require stable identifiers on both objects. A contact-to-company im
 
 ---
 
-**Clean your list first:** Use [HappyCSV](https://happycsv.com) to trim whitespace, normalize case, remove exact duplicate rows, and inspect the result before uploading to HubSpot.
+**Clean your list first:** Use [HappyCSV](/) to trim whitespace, normalise case, remove exact duplicate rows, and inspect the result before uploading to HubSpot.

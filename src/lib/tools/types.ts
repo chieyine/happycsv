@@ -37,20 +37,20 @@ export type ToolAction =
 
 /** Serializable, explicitly named settings shared by the UI and processing layer. */
 export interface ToolOptions {
-  aggregation?: string; algo?: string; arrayHandling?: string; caseType?: string;
+  aggregation?: string; algo?: string; arrayHandling?: string; autoFitColumns?: boolean; caseType?: string;
   column?: string; columnField?: string; columnName?: string; columnToSplit?: string;
   columns?: string[]; columnsToKeep?: string[]; columnOrder?: string[]; newColumnOrder?: string[];
   columnRenames?: Record<string, string>; contactMapping?: Record<string, string>;
   count?: number; decimals?: number; descriptionColumn?: string; dialect?: string;
   direction?: string; endColumn?: string; factor?: number; findText?: string;
   flags?: string; formula?: string; fromCurrency?: string; fromUnit?: string;
-  idColumns?: string[]; inputDelimiter?: string; joinType?: string; keyColumn?: string;
+  idColumns?: string[]; includeBom?: boolean; inputDelimiter?: string; joinType?: string; keyColumn?: string;
   latitudeColumn?: string; leftColumn?: string; locale?: string; locationColumn?: string;
   longitudeColumn?: string; method?: string; mode?: string; newColumnName?: string;
   operator?: string; order?: string; outputDelimiter?: string; password?: string;
   pattern?: string; phoneType?: string; rate?: number; replaceText?: string; replacement?: string;
   rightColumn?: string; rowField?: string; rows?: number; rowsPerFile?: number; sampleSize?: number;
-  selectedSheet?: string; sheetNames?: string[]; sourceEncoding?: string; startColumn?: string;
+  selectedSheet?: string; sheetName?: string; sheetNames?: string[]; sourceEncoding?: string; startColumn?: string;
   summaryColumn?: string; tableName?: string; threshold?: number; toCurrency?: string;
   toUnit?: string; value?: string; valueField?: string; vcardVersion?: string;
 }

@@ -49,7 +49,7 @@ export function createProcessingRunner(): ProcessingRunner {
         } else {
           worker = new Worker(new URL('@/lib/workers/worker.ts', import.meta.url));
           worker.onmessage = ({ data }: MessageEvent<WorkerEvent>) => emit(data);
-          worker.onerror = () => { stop(); runner.onerror?.(); };
+          worker.onerror = () => { if (!active || job !== generation) return; stop(); runner.onerror?.(); };
           worker.postMessage(message);
         }
       } catch (error) { emit({ status: 'ERROR', message: error instanceof Error ? error.message : 'Could not start processing.' }); }

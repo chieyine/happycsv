@@ -68,7 +68,7 @@ _Note: "UTF-8 with BOM" adds a hidden character at the start that tells Excel "H
 
 If you don't want to fiddle with system settings, use a tool designed to fix this.
 
--> [Fix CSV Encoding Tool](https://happycsv.com/tool/fix-encoding)
+-> [Fix CSV Encoding Tool](/tool/fix-encoding/)
 
 ## Preventing Encoding Issues
 
@@ -102,7 +102,7 @@ An encoding detector returns a probability, not proof. Check names with accents,
 
 Convert from the untouched original. Opening a damaged file and saving it again can replace undecodable bytes with `�`, at which point the missing character may be impossible to recover. After conversion, compare a sample from the beginning, middle and end of the file and confirm the record count has not changed.
 
-A UTF-8 byte-order mark can help some versions of Excel recognize UTF-8, but not every receiving system wants one. Follow the destination specification rather than adding a BOM automatically to every file.
+A UTF-8 byte-order mark can help some versions of Excel recognise UTF-8, but not every receiving system wants one. Follow the destination specification rather than adding a BOM automatically to every file.
 
 ## Summary
 
@@ -113,4 +113,4 @@ A UTF-8 byte-order mark can help some versions of Excel recognize UTF-8, but not
 
 ---
 
-**Encoding still broken?** [HappyCSV](https://happycsv.com/tool/fix-encoding) lets you choose a likely source encoding, preview a sample, and convert the text to UTF-8. Verify accented and non-Latin characters before using the output.
+**Encoding still broken?** [HappyCSV](/tool/fix-encoding/) lets you choose a likely source encoding, preview a sample, and convert the text to UTF-8. Verify accented and non-Latin characters before using the output.

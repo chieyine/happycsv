@@ -28,6 +28,7 @@ interface FileQueueProps {
   onError: (message: string) => void;
   accepts: Record<string, string[]>;
   maxFiles: number;
+  maxFileSize?: number;
   showOrder?: boolean;
   className?: string;
 }
@@ -96,6 +97,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       
       {/* Remove Button */}
       <button
+        type="button"
         onClick={(e) => {
           e.stopPropagation();
           onRemove(index);
@@ -116,6 +118,7 @@ export default function FileQueue({
   onError,
   accepts, 
   maxFiles,
+  maxFileSize = MAX_FILE_SIZE,
   showOrder = false,
   className 
 }: FileQueueProps) {
@@ -163,7 +166,7 @@ export default function FileQueue({
     onDrop: (accepted, rejected) => {
       if (rejected.length) {
         onError(rejected[0].errors[0]?.code === 'file-too-large'
-          ? 'Files must be 100 MB or smaller.'
+          ? `Files must be ${formatBytes(maxFileSize, 0)} or smaller.`
           : 'Some files were not accepted. Check the file type and remaining file limit.');
         return;
       }
@@ -172,7 +175,7 @@ export default function FileQueue({
     accept: accepts,
     multiple: true,
     maxFiles: Math.max(0, maxFiles - files.length),
-    maxSize: MAX_FILE_SIZE,
+    maxSize: maxFileSize,
     disabled: files.length >= maxFiles,
     noClick: false,
     noDrag: false,

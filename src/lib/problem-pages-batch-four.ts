@@ -59,7 +59,7 @@ export const BATCH_FOUR_PROBLEM_PAGES: ProblemPage[] = [
     slug: 'image-table-ocr-errors', title: 'Correct OCR Errors When Converting a Table Image to Excel', description: 'Detect character substitutions, missing rows and merged cells after extracting a photographed or scanned table.', eyebrow: 'OCR extraction problem', toolSlug: 'image-to-excel',
     diagnosis: 'Optical character recognition estimates text from pixels. Low resolution, skew, shadows and grid lines can turn 0 into O, 1 into l, or decimal points into noise. The resulting spreadsheet may be well formed while containing incorrect values.',
     causes: ['The image is blurred or angled.', 'Grid lines touch characters.', 'The table uses small or decorative text.', 'Handwriting or stamps overlap cells.'],
-    example: { label: 'OCR substitution', bad: '10.50 recognized as IO,5O', good: '10.50 confirmed against the source image' },
+    example: { label: 'OCR substitution', bad: '10.50 recognised as IO,5O', good: '10.50 confirmed against the source image' },
     fixSteps: ['Use the clearest, straightest image available.', 'Extract a representative sample.', 'Validate numeric and identifier columns with rules.', 'Manually compare flagged cells with the image.'],
     verify: ['Totals reconcile.', 'IDs match expected patterns.', 'No row or column is missing.', 'Low-confidence values are reviewed.'],
     caution: 'OCR confidence is not proof of accuracy. High-confidence substitutions can still change a critical number.', relatedArticles: ['how-to-clean-csv-data', 'diagnose-csv-file-errors'],

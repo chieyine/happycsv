@@ -38,8 +38,8 @@ export const evaluateArithmetic = (expression: string): number => {
 };
 export const sanitizeXmlTag = (value: string, used: Set<string>): string => {
   let tag = value.normalize('NFKC').replace(/[^A-Za-z0-9_.-]/g, '_');
-  if (!/^[A-Za-z_]/.test(tag)) tag = `_${tag}`;
   if (!tag) tag = 'column';
+  if (!/^[A-Za-z_]/.test(tag)) tag = `_${tag}`;
   const base = tag;
   let index = 2;
   while (used.has(tag)) tag = `${base}_${index++}`;

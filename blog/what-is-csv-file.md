@@ -17,7 +17,7 @@ A CSV is a plain-text table. Each record is stored as a row and each field is se
 
 It's basically a spreadsheet saved as plain text, where commas separate each piece of data.
 
-That's it. No fancy formatting, no colors, no formulas. Just your data with commas between values.
+That's it. No fancy formatting, no colours, no formulas. Just your data with commas between values.
 
 ## What Does a CSV File Look Like?
 
@@ -84,7 +84,7 @@ This is why when you export data from websites, you usually get CSV files. They'
 Here's what CSV files CAN'T do that Excel can:
 
 **❌ No formulas** - Can't do `=SUM(A1:A10)` or calculations  
-**❌ No formatting** - No colors, bold text, or cell backgrounds  
+**❌ No formatting** - No colours, bold text, or cell backgrounds  
 **❌ No multiple sheets** - Just one flat table  
 **❌ No charts** - Data only, no graphs  
 **❌ No cell merging** - Each cell stands alone
@@ -143,7 +143,7 @@ They're related but different. CSV is simpler - just data with commas. Excel (.x
 - In Notepad: Looks like text with commas
 - File size: Usually smaller than equivalent Excel file
 
-**When you download it:** Often labeled "Export to CSV" vs "Export to Excel"
+**When you download it:** Often labelled "Export to CSV" vs "Export to Excel"
 
 ## What Are the Commas For?
 
@@ -217,4 +217,4 @@ They're not fancy, but they're incredibly useful because everyone can read them.
 
 ---
 
-**Need to work with CSV files?** Check out [HappyCSV's free tools](https://happycsv.com) for merging, cleaning, converting, and more - all in your browser.
+**Need to work with CSV files?** Check out [HappyCSV's free tools](/) for merging, cleaning, converting, and more - all in your browser.

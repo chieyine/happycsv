@@ -24,7 +24,10 @@ export async function processInspect(context: ProcessingContext): Promise<boolea
         const firstRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, range, blankrows: false, raw: false });
         emit({ status: 'INSPECTED', headers: Array.isArray(firstRows[0]) ? firstRows[0].map(String) : [], preview: firstRows.slice(0, 21).map(row => Array.isArray(row) ? row.map(value => String(value ?? '')) : []), sheetNames });
       } else {
-        const result = Papa.parse<Row>(await readAsText(file), { header: true, preview: 1 });
+        const headSize = 256 * 1024;
+        const head = await file.slice(0, headSize).text();
+        const text = file.size > headSize && !/[\r\n]/.test(head) ? await readAsText(file) : head;
+        const result = Papa.parse<Row>(text, { header: true, preview: 1 });
         emit({ status: 'INSPECTED', headers: result.meta.fields || [] });
       }
 

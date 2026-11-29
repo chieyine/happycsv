@@ -16,7 +16,7 @@ const WORKFLOWS: Workflow[] = [
   { label: 'Understand', description: 'Profile and analyze', categories: ['Data Analysis'] },
 ];
 
-const POPULAR_SLUGS = ['merge-csv', 'excel-to-csv', 'remove-duplicates', 'csv-to-json', 'find-replace', 'split-large-file'];
+const POPULAR_SLUGS = ['csv-to-excel', 'merge-csv', 'excel-to-csv', 'remove-duplicates', 'csv-to-json', 'split-large-file'];
 
 export default function ToolFinder({ tools }: { tools: ToolConfig[] }) {
   const [query, setQuery] = useState('');
