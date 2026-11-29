@@ -485,3 +485,6 @@ const INDEXABLE_LANDING_PAGES = new Set(LANDING_PAGES.map(page => page.slug));
 
 export const isLandingPageIndexable = (page: LandingPageConfig) =>
   page.indexable !== false && INDEXABLE_LANDING_PAGES.has(page.slug);
+
+export const getLandingPagesForTool = (toolSlug: string) =>
+  LANDING_PAGES.filter((page) => isLandingPageIndexable(page) && page.toolSlug === toolSlug);

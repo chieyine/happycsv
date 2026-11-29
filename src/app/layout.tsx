@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and map files right inside your browser.",
   alternates: {
     canonical: '/',
+    types: {
+      'application/rss+xml': 'https://happycsv.com/rss.xml',
+    },
   },
   openGraph: {
     type: 'website',

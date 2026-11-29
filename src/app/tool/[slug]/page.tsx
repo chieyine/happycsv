@@ -1,7 +1,7 @@
 import ToolShellLoader from '@/components/ToolShellLoader';
 import { getPostBySlug } from '@/lib/blog';
 import { serializeJsonLd } from '@/lib/json-ld';
-import { getLandingPage, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
+import { getLandingPage, getLandingPagesForTool, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { getProblemPagesForTool } from '@/lib/problem-pages';
 import { getTool, TOOLS } from '@/lib/registry';
 import { getToolSEO } from '@/lib/seo-content';
@@ -123,6 +123,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
   const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
   const guidance = getToolGuidance(tool.slug, tool.description);
   const problemPages = getProblemPagesForTool(tool.slug);
+  const workflowPages = getLandingPagesForTool(tool.slug).filter((page) => page.slug !== slug);
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -315,6 +316,21 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               {seoContent.relatedArticles.filter(articleSlug => Boolean(getPostBySlug(articleSlug))).map((articleSlug) => {
                 return <RelatedArticleCard key={articleSlug} slug={articleSlug} />;
               })}
+            </div>
+          </article>
+        )}
+
+        {workflowPages.length > 0 && (
+          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
+            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-ink">Popular platform &amp; workflow shortcuts</h2>
+            <p className="mb-6 leading-7 text-muted">Jump into a tailored checklist and pitfall guide built around this tool.</p>
+            <div className="grid gap-4 md:grid-cols-2">
+              {workflowPages.map((page) => (
+                <Link key={page.slug} href={`/tool/${page.slug}`} className="rounded-xl border border-line p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
+                  <h3 className="font-semibold text-ink">{page.seo.h1Title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted">{page.seo.metaDescription}</p>
+                </Link>
+              ))}
             </div>
           </article>
         )}

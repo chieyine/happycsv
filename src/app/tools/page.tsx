@@ -1,4 +1,5 @@
 import { serializeJsonLd } from "@/lib/json-ld";
+import { isLandingPageIndexable, LANDING_PAGES } from "@/lib/landing-pages";
 import { ICON_MAP, TOOLS, type ToolCategory } from "@/lib/registry";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
@@ -46,6 +47,7 @@ export default function ToolsIndexPage() {
       name: tool.title,
     })),
   };
+  const workflowShortcuts = LANDING_PAGES.filter(isLandingPageIndexable);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
@@ -121,6 +123,42 @@ export default function ToolsIndexPage() {
           );
         })}
       </div>
+
+      {workflowShortcuts.length > 0 && (
+        <section className="mt-16 scroll-mt-24" aria-labelledby="platform-workflow-shortcuts">
+          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
+            <div>
+              <h2 id="platform-workflow-shortcuts" className="text-2xl font-semibold tracking-tight text-slate-900">
+                Platform &amp; Workflow Shortcuts
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Focused entry pages with platform checklists and common pitfalls for Shopify, Salesforce, HubSpot, QuickBooks, SQL, and bulk CSV cleanup.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              {workflowShortcuts.length} workflows
+            </span>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {workflowShortcuts.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  href={`/tool/${page.slug}`}
+                  className="group flex h-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-slate-800">{page.seo.h1Title}</span>
+                    <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-slate-500">
+                      {page.seo.metaDescription}
+                    </span>
+                  </span>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <footer className="mt-16 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
         <p className="font-semibold text-slate-800">Not sure where to start?</p>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { ARTICLE_TOPICS, getArticleTool } from '@/lib/article-config';
-import { isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
+import { getLandingPagesForTool, isLandingPageIndexable, LANDING_PAGES } from '@/lib/landing-pages';
 import { PROBLEM_PAGES } from '@/lib/problem-pages';
 import { TOOLS } from '@/lib/registry';
 import { getToolSEO, type ToolSEO } from '@/lib/seo-content';
@@ -87,6 +87,8 @@ describe('content integrity', () => {
     const seenTitles = new Set<string>();
 
     expect(LANDING_PAGES.length).toBe(42);
+    expect(getLandingPagesForTool('csv-to-excel').length).toBeGreaterThanOrEqual(8);
+    expect(getLandingPagesForTool('merge-csv').length).toBeGreaterThanOrEqual(2);
     for (const page of LANDING_PAGES) {
       expect(isLandingPageIndexable(page), `${page.slug} should be indexable`).toBe(true);
       const parentSeo = getToolSEO(page.toolSlug)!;
