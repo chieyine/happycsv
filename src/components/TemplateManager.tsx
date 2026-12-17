@@ -7,7 +7,6 @@ import {
 Check,
 FolderOpen,
 Save,
-Settings,
 Trash2,
 X
 } from "lucide-react";
@@ -152,15 +151,15 @@ export default function TemplateManager({
         {Object.keys(reusableOptions(currentOptions)).length > 0 && (
           <div className="relative">
             {isNaming ? (
-              <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg p-1 shadow-lg">
+              <div className="flex items-center gap-1 rounded-lg border border-ink bg-card p-1">
                 <input
                   type="text"
                   aria-label="Template name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Template name..."
+                  placeholder="Name them…"
                   maxLength={MAX_TEMPLATE_NAME_LENGTH}
-                  className="w-32 px-2 py-1 text-sm border-0 focus:ring-0 focus:outline-none"
+                  className="w-40 border-0 bg-transparent px-2 py-1.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-0"
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -177,7 +176,7 @@ export default function TemplateManager({
                   type="button"
                   onClick={handleSave}
                   aria-label="Save template"
-                  className="p-1 rounded hover:bg-emerald-50 text-emerald-600"
+                  className="rounded p-1.5 text-ink hover:bg-sunk"
                 >
                   <Check className="w-4 h-4" />
                 </button>
@@ -185,7 +184,7 @@ export default function TemplateManager({
                   type="button"
                   onClick={() => { setIsNaming(false); setNewName(''); }}
                   aria-label="Cancel template"
-                  className="p-1 rounded hover:bg-red-50 text-red-600"
+                  className="rounded p-1.5 text-muted hover:bg-sunk hover:text-ink"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -194,10 +193,10 @@ export default function TemplateManager({
               <button
                 type="button"
                 onClick={() => setIsNaming(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                className="btn btn-line h-10 px-3.5 text-sm"
               >
                 <Save className="w-4 h-4" />
-                Save Template
+                Save these settings
               </button>
             )}
           </div>
@@ -210,7 +209,7 @@ export default function TemplateManager({
               type="button"
               aria-expanded={showList}
               onClick={() => setShowList(!showList)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+              className="btn btn-line h-10 px-3.5 text-sm"
             >
               <FolderOpen className="w-4 h-4" />
               Load ({templates.length})
@@ -219,22 +218,21 @@ export default function TemplateManager({
             {/* Template List Dropdown */}
             {showList && (
               <div
-                className="anim-fade-in absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
+                className="anim-fade-in absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-lg border border-ink bg-card shadow-[4px_4px_0_rgb(var(--c-ink)/0.12)]"
               >
-                  <div className="p-2 text-xs font-bold text-slate-500 uppercase tracking-wide border-b border-slate-100">
-                    <Settings className="w-3 h-3 inline mr-1" />
-                    Saved Templates
+                  <div className="border-b border-line px-3 py-2 text-[13px] font-medium text-muted">
+                    Saved settings
                   </div>
                   <div className="max-h-48 overflow-y-auto">
                     {templates.map((template) => (
                       <div
                         key={template.id}
-                        className="flex items-center justify-between p-2 hover:bg-slate-50 group"
+                        className="group flex min-h-[44px] items-center justify-between border-b border-line px-1 last:border-b-0 hover:bg-sunk"
                       >
                         <button
                           type="button"
                           onClick={() => handleApply(template)}
-                          className="flex-1 text-left text-sm text-slate-700 hover:text-emerald-600"
+                          className="min-w-0 flex-1 truncate px-2 py-2 text-left text-sm text-ink"
                         >
                           {template.name}
                         </button>
@@ -242,9 +240,9 @@ export default function TemplateManager({
                           type="button"
                           onClick={() => handleDelete(template.id)}
                           aria-label={`Delete ${template.name}`}
-                          className="p-1 text-slate-500 hover:text-red-500 transition-all"
+                          className="rounded p-2 text-muted transition-colors hover:text-red-600"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}

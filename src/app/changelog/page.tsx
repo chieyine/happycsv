@@ -20,9 +20,9 @@ export default function ChangelogPage() {
         <h1 className="content-title">What’s new on HappyCSV</h1>
         <div className="mt-10 space-y-8">
           {updates.map((update) => (
-            <section key={update.title} className="border-l-2 border-[#9be15d] pl-5">
+            <section key={update.title} className="border-l-2 border-signal pl-5">
               <p className="text-sm font-semibold text-accent">{update.date}</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-[-0.04em] text-ink">{update.title}</h2>
+              <h2 className="mt-1 text-2xl font-semibold text-ink">{update.title}</h2>
               <p className="mt-2 text-lg leading-relaxed text-muted">{update.body}</p>
             </section>
           ))}

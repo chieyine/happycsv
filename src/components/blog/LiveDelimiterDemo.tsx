@@ -47,16 +47,16 @@ export default function LiveDelimiterDemo() {
   };
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3">
-        <p className="text-sm font-bold text-slate-800">Try it live — delimiter converter</p>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-sunk px-4 py-3">
+        <p className="text-sm font-semibold text-ink">Try it live — delimiter converter</p>
+        <span className="px-2.5 py-1 text-xs font-semibold text-ok">
           Runs in your browser
         </span>
       </div>
-      <div className="grid gap-4 p-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2">
         <div>
-          <label htmlFor="demo-input" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <label htmlFor="demo-input" className="mb-1 block text-xs font-semibold text-muted">
             Your data
           </label>
           <textarea
@@ -64,18 +64,18 @@ export default function LiveDelimiterDemo() {
             value={text}
             onChange={(event) => setText(event.target.value)}
             spellCheck={false}
-            className="h-40 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 font-mono text-xs text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            className="h-40 w-full resize-y rounded-lg border border-field bg-card p-3 font-mono text-xs text-ink outline-none focus:border-ink"
           />
         </div>
         <div>
-          <label htmlFor="demo-delimiter" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <label htmlFor="demo-delimiter" className="mb-1 block text-xs font-semibold text-muted">
             Current delimiter
           </label>
           <select
             id="demo-delimiter"
             value={delimiter}
             onChange={(event) => setDelimiter(event.target.value)}
-            className="mb-3 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+            className="mb-3 w-full rounded-lg border border-field bg-card px-3 py-2 text-sm outline-none focus:border-ink"
           >
             {DELIMITERS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -83,9 +83,9 @@ export default function LiveDelimiterDemo() {
               </option>
             ))}
           </select>
-          <div className="max-h-28 overflow-auto rounded-xl border border-slate-200">
+          <div className="max-h-28 overflow-auto rounded-lg border border-line" tabIndex={0} role="region" aria-label="Parsed table preview">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-sunk text-muted">
                 <tr>
                   {headers.map((header, index) => (
                     <th key={index} className="whitespace-nowrap px-2 py-1.5 font-semibold">{header || `(col ${index + 1})`}</th>
@@ -94,25 +94,25 @@ export default function LiveDelimiterDemo() {
               </thead>
               <tbody>
                 {rows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="border-t border-slate-100">
+                  <tr key={rowIndex} className="border-t border-line">
                     {row.map((cell, cellIndex) => (
-                      <td key={cellIndex} className="max-w-[140px] truncate whitespace-nowrap px-2 py-1.5 text-slate-600">{cell}</td>
+                      <td key={cellIndex} className="max-w-[140px] truncate whitespace-nowrap px-2 py-1.5 text-muted">{cell}</td>
                     ))}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-slate-500">{rows.length} row(s), {headers.length} column(s) detected.</p>
+          <p className="mt-2 text-xs text-muted">{rows.length} row(s), {headers.length} column(s) detected.</p>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-slate-100 bg-slate-50 px-4 py-3">
-        <p className="text-xs text-slate-500">Need full files? The real tools handle up to 100MB.</p>
+      <div className="flex items-center justify-between gap-3 border-t border-line bg-sunk px-4 py-3">
+        <p className="text-xs text-muted">Need full files? The real tools handle up to 100MB.</p>
         <button
           type="button"
           onClick={download}
           disabled={rows.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#10211f] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#24433d] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-paper transition hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Download className="h-3.5 w-3.5" />
           Download CSV

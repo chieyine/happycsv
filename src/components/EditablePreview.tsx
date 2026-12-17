@@ -198,11 +198,11 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
   };
 
   if (loading) {
-    return <div className={cn("p-6 text-center text-slate-500", className)}>Loading...</div>;
+    return <div className={cn("p-6 text-center text-muted", className)}>Loading...</div>;
   }
 
   if (error) {
-    return <div className={cn("p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl", className)}>{error}</div>;
+    return <div className={cn("border-l-2 border-amber-500 py-1 pl-4 text-sm text-ink", className)}>{error}</div>;
   }
 
   if (data.length === 0) return null;
@@ -212,15 +212,15 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
   return (
     <div className={cn("space-y-4", className)}>
       {/* Toolbar */}
-      <div className="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
-        <div className="flex items-center gap-2 text-sm">
-          <Edit3 className="w-4 h-4 text-emerald-500" />
-          <span className="font-medium text-slate-700">Edit Mode</span>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <Edit3 className="h-4 w-4 text-ink" aria-hidden="true" />
+          <span className="font-semibold text-ink">Click any cell to edit it</span>
           {edits.length > 0 && (
-            <span className="text-slate-500">• {edits.length} {edits.length === 1 ? 'change' : 'changes'}</span>
+            <span className="text-muted">· {edits.length} {edits.length === 1 ? 'change' : 'changes'}</span>
           )}
           {saved && (
-            <span className="flex items-center gap-1 text-emerald-700" role="status">
+            <span className="flex items-center gap-1 text-ok" role="status">
               <CheckCircle className="w-4 h-4" />
               {onSave ? 'Applied' : 'Downloaded'}
             </span>
@@ -232,7 +232,7 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
             <button
               type="button"
               onClick={handleUndo}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
+              className="btn btn-line h-10 px-3.5 text-sm"
             >
               <Undo className="w-4 h-4" />
               Undo
@@ -243,7 +243,7 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
             <button
               type="button"
               onClick={handleSaveFile}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 disabled:opacity-60"
+              className="btn btn-ink h-10 px-3.5 text-sm disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               {onSave ? 'Apply changes' : 'Download edited CSV'}
@@ -253,22 +253,22 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="overflow-x-auto rounded-lg border border-line bg-card">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="border-b border-ink/80 bg-sunk">
             <tr>
-              <th className="px-3 py-2 text-left text-xs font-bold text-slate-500 w-10">#</th>
+              <th className="w-10 px-3 py-2 text-left font-mono text-[12px] font-normal text-muted">#</th>
               {headers.map(h => (
-                <th key={h} className="px-3 py-2 text-left text-xs font-bold text-slate-500 truncate max-w-[200px]">
+                <th key={h} className="max-w-[200px] truncate px-3 py-2 text-left font-mono text-[13px] font-semibold text-ink">
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-line">
             {displayData.map((row, rowIndex) => (
-              <tr key={rowIndex} className="hover:bg-slate-50">
-                <td className="px-3 py-2 text-slate-500 text-xs">{rowIndex + 1}</td>
+              <tr key={rowIndex}>
+                <td className="px-3 py-2 font-mono text-[12px] text-muted">{rowIndex + 1}</td>
                 {headers.map(col => {
                   const isEditing = editingCell?.row === rowIndex && editingCell?.col === col;
                   const wasEdited = edits.some(e => e.row === rowIndex && e.col === col);
@@ -287,8 +287,8 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
                       }}
                       className={cn(
                         "px-3 py-2 cursor-pointer transition-colors max-w-[200px]",
-                        wasEdited && "bg-amber-50",
-                        !isEditing && "hover:bg-emerald-50"
+                        wasEdited && "bg-vermilion-50 shadow-[inset_2px_0_0_rgb(var(--c-accent))] dark:bg-vermilion-500/10",
+                        !isEditing && "hover:bg-sunk"
                       )}
                       onClick={() => !isEditing && handleCellClick(rowIndex, col)}
                     >
@@ -303,18 +303,18 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
                             onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) commitOpenEdit(); }}
                             data-cell-editor
                             autoFocus
-                            className="w-full px-2 py-1 text-sm border border-emerald-300 rounded focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+                            className="w-full min-w-[8rem] rounded border border-ink bg-card px-2 py-1 text-sm text-ink"
                           />
-                          <button type="button" onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-700 hover:bg-emerald-100 rounded">
+                          <button type="button" onClick={handleCellSave} aria-label="Save cell edit" className="rounded p-1.5 text-ink hover:bg-sunk">
                             <Save className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button type="button" onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-500 hover:bg-slate-100 rounded">
+                          <button type="button" onClick={handleCellCancel} aria-label="Cancel cell edit" className="rounded p-1.5 text-muted hover:bg-sunk hover:text-ink">
                             <X className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
                         <span className="truncate block" title={row[col]}>
-                          {row[col] || <span className="text-slate-500 italic">empty</span>}
+                          {row[col] || <span className="italic text-muted">empty</span>}
                         </span>
                       )}
                     </td>
@@ -326,7 +326,7 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
         </table>
         
         {data.length > 50 && (
-          <div className="p-3 bg-slate-50 text-center text-sm text-slate-500 border-t border-slate-200">
+          <div className="border-t border-line bg-sunk p-3 text-center text-sm text-muted">
             Editing the first 50 of {data.length} rows. Remaining rows are preserved in the download.
           </div>
         )}

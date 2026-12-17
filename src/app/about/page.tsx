@@ -14,7 +14,7 @@ export default function AboutPage() {
         <p className="content-kicker">About HappyCSV</p>
         <h1 className="content-title max-w-3xl">Practical data tools that keep your files on your own machine</h1>
         <div className="content-copy mt-8 max-w-3xl space-y-5 text-lg leading-relaxed">
-          <p>HappyCSV is built by <Link href="/authors/chieyine-nelson" className="text-emerald-700 underline">Chieyine Nelson</Link>, a medical doctor, full-stack software engineer, and AI/ML practitioner.</p>
+          <p>HappyCSV is built by <Link href="/authors/chieyine-nelson" className="link">Chieyine Nelson</Link>, a medical doctor, full-stack software engineer, and AI/ML practitioner.</p>
           <p>The platform started out of simple frustration: too many simple CSV and Excel jobs forced people to upload confidential client sheets or bank statements onto random web servers just to fix encoding, merge exports, or keep leading zeros intact.</p>
           <p>Everything in HappyCSV runs right inside your browser using JavaScript Web Workers and WebAssembly. That means your source spreadsheets stay on your device, with no sign-up walls or hidden upload queues.</p>
           <p>We also state clear file limits up front and explain exactly what each tool can and cannot repair before you export anything.</p>

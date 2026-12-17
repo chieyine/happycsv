@@ -9,5 +9,5 @@ export default function Field({ label, labelClassName, children, ...props }: HTM
     if (child.type === 'input' || child.type === 'select' || child.type === 'textarea') return cloneElement(child, { id });
     return child.props.children ? cloneElement(child, { children: connect(child.props.children) }) : child;
   });
-  return <div {...props}><label htmlFor={id} className={labelClassName || 'mb-2 block text-sm font-bold text-slate-700'}>{label}</label>{connect(children)}</div>;
+  return <div {...props}><label htmlFor={id} className={labelClassName || 'mb-2 block text-sm font-semibold text-ink'}>{label}</label>{connect(children)}</div>;
 }

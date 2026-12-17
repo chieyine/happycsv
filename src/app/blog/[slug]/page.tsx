@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return {};
 
   const url = `https://happycsv.com/blog/${slug}/`;
-  const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image`;
+  const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image/`;
 
   const title = /HappyCSV/i.test(post.title) ? post.title : `${post.title} | HappyCSV`;
 
@@ -81,19 +81,19 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   const recommendedTool = recommendedToolSlug ? getTool(recommendedToolSlug) : null;
 
   return (
-    <main className="min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
+    <main className="min-h-screen pb-8 pt-24 sm:pt-28">
       {/* JSON-LD Schema Markup */}
       <ArticleSchema post={post} slug={slug} />
       
-      <div className="mx-auto max-w-[1440px]">
+      <div className="wrap">
         {/* Breadcrumbs */}
         <Breadcrumbs title={post.title} slug={slug} />
         
-        <div className="grid gap-12 lg:grid-cols-[1fr_280px]">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-20">
           {/* Main Content */}
           <article className="min-w-0">
             {/* Header */}
-            <header className="mb-12 max-w-4xl">
+            <header className="mb-12 max-w-[46rem] border-b border-line pb-10">
               <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-muted">
 
                 {post.readTime && (
@@ -110,7 +110,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 <span>Published {published}</span>
                 {post.dateModified !== post.datePublished && <><span className="text-slate-400">•</span><span>Reviewed {modified}</span></>}
               </div>
-              <h1 className="text-4xl font-semibold leading-[1.02] tracking-[-0.065em] text-ink md:text-6xl">
+              <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] font-bold leading-[0.95] text-ink">
                 {post.title}
               </h1>
               <p className="mt-6 text-xl leading-8 text-muted">
@@ -119,7 +119,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             </header>
 
             {recommendedTool && (
-              <aside className="mb-8 flex flex-col gap-4 rounded-2xl border border-line bg-soft p-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between" aria-label="Recommended HappyCSV tool">
+              <aside className="mb-10 flex max-w-[46rem] flex-col gap-4 border-l-2 border-signal pl-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between" aria-label="Recommended HappyCSV tool">
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">Try it locally: {recommendedTool.title}</p>
                   <p className="mt-1">{capabilities[recommendedTool.action]?.details || recommendedTool.description}</p>
@@ -127,7 +127,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                 </div>
                 <Link
                   href={`/tool/${recommendedToolSlug}`}
-                  className="content-button-primary inline-flex shrink-0 items-center justify-center whitespace-nowrap text-sm"
+                  className="btn-ink shrink-0 whitespace-nowrap"
                 >
                   Open {recommendedTool.title} →
                 </Link>
@@ -135,21 +135,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             )}
 
             {/* Content */}
-            <div className="prose prose-lg prose-slate max-w-none 
-              prose-headings:font-bold prose-headings:scroll-mt-24
-              prose-h1:text-3xl prose-h2:text-2xl prose-h2:mt-12 prose-h2:mb-4
-              prose-h3:text-xl prose-h3:mt-8 prose-h3:mb-3
-              prose-a:text-accent hover:prose-a:text-ink
-              prose-a:no-underline hover:prose-a:underline
-              prose-code:text-accent prose-code:bg-soft
-              prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-              prose-code:before:content-none prose-code:after:content-none
-              prose-pre:bg-slate-900 prose-pre:text-slate-50
-              prose-strong:text-slate-900 prose-strong:font-bold
-              prose-ul:my-6 prose-ol:my-6
-              prose-li:my-2
-              prose-img:rounded-xl prose-img:shadow-md
-              prose-pre:overflow-x-auto">
+            <div className="prose-ledger prose prose-lg max-w-[46rem]">
               <ReactMarkdown 
                 remarkPlugins={[remarkGfm, [remarkHeadingIds, headings]]}
                 components={{
@@ -157,8 +143,9 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
                     const child = Children.toArray(children)[0];
                     if (isValidElement<{ className?: string }>(child) && child.props.className === 'language-happycsv-demo-delimiter') return <LiveDelimiterDemo />;
                     if (isValidElement<{ className?: string }>(child) && child.props.className === 'language-happycsv-demo-creator') return <LiveCsvCreator />;
-                    return <pre {...props}>{children}</pre>;
+                    return <pre {...props} tabIndex={0}>{children}</pre>;
                   },
+                  table: ({ children, node: _node, ...props }) => <table {...props} tabIndex={0}>{children}</table>,
                 }}
               >
                 {post.content}
@@ -169,26 +156,26 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
             <RelatedArticles currentPost={post} allPosts={allPosts} />
 
             {/* Footer / CTA */}
-            <div className="mt-16 pt-10 border-t border-slate-200">
-              <div className="rounded-[1.75rem] bg-soft p-8 text-center md:p-10">
-                <h3 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-ink">
+            <div className="mt-16 max-w-[46rem] border-t-2 border-ink pt-8">
+              <div>
+                <h3 className="mb-3 font-display text-[2rem] font-bold leading-none text-ink">
                   {recommendedTool ? `Use the ${recommendedTool.title}` : 'Continue with HappyCSV'}
                 </h3>
-                <p className="mx-auto mb-8 max-w-2xl text-lg text-muted">
+                <p className="mb-6 text-lg leading-8 text-muted">
                   {recommendedTool ? `${recommendedTool.description} Your file is processed locally in the browser.` : 'Choose a focused browser-based tool for the next step in your workflow.'}
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <div className="flex flex-wrap gap-3">
                   <Link 
                     href={recommendedToolSlug ? `/tool/${recommendedToolSlug}` : '/'}
-                    className="content-button-primary inline-flex items-center justify-center px-8 py-4"
+                    className="btn-ink"
                   >
                     {recommendedTool ? `Open ${recommendedTool.title}` : 'Browse HappyCSV tools'}
                   </Link>
                   <Link 
                     href="/blog"
-                    className="content-button-secondary inline-flex items-center justify-center px-8 py-4"
+                    className="btn-line"
                   >
-                    Back to Blog
+                    All articles
                   </Link>
                 </div>
               </div>

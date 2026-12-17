@@ -1,15 +1,15 @@
 "use client";
 
 import { cn } from '@/lib/utils';
-import { ArrowUpRight, FileSpreadsheet, Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, useRef } from 'react';
+import { Wordmark } from './Logo';
 import ThemeToggle from './ThemeToggle';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Workspace', match: (pathname: string | null) => pathname === '/' },
-  { href: '/tools', label: 'Tools', match: (pathname: string | null) => Boolean(pathname?.startsWith('/tools')) },
+    { href: '/tools', label: 'Tools', match: (pathname: string | null) => Boolean(pathname?.startsWith('/tools')) },
   { href: '/guides', label: 'Guides', match: (pathname: string | null) => Boolean(pathname?.startsWith('/guides')) },
   { href: '/fix', label: 'Error fixes', match: (pathname: string | null) => Boolean(pathname?.startsWith('/fix')) },
   { href: '/blog', label: 'Journal', match: (pathname: string | null) => Boolean(pathname?.startsWith('/blog')) },
@@ -37,32 +37,24 @@ export default function Navbar() {
   }, [mobileOpen]);
 
   return (
-    <nav
-      aria-label="Primary navigation"
-      className="site-nav fixed left-0 right-0 top-0 z-50 pointer-events-none"
-    >
-      <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between px-5 pointer-events-auto sm:px-8 lg:px-12">
-        <Link href="/" className="group flex items-center gap-3" aria-label="HappyCSV home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#10211f] text-[#b6ed76] shadow-sm transition-transform group-hover:-rotate-3">
-            <FileSpreadsheet className="h-5 w-5" strokeWidth={2.2} />
-          </span>
-          <span className="text-[1.1rem] font-bold tracking-[-0.04em] text-ink">Happy<span className="text-accent">CSV</span></span>
+    <nav aria-label="Primary navigation" className="site-nav fixed inset-x-0 top-0 z-50">
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <Link href="/" className="text-ink" aria-label="HappyCSV home">
+          <Wordmark />
         </Link>
 
-        <div className="flex items-center gap-1.5">
-          <div className="hidden items-center gap-1 md:flex">
+        <div className="flex items-center gap-1">
+          <div className="mr-3 hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.href} href={item.href} active={item.match(pathname)}>
                 {item.label}
               </NavLink>
             ))}
           </div>
-          <Link href="/tools" className="ml-2 hidden items-center sm:inline-flex gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">
-            All tools <ArrowUpRight className="h-4 w-4 text-[#b6ed76]" aria-hidden="true" />
+          <Link href="/#tool-finder" className="hidden h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm text-muted transition-colors hover:border-ink/40 hover:text-ink sm:inline-flex">
+            <Search className="h-4 w-4" aria-hidden="true" /> Find a tool
           </Link>
-          <div className="ml-1.5 pointer-events-auto">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
           <button
             ref={menuButtonRef}
             type="button"
@@ -70,20 +62,17 @@ export default function Navbar() {
             aria-controls="mobile-navigation-menu"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setMobileOpen((open) => !open)}
-            className="ml-1 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-400 hover:text-emerald-700 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink transition-colors hover:bg-sunk md:hidden"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div
-          id="mobile-navigation-menu"
-          className="pointer-events-auto border-t border-line bg-white px-5 py-4 shadow-lg md:hidden"
-        >
-          <div className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => {
+        <div id="mobile-navigation-menu" className="border-t border-line bg-paper md:hidden">
+          <div className="wrap flex flex-col py-2">
+            {[{ href: '/', label: 'Home', match: (p: string | null) => p === '/' }, ...NAV_ITEMS].map((item) => {
               const active = item.match(pathname);
               return (
                 <Link
@@ -92,8 +81,8 @@ export default function Navbar() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
-                    "rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors",
-                    active ? "bg-soft text-ink" : "text-muted hover:bg-paper hover:text-ink"
+                    "flex min-h-[48px] items-center border-b border-line font-display text-2xl font-bold last:border-0",
+                    active ? "text-accent" : "text-ink"
                   )}
                 >
                   {item.label}
@@ -113,7 +102,7 @@ function NavLink({ href, children, active, className }: { href: string, children
       href={href} 
       aria-current={active ? 'page' : undefined}
       data-active={active}
-      className={cn("site-nav-link rounded-full px-3 py-2 text-sm font-medium transition-all duration-200", className)}
+      className={cn("site-nav-link px-3 py-2 text-[15px] font-medium transition-colors", className)}
     >
       {children}
     </Link>

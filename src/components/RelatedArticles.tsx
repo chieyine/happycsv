@@ -55,32 +55,18 @@ export function RelatedArticles({
 
 function RelatedArticlesList({ posts }: { posts: BlogPost[] }) {
   return (
-    <div className="mt-16 pt-10 border-t border-slate-200">
-      <h3 className="text-2xl font-bold text-slate-900 mb-6">Related Articles</h3>
-      <div className="grid md:grid-cols-3 gap-6">
+    <div className="mt-16 max-w-[46rem]">
+      <h3 className="border-b-2 border-ink pb-2 text-sm font-semibold text-ink">Read next</h3>
+      <ul>
         {posts.map((post) => (
-          <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
-            className="group block p-6 bg-white border border-slate-200 rounded-xl hover:border-emerald-300 hover:shadow-md transition-all"
-          >
-            <h4 className="font-bold text-slate-900 mb-2 group-hover:text-emerald-600 transition-colors line-clamp-2">
-              {post.title}
-            </h4>
-            <p className="text-sm text-slate-600 line-clamp-2 mb-4">
-              {post.description}
-            </p>
-            {post.readTime && (
-              <div className="text-xs text-slate-500">
-                {post.readTime} min read
-              </div>
-            )}
-            <div className="mt-3 text-sm text-emerald-600 font-medium">
-              Read More →
-            </div>
-          </Link>
+          <li key={post.slug} className="border-b border-line">
+            <Link href={`/blog/${post.slug}`} className="group block py-4">
+              <span className="block font-display text-[1.45rem] font-bold leading-[1.1] text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{post.title}</span>
+              <span className="mt-1 line-clamp-2 block text-[15px] leading-6 text-muted">{post.description}</span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   );
 }

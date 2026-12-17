@@ -36,11 +36,11 @@ export function TableOfContents({ headings }: { headings: ArticleHeading[] }) {
 
   return (
     <nav className="sticky top-24 hidden lg:block" aria-label="Table of contents">
-      <div className="bg-slate-50 rounded-xl p-6 border border-slate-200">
-        <h4 className="text-sm font-bold text-slate-900 mb-4 uppercase tracking-wide">
-          On This Page
+      <div className="border-t-2 border-ink pt-4">
+        <h4 className="mb-3 text-sm font-semibold text-ink">
+          On this page
         </h4>
-        <ul className="space-y-2 text-sm">
+        <ul className="text-sm">
           {headings.map((heading) => (
             <li
               key={heading.id}
@@ -48,10 +48,10 @@ export function TableOfContents({ headings }: { headings: ArticleHeading[] }) {
             >
               <a
                 href={`#${heading.id}`}
-                className={`block py-1.5 border-l-2 pl-3 transition-all duration-200 ${
+                className={`-ml-px block border-l-2 py-1.5 pl-3 leading-5 transition-colors ${
                   activeId === heading.id
-                    ? 'border-emerald-500 text-emerald-600 font-semibold'
-                    : 'border-slate-300 text-slate-600 hover:text-emerald-600 hover:border-emerald-400'
+                    ? 'border-signal font-semibold text-ink'
+                    : 'border-line text-muted hover:border-ink/40 hover:text-ink'
                 }`}
                 onClick={(e) => {
                   e.preventDefault();

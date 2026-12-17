@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
           <h2 className="mt-8 mb-4 text-2xl font-bold text-slate-800">4. Questions</h2>
           <p>
-            If anything in this policy needs clarification, send a message via the <Link href="/contact" className="text-emerald-700 underline">contact page</Link>.
+            If anything in this policy needs clarification, send a message via the <Link href="/contact" className="link">contact page</Link>.
           </p>
 
           <div className="mt-12 border-t border-slate-200 pt-8 text-sm text-slate-500">

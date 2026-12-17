@@ -100,7 +100,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (loading) {
     return (
-      <div className={cn("flex items-center justify-center p-8 text-slate-500 bg-slate-50 rounded-lg border border-slate-200", className)}>
+      <div className={cn("flex items-center justify-center rounded-lg border border-line bg-sunk p-8 text-muted", className)}>
         <Loader2 className="w-5 h-5 animate-spin mr-2" />
         <span className="text-sm">Loading preview...</span>
       </div>
@@ -109,7 +109,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (error) {
     return (
-      <div className={cn("flex items-center p-4 text-red-600 bg-red-50 rounded-lg border border-red-200", className)}>
+      <div className={cn("flex items-center border-l-2 border-red-600 py-1 pl-4 text-red-700 dark:text-red-400", className)}>
         <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0" />
         <span className="text-sm">{error}</span>
       </div>
@@ -118,7 +118,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (data.length === 0) {
     return (
-      <div className={cn("flex items-center justify-center p-8 text-slate-500 bg-slate-50 rounded-lg border border-slate-200", className)}>
+      <div className={cn("flex items-center justify-center rounded-lg border border-line bg-sunk p-8 text-muted", className)}>
         <FileSpreadsheet className="w-5 h-5 mr-2" />
         <span className="text-sm">No data found in file.</span>
       </div>
@@ -133,21 +133,20 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   return (
     <div
-      className={cn("anim-fade-up w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm", className)}
+      className={cn("anim-fade-up w-full overflow-hidden rounded-lg border border-line bg-card", className)}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">File Preview</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+        <span className="font-mono text-[13px] text-ink">{file.name}</span>
         <div className="flex items-center gap-3">
-          {interactive && <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search preview rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview rows" className="w-28 bg-transparent outline-none placeholder:text-slate-400" /></label>}
-          <span className="text-xs text-slate-500">{file.name}</span>
+          {interactive && <label className="flex h-9 items-center gap-2 rounded-md border border-field bg-card px-2.5 text-sm text-muted focus-within:border-ink"><Search className="h-4 w-4" aria-hidden="true" /><span className="sr-only">Search preview rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview rows" className="w-40 bg-transparent text-ink outline-none placeholder:text-muted" /></label>}
         </div>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Preview of ${file.name}`}>
         <table className="w-full text-sm text-left">
-          <thead className="text-xs text-slate-500 uppercase bg-slate-50/50">
+          <thead className="bg-sunk text-ink">
             <tr>
               {headers.map((header, i) => (
-                <th key={i} className="px-4 py-3 font-medium border-b border-slate-100 whitespace-nowrap">
+                <th key={i} className="whitespace-nowrap border-b border-ink/80 px-4 py-2.5 font-mono text-[12px] font-semibold">
                   {header || `Column ${i + 1}`}
                 </th>
               ))}
@@ -155,9 +154,9 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
           </thead>
           <tbody>
             {visibleRows.map((row, i) => (
-              <tr key={i} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
+              <tr key={i} className="border-b border-line last:border-0">
                 {row.map((cell, j) => (
-                  <td key={j} className="px-4 py-2.5 text-slate-600 whitespace-nowrap max-w-[200px] truncate">
+                  <td key={j} className="max-w-[200px] truncate whitespace-nowrap px-4 py-2 text-ink">
                     {cell}
                   </td>
                 ))}
@@ -166,10 +165,10 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
           </tbody>
         </table>
       </div>
-      {interactive && search && <div className="border-t border-slate-200 bg-emerald-50 px-4 py-2 text-center text-xs text-emerald-700">Showing {visibleRows.length} matching row(s)</div>}
+      {interactive && search && <div className="border-t border-line bg-sunk px-4 py-2 text-center text-[13px] text-ink">Showing {visibleRows.length} matching row(s)</div>}
       {rows.length >= maxRows && (
-        <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
-          <span className="text-xs text-slate-500 italic">Preview limited to the first {maxRows} rows{interactive ? "; search covers these rows only" : ""}</span>
+        <div className="border-t border-line bg-sunk px-4 py-2 text-center">
+          <span className="text-[13px] text-muted">Preview limited to the first {maxRows} rows{interactive ? "; search covers these rows only" : ""}</span>
         </div>
       )}
     </div>

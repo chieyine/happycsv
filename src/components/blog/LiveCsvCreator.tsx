@@ -106,14 +106,14 @@ export default function LiveCsvCreator() {
   return (
     <section
       aria-label="Interactive CSV File Creator"
-      className="my-8 rounded-2xl border border-slate-200 bg-slate-50/80 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/70 sm:p-6"
+      className="my-8 rounded-lg border border-line bg-sunk p-5 sm:p-6"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-            Interactive CSV Builder
+          <p className="text-xs font-semibold text-accent">
+            Try it here
           </p>
-          <h3 className="mt-0.5 text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="mt-0.5 text-lg font-semibold text-ink">
             Create &amp; Download a CSV File in Your Browser
           </h3>
         </div>
@@ -122,7 +122,7 @@ export default function LiveCsvCreator() {
             type="button"
             onClick={addRow}
             disabled={rows.length >= MAX_ROWS}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add row ({rows.length}/{MAX_ROWS})
@@ -131,7 +131,7 @@ export default function LiveCsvCreator() {
             type="button"
             onClick={addColumn}
             disabled={headers.length >= MAX_COLS}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-sunk disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add column ({headers.length}/{MAX_COLS})
@@ -139,7 +139,7 @@ export default function LiveCsvCreator() {
           <button
             type="button"
             onClick={resetSample}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-muted transition hover:bg-sunk"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
@@ -147,10 +147,10 @@ export default function LiveCsvCreator() {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+      <div className="overflow-x-auto rounded-lg border border-line bg-card">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-slate-200 bg-slate-100/80 dark:border-slate-800 dark:bg-slate-900">
+            <tr className="border-b border-line bg-sunk">
               {headers.map((header, colIdx) => (
                 <th key={`header-${colIdx}`} className="min-w-[8.5rem] p-2">
                   <div className="flex items-center gap-1">
@@ -160,14 +160,14 @@ export default function LiveCsvCreator() {
                       onChange={(e) => updateHeader(colIdx, e.target.value)}
                       aria-label={`Column ${colIdx + 1} header`}
                       placeholder={`Column ${colIdx + 1}`}
-                      className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      className="w-full rounded-md border border-field bg-card px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none"
                     />
                     {headers.length > 2 && (
                       <button
                         type="button"
                         onClick={() => removeColumn(colIdx)}
                         aria-label={`Remove column ${colIdx + 1}`}
-                        className="rounded p-1 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                        className="rounded p-1 text-muted transition hover:bg-sunk hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -175,14 +175,14 @@ export default function LiveCsvCreator() {
                   </div>
                 </th>
               ))}
-              <th className="w-10 p-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <th className="w-10 p-2 text-center text-xs font-semibold text-muted">
                 Row
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+          <tbody className="divide-y divide-line">
             {rows.map((row, rowIdx) => (
-              <tr key={`row-${rowIdx}`} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+              <tr key={`row-${rowIdx}`} className="hover:bg-sunk">
                 {headers.map((_, colIdx) => (
                   <td key={`cell-${rowIdx}-${colIdx}`} className="p-2">
                     <input
@@ -191,7 +191,7 @@ export default function LiveCsvCreator() {
                       onChange={(e) => updateCell(rowIdx, colIdx, e.target.value)}
                       aria-label={`Row ${rowIdx + 1}, ${headers[colIdx] || `Column ${colIdx + 1}`}`}
                       placeholder="Enter value…"
-                      className="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-amber-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full rounded-md border border-field bg-card px-2.5 py-1.5 text-xs text-ink focus:border-ink focus:outline-none"
                     />
                   </td>
                 ))}
@@ -201,7 +201,7 @@ export default function LiveCsvCreator() {
                     onClick={() => removeRow(rowIdx)}
                     disabled={rows.length <= 1}
                     aria-label={`Remove row ${rowIdx + 1}`}
-                    className="rounded p-1 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                    className="rounded p-1 text-muted transition hover:bg-sunk hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -214,12 +214,12 @@ export default function LiveCsvCreator() {
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="flex items-center gap-2 text-xs font-medium text-ink">
             <span>Delimiter:</span>
             <select
               value={delimiter}
               onChange={(e) => setDelimiter(e.target.value as DelimiterChoice)}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="rounded-lg border border-field bg-card px-2.5 py-1.5 text-xs font-semibold text-ink"
             >
               <option value=",">Comma (,)</option>
               <option value=";">Semicolon (;)</option>
@@ -227,12 +227,12 @@ export default function LiveCsvCreator() {
             </select>
           </label>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
             <input
               type="checkbox"
               checked={includeBom}
               onChange={(e) => setIncludeBom(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 accent-amber-500"
+              className="h-4 w-4 rounded border-line accent-[rgb(var(--c-accent))]"
             />
             <span>Add UTF-8 BOM (Windows Excel safe)</span>
           </label>
@@ -242,11 +242,11 @@ export default function LiveCsvCreator() {
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-sunk"
           >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
                 Copied CSV
               </>
             ) : (
@@ -259,7 +259,7 @@ export default function LiveCsvCreator() {
           <button
             type="button"
             onClick={handleDownload}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-amber-400"
+            className="btn btn-signal h-10 px-4 text-sm"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Download my-data.csv
@@ -268,21 +268,21 @@ export default function LiveCsvCreator() {
       </div>
 
       <div className="mt-4">
-        <p className="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+        <p className="mb-1.5 text-xs font-semibold text-muted">
           Live Raw CSV Output (auto-quotes commas &amp; prevents spreadsheet formula injection)
         </p>
-        <pre className="max-h-40 overflow-auto rounded-xl border border-slate-200 bg-slate-900 p-3 font-mono text-xs text-slate-100 dark:border-slate-800">
+        <pre tabIndex={0} aria-label="CSV output" className="max-h-40 overflow-auto rounded-lg border border-line bg-ink p-3 font-mono text-xs text-paper">
           <code>{csvPreview}</code>
         </pre>
       </div>
 
-      <p className="mt-3 text-xs text-slate-600 dark:text-slate-400">
+      <p className="mt-3 text-xs text-muted">
         Need to convert an existing spreadsheet or edit a file up to 100 MB? Open{' '}
-        <Link href="/tool/csv-editor/" className="font-semibold text-amber-700 underline dark:text-amber-400">
+        <Link href="/tool/csv-editor/" className="font-semibold text-accent underline">
           CSV Editor
         </Link>{' '}
         or{' '}
-        <Link href="/tool/csv-to-excel/" className="font-semibold text-amber-700 underline dark:text-amber-400">
+        <Link href="/tool/csv-to-excel/" className="font-semibold text-accent underline">
           CSV to Excel
         </Link>
         .
