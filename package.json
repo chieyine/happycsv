@@ -13,7 +13,7 @@
     "audit:seo": "node scripts/audit-seo.mjs",
     "indexnow:submit": "node scripts/submit-indexnow.mjs",
     "indexnow:preview": "node scripts/submit-indexnow.mjs --dry-run",
-    "verify": "npm run lint && npm run typecheck && npm run assets:check && npm run host:check && npm run build && npm run audit:seo",
+    "verify": "npm run lint && npm run typecheck && npm run assets:check && npm run host:check && npm run dates:check && npm run build && npm run audit:seo",
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
@@ -21,7 +21,9 @@
     "assets:sync": "node scripts/sync-assets.mjs",
     "assets:check": "node scripts/sync-assets.mjs --check",
     "host:sync": "node scripts/sync-host-config.mjs",
-    "host:check": "node scripts/sync-host-config.mjs --check"
+    "host:check": "node scripts/sync-host-config.mjs --check",
+    "dates:sync": "node scripts/sync-content-dates.mjs",
+    "dates:check": "node scripts/sync-content-dates.mjs --check"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
