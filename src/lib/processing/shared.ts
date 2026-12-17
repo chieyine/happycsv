@@ -23,7 +23,7 @@ export const escapeSqlValue = (value: unknown, dialect: SqlDialect = 'ansi'): st
 export const escapeCodeString = (value: unknown): string => String(value ?? '')
   .replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 export const evaluateArithmetic = (expression: string): number => {
-  const tokens = expression.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
+  const tokens = expression.match(/\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[()+\-*/]/g) || [];
   if (tokens.join('') !== expression.replace(/\s+/g, '')) throw new Error('Formula contains unsupported characters.');
   let index = 0;
   const parsePrimary = (): number => {
@@ -34,7 +34,9 @@ export const evaluateArithmetic = (expression: string): number => {
   };
   const parseTerm = (): number => { let value = parsePrimary(); while (tokens[index] === '*' || tokens[index] === '/') { const op = tokens[index++]; const rhs = parsePrimary(); value = op === '*' ? value * rhs : value / rhs; } return value; };
   const parseExpression = (): number => { let value = parseTerm(); while (tokens[index] === '+' || tokens[index] === '-') { const op = tokens[index++]; const rhs = parseTerm(); value = op === '+' ? value + rhs : value - rhs; } return value; };
-  const result = parseExpression(); if (index !== tokens.length || !Number.isFinite(result)) throw new Error('Invalid formula.'); return result;
+  const result = parseExpression(); if (index !== tokens.length) throw new Error('Invalid formula.');
+  // Division by zero and overflow are per-row outcomes, not formula errors: callers decide.
+  return result;
 };
 export const sanitizeXmlTag = (value: string, used: Set<string>): string => {
   let tag = value.normalize('NFKC').replace(/[^A-Za-z0-9_.-]/g, '_');
@@ -60,3 +62,41 @@ export const toIcsDate = (value: unknown): string => {
 export const escapeIcs = (value: unknown): string => String(value ?? '')
   .replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
 
+
+/**
+ * Re-indent or minify JSON text without parsing values into JS numbers, which would round
+ * 12345678901234567890 and rewrite 1.10 as 1.1. The text must already be valid JSON.
+ */
+export function reformatJson(text: string, indent: number): string {
+  JSON.parse(text);
+  const source = text.replace(/^﻿/, '');
+  const out: string[] = [];
+  const pad = (level: number) => (indent ? '\n' + ' '.repeat(indent * level) : '');
+  let level = 0;
+  for (let index = 0; index < source.length; index++) {
+    const char = source[index];
+    if (char === '"') {
+      let end = index + 1;
+      while (source[end] !== '"') end += source[end] === '\\' ? 2 : 1;
+      out.push(source.slice(index, end + 1));
+      index = end;
+    } else if (char === '{' || char === '[') {
+      let next = index + 1;
+      while (/\s/.test(source[next] || '')) next++;
+      const close = char === '{' ? '}' : ']';
+      if (source[next] === close) { out.push(char + close); index = next; continue; }
+      level++;
+      out.push(char + pad(level));
+    } else if (char === '}' || char === ']') {
+      level--;
+      out.push(pad(level) + char);
+    } else if (char === ',') {
+      out.push(',' + pad(level));
+    } else if (char === ':') {
+      out.push(indent ? ': ' : ':');
+    } else if (!/\s/.test(char)) {
+      out.push(char);
+    }
+  }
+  return out.join('');
+}

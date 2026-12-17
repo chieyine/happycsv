@@ -15,8 +15,10 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
       "@id": "https://happycsv.com/authors/chieyine-nelson/#person",
       "url": "https://happycsv.com/authors/chieyine-nelson/"
     },
+    "image": [`https://happycsv.com/blog/${slug}/opengraph-image`],
     "publisher": {
       "@type": "Organization",
+      "@id": "https://happycsv.com/#organization",
       "name": "HappyCSV",
       "logo": {
         "@type": "ImageObject",

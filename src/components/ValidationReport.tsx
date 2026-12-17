@@ -248,9 +248,9 @@ export default function ValidationReport({ file, className }: ValidationReportPr
   if (!result) return null;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'from-emerald-500 to-green-600';
-    if (score >= 60) return 'from-amber-500 to-orange-600';
-    return 'from-red-500 to-rose-600';
+    if (score >= 80) return 'from-emerald-700 to-green-800';
+    if (score >= 60) return 'from-amber-700 to-orange-800';
+    return 'from-red-700 to-rose-800';
   };
 
   const getScoreLabel = (score: number) => {
@@ -268,7 +268,7 @@ export default function ValidationReport({ file, className }: ValidationReportPr
       {/* Score Card */}
       <div className={cn("bg-gradient-to-r p-4 rounded-xl text-white flex items-center justify-between", getScoreColor(result.score))}>
         <div className="flex items-center gap-3">
-          <Zap className="w-6 h-6" />
+          <Zap className="w-6 h-6" aria-hidden="true" />
           <div>
             <div className="font-bold text-lg">Data Quality Score</div>
             <div className="text-sm opacity-90">{getScoreLabel(result.score)}</div>
@@ -294,7 +294,7 @@ export default function ValidationReport({ file, className }: ValidationReportPr
             style={{ animationDelay: `${index * 60}ms` }}
           >
             {/* Icon */}
-            {issue.type === 'error' && <XCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />}
+            {issue.type === 'error' && <XCircle className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" />}
             {issue.type === 'warning' && <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />}
             {issue.type === 'info' && <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />}
             

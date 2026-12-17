@@ -6,6 +6,7 @@ import { getProblemPagesForTool } from '@/lib/problem-pages';
 import { getTool, TOOLS } from '@/lib/registry';
 import { getToolSEO } from '@/lib/seo-content';
 import { getToolGuidance } from '@/lib/tool-guidance';
+import { getNextTools } from '@/lib/related-tools';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -171,7 +172,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         </p>
       </div>
 
-      <ToolShellLoader tool={tool} />
+      <ToolShellLoader tool={tool} nextTools={getNextTools(tool)} />
 
       {/* SEO CONTENT SECTIONS */}
       <div className="mx-auto mt-16 max-w-4xl space-y-10 px-5 sm:mt-20 sm:px-8 lg:px-0">

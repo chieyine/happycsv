@@ -35,9 +35,9 @@ export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
       />
       <nav className="text-sm text-slate-600 mb-6" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-emerald-600 transition-colors">Home</Link>
-        <span className="mx-2 text-slate-400">/</span>
+        <span className="mx-2 text-slate-500">/</span>
         <Link href="/blog" className="hover:text-emerald-600 transition-colors">Blog</Link>
-        <span className="mx-2 text-slate-400">/</span>
+        <span className="mx-2 text-slate-500">/</span>
         <span className="text-slate-900 font-medium">{title}</span>
       </nav>
     </>

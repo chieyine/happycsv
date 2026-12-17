@@ -1,10 +1,33 @@
-const CACHE_NAME = 'happycsv-static-v1';
+// Bump VERSION when caching rules change; old caches are deleted on activate.
+const VERSION = 'v2';
+const PAGES_CACHE = `happycsv-pages-${VERSION}`;
+const IMMUTABLE_CACHE = `happycsv-immutable-${VERSION}`;
+const ASSETS_CACHE = `happycsv-assets-${VERSION}`;
+const CURRENT_CACHES = [PAGES_CACHE, IMMUTABLE_CACHE, ASSETS_CACHE];
 const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/icon.png'];
+const MAX_PAGES = 60;
+const MAX_IMMUTABLE = 300;
+
+const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · HappyCSV</title><style>body{font-family:system-ui,sans-serif;background:#f5f7f4;color:#10211f;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}main{max-width:28rem;text-align:center}a{color:#2f7d57;font-weight:600}</style></head><body><main><h1>You are offline</h1><p>This page has not been saved on this device yet. Tools you have opened before still work offline.</p><p><a href="/">Open the workspace</a></p></main></body></html>`;
+
+const trim = async (cacheName, max) => {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((key) => cache.delete(key)));
+};
+
+const store = (cacheName, request, response, max) => {
+  if (!response || !response.ok || response.type !== 'basic') return;
+  const copy = response.clone();
+  caches.open(cacheName)
+    .then((cache) => cache.put(request, copy))
+    .then(() => (max ? trim(cacheName, max) : undefined))
+    .catch(() => undefined);
+};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
+    caches.open(PAGES_CACHE)
       .then((cache) => cache.addAll(PRECACHE_URLS))
       .catch(() => undefined)
       .then(() => self.skipWaiting())
@@ -13,15 +36,8 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith('happycsv-static-') && key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
-      )
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('happycsv-') && !CURRENT_CACHES.includes(key)).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,42 +50,44 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/_vercel/')) return;
 
+  // Pages: network first, then the saved copy, then a dedicated offline page.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          return cached || (await caches.match('/')) || Response.error();
-        })
+        .then((response) => { store(PAGES_CACHE, request, response, MAX_PAGES); return response; })
+        .catch(async () => (await caches.match(request, { ignoreSearch: true }))
+          || new Response(OFFLINE_HTML, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }))
     );
     return;
   }
 
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
+  // Content-hashed build output never changes: cache first.
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+        store(IMMUTABLE_CACHE, request, response, MAX_IMMUTABLE);
+        return response;
+      }))
+    );
+    return;
+  }
+
+  // Unhashed assets (OCR runtime, samples, icons): serve the saved copy, refresh it in the background.
+  const isUnhashedAsset =
     url.pathname.startsWith('/samples/') ||
     url.pathname.startsWith('/tesseract/') ||
     url.pathname === '/icon.png' ||
     url.pathname === '/favicon.svg';
 
-  if (isStaticAsset) {
+  if (isUnhashedAsset) {
     event.respondWith(
       caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
-          }
-          return response;
-        });
+        const network = fetch(request).then((response) => { store(ASSETS_CACHE, request, response); return response; });
+        if (cached) {
+          event.waitUntil(network.catch(() => undefined));
+          return cached;
+        }
+        return network;
       })
     );
   }

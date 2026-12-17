@@ -53,7 +53,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                       <option value="" disabled>Select a column</option>
                       {headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                   </div>
                 </Field>
               )}
@@ -196,7 +196,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                       >
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <div>
@@ -226,7 +226,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                       >
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <Field label={<>Condition</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -246,7 +246,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                         <option value="empty">Is empty</option>
                         <option value="notempty">Is not empty</option>
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   {options.operator !== 'empty' && options.operator !== 'notempty' && (
@@ -320,7 +320,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                         <option value="">Select column...</option>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <Field label={<>Column Field (Spread)</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -330,7 +330,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                         <option value="">Select column...</option>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <Field label={<>Value Field (Aggregate)</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -340,7 +340,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                         <option value="">Select column...</option>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <Field label={<>Aggregation Function</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -353,7 +353,7 @@ export default function TableOptions({ tool, options, setOptions, headers, secon
                         <option value="min">Minimum</option>
                         <option value="max">Maximum</option>
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                 </div>

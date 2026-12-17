@@ -1,4 +1,5 @@
 import { isFormulaLikeValue, safeUnparse } from '@/lib/export-safety';
+import { csvParseError, singleColumnDelimiter } from '@/lib/csv';
 import type { Row } from '@/lib/tools/types';
 import Papa from 'papaparse';
 import { generatedColumns } from './columns';
@@ -10,9 +11,14 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
   const { action, files, options, parseFile, readAsText, emit } = context;
   if (action === 'CSV_DIAGNOSTIC') {
       const file = files[0];
+      // File.text() silently strips a BOM and replaces invalid bytes, so inspect the raw bytes.
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const hasBom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+      let validUtf8 = true;
+      try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { validUtf8 = false; }
       const text = await readAsText(file);
       const withoutBom = text.replace(/^\uFEFF/, '');
-      const parsed = Papa.parse<string[]>(withoutBom, { skipEmptyLines: 'greedy' });
+      const parsed = Papa.parse<string[]>(withoutBom, { skipEmptyLines: 'greedy', delimiter: singleColumnDelimiter(withoutBom) });
       const delimiter = parsed.meta.delimiter;
       const rows = parsed.data as string[][];
       const header = rows[0] || [];
@@ -32,8 +38,8 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
       const report = {
         fileName: file.name,
         fileSize: file.size,
-        encoding: text.startsWith('\uFEFF') ? 'UTF-8 with BOM' : 'UTF-8 or compatible text',
-        delimiter: delimiter === '\t' ? 'tab' : delimiter,
+        encoding: !validUtf8 ? 'Not valid UTF-8 (likely Windows-1252 or Latin-1)' : hasBom ? 'UTF-8 with BOM' : 'UTF-8',
+        delimiter: delimiter === '\t' ? 'tab' : header.length <= 1 ? 'none (single column)' : delimiter,
         lineEnding: text.includes('\r\n') ? 'CRLF' : text.includes('\r') ? 'CR' : 'LF',
         rowCount: dataRows.length,
         columnCount: header.length,
@@ -46,7 +52,8 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
           ...(mismatchedRows ? ['Repair rows with inconsistent column counts.'] : []),
           ...(duplicateHeaders.length ? ['Rename duplicate headers before importing.'] : []),
           ...(emptyHeaders ? ['Add names to empty header cells.'] : []),
-          ...(!text.startsWith('\uFEFF') ? [] : ['Remove the UTF-8 BOM only if your target system cannot read it.']),
+          ...(!validUtf8 ? ['Convert the file to UTF-8 (Fix Encoding) so accented characters survive.'] : []),
+          ...(hasBom ? ['Remove the UTF-8 BOM only if your target system cannot read it.'] : []),
         ],
       };
       emit({ status: 'DONE', blob: new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), fileName: 'csv-diagnostic.json', message: `${report.rowCount} rows, ${report.columnCount} columns, ${report.mismatchedRows} malformed row(s).` });
@@ -110,8 +117,9 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
 
   if (action === 'CSV_DUPLICATE_COLUMNS') {
       const text = (await readAsText(files[0])).replace(/^\uFEFF/, '');
-      const firstRow = Papa.parse<string[]>(text, { preview: 1, skipEmptyLines: false });
-      if (firstRow.errors.length) throw new Error(`Could not read the CSV header: ${firstRow.errors[0].message}`);
+      const firstRow = Papa.parse<string[]>(text, { preview: 1, skipEmptyLines: false, delimiter: singleColumnDelimiter(text) });
+      const headerError = csvParseError(firstRow.errors);
+      if (headerError) throw new Error(`Could not read the CSV header: ${headerError}`);
       const headers = (firstRow.data[0] || []).map((header) => String(header ?? ''));
       const normalized = headers.map((header) => String(header ?? '').trim().toLowerCase());
       const duplicateHeaders = Array.from(new Set(normalized.filter((header, index) => header && normalized.indexOf(header) !== index)));
@@ -123,10 +131,11 @@ export async function processAnalysis(context: ProcessingContext): Promise<boole
 
   if (action === 'VALIDATE_CSV') {
       const text = await readAsText(files[0]);
-      const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: true });
+      const result = Papa.parse<Row>(text, { header: true, skipEmptyLines: 'greedy', delimiter: singleColumnDelimiter(text) });
       const issues: string[] = [];
+      // Field-count problems are reported once, by the column check below.
       result.errors
-        .filter((e) => e.code !== 'UndetectableDelimiter')
+        .filter((e) => e.code !== 'UndetectableDelimiter' && e.code !== 'TooFewFields' && e.code !== 'TooManyFields')
         .forEach((e) => issues.push(`Row ${typeof e.row === 'number' ? e.row + 2 : '?'}: ${e.message}`));
       const headers = result.meta.fields || [];
       const data = result.data;

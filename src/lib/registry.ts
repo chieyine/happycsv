@@ -1024,7 +1024,7 @@ const definitions: ToolConfig[] = [
     slug: "redact-patterns",
     title: "Redact Sensitive Data",
     seoTitle: "Redact SSN Credit Cards | HappyCSV",
-    description: "Automatically redact SSNs, credit card numbers, and other patterns.",
+    description: "Automatically redact emails, phone numbers, SSNs, and Luhn-valid credit card numbers.",
     icon: 'EyeOff',
     accepts: { 'text/csv': ['.csv'] },
     action: "REDACT",

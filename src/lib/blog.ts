@@ -75,8 +75,8 @@ export function getAllPosts(): BlogPost[] {
         const post = parsePost(slug, fileContents);
         return [post];
       } catch (error) {
-        console.warn(`[blog] Skipping unreadable post "${slug}":`, error instanceof Error ? error.message : error);
-        return [];
+        // Fail loudly: silently dropping a post removes it from the build, sitemap and RSS while old links 404.
+        throw new Error(`[blog] Invalid post "${slug}": ${error instanceof Error ? error.message : String(error)}`);
       }
     });
 

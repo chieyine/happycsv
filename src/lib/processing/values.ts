@@ -25,7 +25,8 @@ export function isoTimestamp(value: unknown): Date | null {
   return Number.isFinite(date.getTime()) ? date : null;
 }
 export function standardizeDateValue(value: unknown): unknown {
-  return isoDate(value) || isoTimestamp(value)?.toISOString().slice(0, 10) || value;
+  // Keep the calendar date as written; converting to UTC would shift late-evening times to the next day.
+  return isoDate(value) || (isoTimestamp(value) ? String(value).trim().slice(0, 10) : null) || value;
 }
 export function inferColumnType(values: unknown[]): 'string' | 'number' | 'boolean' {
   const nonEmpty = values.filter((value) => value !== null && value !== undefined && String(value).trim() !== '');

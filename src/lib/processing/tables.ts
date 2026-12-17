@@ -478,8 +478,10 @@ export async function processTables(context: ProcessingContext): Promise<boolean
           newRow[outputColumn] = !d ? '' : Math.floor(d.getTime() / 1000);
         } else {
           const ts = strictNumber(val);
-          const date = new Date(ts * 1000);
-          newRow[outputColumn] = Number.isFinite(ts) && !isNaN(date.getTime()) ? date.toISOString() : '';
+          // 13-digit values are milliseconds; 10-digit values are seconds.
+          const date = new Date(Math.abs(ts) >= 1e11 ? ts : ts * 1000);
+          const year = date.getUTCFullYear();
+          newRow[outputColumn] = Number.isFinite(ts) && !isNaN(date.getTime()) && year >= 0 && year <= 9999 ? date.toISOString() : '';
         }
         return newRow;
       });
@@ -577,7 +579,7 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       if (Number.isFinite(value)) group.get(columnKey)!.push(value); else excluded++;
       assertTableSize(groups.size, columns.size + 1);
     }
-    const keys = [...columns].sort(); const names = generatedColumns([rowField], keys);
+    const keys = [...columns].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); const names = generatedColumns([rowField], keys);
     const output = [...groups].map(([key, group]) => {
       const row: Row = { [rowField]: key };
       keys.forEach((column, index) => {
@@ -634,21 +636,30 @@ export async function processTables(context: ProcessingContext): Promise<boolean
     const { data, headers } = await parseFile(files[0]);
     const requestedName = String(newColumnName ?? '').trim() || 'calculated';
     const outputColumn = generatedColumns(headers, [requestedName])[0];
-    const processed = data.map((row, index) => {
+    // Validate the formula once so syntax errors are reported up front, not per row.
+    for (const [, name] of formula.matchAll(/\[([^\]]+)\]/g)) if (!headers.includes(name)) throw new Error('Unknown formula column: ' + name);
+    evaluateArithmetic(formula.replace(/\[([^\]]+)\]/g, '(1)'));
+    let blankRows = 0;
+    const processed = data.map((row) => {
+      let missing = false;
       const expression = formula.replace(/\[([^\]]+)\]/g, (_, name: string) => {
-        if (!headers.includes(name)) throw new Error('Unknown formula column: ' + name);
         const value = strictNumber(row[name]);
-        if (!Number.isFinite(value)) throw new Error('Row ' + (index + 2) + ', ' + name + ': a formula input is blank, non-numeric, or an identifier.');
+        if (!Number.isFinite(value)) { missing = true; return '(0)'; }
         return '(' + String(value) + ')';
       });
-      return { ...row, [outputColumn]: evaluateArithmetic(expression) };
+      const result = missing ? NaN : evaluateArithmetic(expression);
+      if (!Number.isFinite(result)) blankRows++;
+      return { ...row, [outputColumn]: Number.isFinite(result) ? result : '' };
     });
-    emit({ status: 'DONE', blob: new Blob([safeUnparse(processed, { columns: [...headers, outputColumn] })], { type: 'text/csv' }), fileName: 'calculated.csv', message: 'Result column: ' + outputColumn });
+    const note = blankRows ? ` ${blankRows.toLocaleString()} row(s) left blank (blank or non-numeric inputs, or division by zero).` : '';
+    emit({ status: 'DONE', blob: new Blob([safeUnparse(processed, { columns: [...headers, outputColumn] })], { type: 'text/csv' }), fileName: 'calculated.csv', message: 'Result column: ' + outputColumn + '.' + note });
     return true;
   }
 
   if (action === 'CURRENCY_CONVERT') {
-      const { column, rate = 1, fromCurrency = 'USD', toCurrency = 'EUR' } = options || {};
+      const { column, rate, fromCurrency = 'USD', toCurrency = 'EUR' } = options || {};
+      // A cleared rate must not silently convert at 1 (or at a default the user never saw).
+      if (rate === undefined || rate === null || String(rate).trim() === '') throw new Error(`Enter the exchange rate from ${fromCurrency} to ${toCurrency}.`);
       if (!Number.isFinite(Number(rate)) || Number(rate) <= 0) throw new Error('Exchange rate must be a positive number.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
@@ -671,7 +682,16 @@ export async function processTables(context: ProcessingContext): Promise<boolean
   if (action === 'UNIT_CONVERT') {
       const { column, fromUnit = 'km', toUnit = 'miles', factor = 0.621371 } = options || {};
       const effectiveFactor = Number(factor);
-      if (!Number.isFinite(effectiveFactor)) throw new Error('Conversion factor must be numeric.');
+      // Temperatures are offsets, not ratios: recognise them in any common spelling.
+      const temperature = (unit: unknown) => {
+        const text = String(unit ?? '').trim().toLowerCase().replace(/[°º\s]/g, '');
+        return ({ c: 'c', celsius: 'c', centigrade: 'c', f: 'f', fahrenheit: 'f', k: 'k', kelvin: 'k' } as Record<string, string>)[text] || text;
+      };
+      const from = temperature(fromUnit);
+      const to = temperature(toUnit);
+      const isTemperature = ['c', 'f', 'k'].includes(from) && ['c', 'f', 'k'].includes(to);
+      if (isTemperature && ((from === 'f' && to === 'k') || (from === 'k' && to === 'f'))) throw new Error('Convert Fahrenheit and Kelvin through Celsius.');
+      if (!isTemperature && !Number.isFinite(effectiveFactor)) throw new Error('Conversion factor must be numeric.');
       const { data, headers } = await parseFile(files[0]);
       const targetCol = column || headers[0];
       if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
@@ -680,8 +700,10 @@ export async function processTables(context: ProcessingContext): Promise<boolean
       const processed = data.map(row => {
         const val = strictNumber(String(row[targetCol] ?? ''));
         let convertedValue = val * effectiveFactor;
-        if (fromUnit === 'c' && toUnit === 'f') convertedValue = (val * 9 / 5) + 32;
-        if (fromUnit === 'f' && toUnit === 'c') convertedValue = (val - 32) * 5 / 9;
+        if (from === 'c' && to === 'f') convertedValue = (val * 9 / 5) + 32;
+        if (from === 'f' && to === 'c') convertedValue = (val - 32) * 5 / 9;
+        if (from === 'c' && to === 'k') convertedValue = val + 273.15;
+        if (from === 'k' && to === 'c') convertedValue = val - 273.15;
         const converted = Number.isFinite(convertedValue) ? convertedValue.toFixed(4) : '';
         return { ...row, [outputColumn]: converted };
       });

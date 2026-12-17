@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: '/blog',
     siteName: 'HappyCSV',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
 };
 

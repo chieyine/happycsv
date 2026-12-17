@@ -5,8 +5,8 @@ import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_SIZE, MAX_FILE_SIZE, WARN_FILE_SIZE } 
 import { detectContactMapping, findHeaderByAliases, VCARD_FIELDS, type VCardMapping } from "@/lib/contact-mapping";
 import { assertActionInput, getActionMaxFileSize } from '@/lib/processing/limits';
 import { createProcessingRunner, type ProcessingRunner } from '@/lib/processing/runner';
-import { ToolConfig, TOOLS } from "@/lib/registry";
-import { getToolSEO } from "@/lib/seo-content";
+import type { ToolConfig } from "@/lib/registry";
+import type { NextTool } from "@/lib/related-tools";
 import { capabilities, defaultOptions, PROCESSING_LIMITS, supportsBatch } from '@/lib/tools/spec';
 import type { ToolOptions } from '@/lib/tools/types';
 import { consumeWorkspaceHandoff, fileMatchesToolAccepts, setWorkspaceHandoff } from "@/lib/workspace-handoff";
@@ -32,6 +32,7 @@ import ValidationReport from "./ValidationReport";
 import WorkflowStepper from "./WorkflowStepper";
 
 type ToolState = "IDLE" | "CONFIGURE" | "PROCESSING" | "SUCCESS" | "ERROR";
+type AnalysisTab = 'preview' | 'edit' | 'summary' | 'validation';
 type ToolResult = { blob: Blob; fileName: string } | null;
 
 const PASTEABLE_EXTENSIONS = new Set([
@@ -47,40 +48,17 @@ function getPasteTargetMeta(accepts: Record<string, string[]>) {
   return null;
 }
 
-const RELATED_TOOL_SLUGS: Record<string, string[]> = {
-  MERGE: ['excel-to-csv', 'split-large-file', 'remove-duplicates'],
-  EXCEL_TO_CSV: ['merge-csv', 'csv-to-json', 'split-large-file'],
-  CSV_TO_EXCEL: ['merge-csv', 'excel-to-csv', 'csv-to-json'],
-  CSV_TO_JSON: ['json-to-csv', 'csv-to-excel', 'csv-to-sql'],
-  CSV_TO_SQL: ['sql-create-table', 'sql-update', 'sql-delete'],
-  DEDUPE: ['remove-empty-rows', 'validate-csv', 'data-profiler'],
-  REMOVE_EMPTY_ROWS: ['remove-empty-columns', 'validate-csv', 'data-profiler'],
-  VALIDATE_CSV: ['repair-csv', 'fix-encoding', 'quality-score'],
-  DATA_PROFILE: ['column-statistics', 'quality-score', 'missing-values'],
-  PDF_TO_CSV: ['excel-to-csv', 'csv-to-json', 'validate-csv'],
-  JOIN: ['merge-csv', 'compare-files', 'data-profiler'],
-  CSV_DIAGNOSTIC: ['repair-csv', 'fix-encoding', 'validate-csv'],
-  CSV_TO_VCF: ['vcf-to-csv', 'remove-duplicates', 'anonymize-data'],
-  VCF_TO_CSV: ['csv-to-vcf', 'validate-csv', 'remove-duplicates'],
-  CSV_TO_NDJSON: ['ndjson-to-csv', 'csv-to-json', 'csv-to-sql'],
-  NDJSON_TO_CSV: ['csv-to-ndjson', 'json-to-csv', 'validate-csv'],
-  CSV_TO_GEOJSON: ['geojson-to-csv', 'csv-viewer', 'csv-diagnostic'],
-  GEOJSON_TO_CSV: ['csv-to-geojson', 'csv-viewer', 'csv-diagnostic'],
-  CSV_TO_ICS: ['ics-to-csv', 'csv-viewer', 'csv-diagnostic'],
-  ICS_TO_CSV: ['csv-to-ics', 'csv-viewer', 'csv-diagnostic'],
-  CSV_TO_SQLITE: ['csv-to-sql', 'csv-to-json', 'csv-diagnostic'],
-  CSV_TO_PARQUET: ['parquet-to-csv', 'csv-to-ndjson', 'csv-to-sqlite'],
-  PARQUET_TO_CSV: ['csv-to-parquet', 'csv-viewer', 'csv-diagnostic'],
-  CSV_TO_SCHEMA: ['csv-diagnostic', 'csv-to-json', 'validate-csv'],
-  FORMULA_SCAN: ['csv-to-excel', 'csv-diagnostic', 'csv-viewer'],
-  CSV_REDELIMITER: ['csv-diagnostic', 'repair-csv', 'change-csv-delimiter'],
-  CSV_STATS: ['csv-diagnostic', 'csv-viewer', 'data-profiler'],
-  CSV_UNIQUE_VALUES: ['csv-stats', 'csv-diagnostic', 'csv-editor'],
-  CSV_FIX_HEADERS: ['csv-diagnostic', 'csv-duplicate-columns', 'csv-viewer'],
-  CSV_DUPLICATE_COLUMNS: ['csv-fix-headers', 'csv-diagnostic', 'csv-viewer'],
-};
 
-export default function ToolShell({ tool }: { tool: ToolConfig }) {
+/** Name single-file results after their source (customers.csv → customers_cleaned_data.csv) so downloads stay identifiable. */
+export function deriveOutputName(inputs: File[], outputName: string): string {
+  if (inputs.length !== 1 || !outputName) return outputName;
+  const stem = inputs[0].name.replace(/\.[^.]+$/, '').trim();
+  if (!stem || /^(pasted-data|happycsv-sample)$/i.test(stem)) return outputName;
+  if (outputName.replace(/\.[^.]+$/, '').toLowerCase().includes(stem.toLowerCase())) return outputName;
+  return `${stem}_${outputName}`;
+}
+
+export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; nextTools?: NextTool[] }) {
   const [status, setStatus] = useState<ToolState>(() => tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
   const [files, setFiles] = useState<File[]>([]);
   const [batchMode, setBatchMode] = useState<boolean>(false); // NEW: Track if in batch mode
@@ -91,8 +69,14 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const [options, setOptions] = useState<ToolOptions>(() => defaultOptions(tool.action));
   const [headers, setHeaders] = useState<string[]>([]);
   const [secondaryHeaders, setSecondaryHeaders] = useState<string[]>([]);
-  const [analysisTab, setAnalysisTab] = useState<'preview' | 'edit' | 'summary' | 'validation'>(tool.action === 'CSV_EDIT' ? 'edit' : 'preview');
+  const [analysisTab, setAnalysisTab] = useState<AnalysisTab>(tool.action === 'CSV_EDIT' ? 'edit' : 'preview');
   const [hasPendingEdits, setHasPendingEdits] = useState(false);
+  const hasPendingEditsRef = useRef(false);
+  useEffect(() => { hasPendingEditsRef.current = hasPendingEdits; }, [hasPendingEdits]);
+  const errorRef = useRef<HTMLDivElement>(null);
+  const [visitedTabs, setVisitedTabs] = useState<Set<AnalysisTab>>(() => new Set());
+  // A different file invalidates cached inspection panels.
+  useEffect(() => { setVisitedTabs(new Set()); }, [files]);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [sampleLoading, setSampleLoading] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>('idle');
@@ -113,6 +97,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   const flowRef = useRef<HTMLDivElement>(null);
   const previousStatus = useRef(status);
   useEffect(() => { if (previousStatus.current !== status) { flowRef.current?.focus({ preventScroll: true }); previousStatus.current = status; } }, [status]);
+  useEffect(() => {
+    if (error && status === 'CONFIGURE') errorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [error, status]);
   const currentStep = (status === 'SUCCESS' ? 3 : status === 'PROCESSING' ? 3 : status === 'CONFIGURE' ? 2 : 1) as 1 | 2 | 3;
 
   useEffect(() => {
@@ -182,7 +169,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         if (event.status === 'PROGRESS') {
           setProgress(Number.isFinite(event.progress) ? Math.max(0, Math.min(100, event.progress)) : 0);
         } else if (event.status === 'DONE') {
-          setResult({ blob: event.blob, fileName: event.fileName });
+          setResult({ blob: event.blob, fileName: deriveOutputName(filesRef.current, event.fileName) });
           setNotice(event.message || null);
           setStatus("SUCCESS");
           const durationMs = processingStartedAtRef.current ? Date.now() - processingStartedAtRef.current : 0;
@@ -198,7 +185,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               toolTitle: tool.title,
               fileName: filesRef.current[0].name,
               fileSize: filesRef.current[0].size,
-              resultFileName: event.fileName
+              resultFileName: deriveOutputName(filesRef.current, event.fileName)
             });
           }
         } else if (event.status === 'ERROR') {
@@ -239,7 +226,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     files.slice(0, 2).forEach((file, index) => {
       const acceptHeaders = (columns: string[]) => {
         if (cancelled) return;
-        if (index === 1) { setSecondaryHeaders(columns); return; }
+        if (index === 1) {
+          setSecondaryHeaders(columns);
+          setOptions((current: ToolOptions) => current.rightColumn && !columns.includes(current.rightColumn) ? { ...current, rightColumn: undefined } : current);
+          return;
+        }
         setHeaders(columns);
         setOptions((current: ToolOptions) => {
           const next = { ...current };
@@ -280,6 +271,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   }, [files, tool.action]);
 
   const maxFileSize = getActionMaxFileSize(tool.action);
+  const effectiveMaxFiles = tool.supportsBatch && supportsBatch(tool.action) ? MAX_BATCH_FILES : tool.maxFiles;
 
   const onDrop = useCallback(async (acceptedFiles: File[]) => {
     setError(null);
@@ -288,11 +280,10 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     setHeaders([]);
     setSecondaryHeaders([]);
     if (acceptedFiles.length === 0) return;
-    try { assertActionInput(tool.action, acceptedFiles); } catch (error) { setError(error instanceof Error ? error.message : 'File exceeds the processing limit.'); setStatus('ERROR'); return; }
+    try { assertActionInput(tool.action, acceptedFiles); } catch (error) { setError(error instanceof Error ? error.message : 'File exceeds the processing limit.'); return; }
     const oversized = acceptedFiles.find(file => file.size > MAX_FILE_SIZE);
     if (oversized) {
-      setError(`File is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)}MB.`);
-      setStatus("ERROR");
+      setError(`${oversized.name} is too large. Maximum size is ${Math.round(MAX_FILE_SIZE / 1024 / 1024)} MB.`);
       return;
     }
     if (acceptedFiles.some(file => file.size > WARN_FILE_SIZE)) {
@@ -303,14 +294,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     const maxAllowed = batchSupported ? MAX_BATCH_FILES : tool.maxFiles;
 
     if (acceptedFiles.length > maxAllowed) {
-      setError(`Too many files. Maximum allowed is ${maxAllowed}.`);
-      setStatus("ERROR");
+      setError(`Too many files. Choose up to ${maxAllowed}.`);
       return;
     }
     const totalSize = acceptedFiles.reduce((sum, file) => sum + file.size, 0);
     if (acceptedFiles.length > 1 && totalSize > MAX_BATCH_TOTAL_SIZE) {
-      setError(`These files are too large together. Multi-file jobs are limited to ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)}MB total.`);
-      setStatus("ERROR");
+      setError(`These files are too large together. Multi-file jobs are limited to ${Math.round(MAX_BATCH_TOTAL_SIZE / 1024 / 1024)} MB total.`);
       return;
     }
 
@@ -354,7 +343,6 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     const byteLength = new Blob([trimmed]).size;
     if (byteLength > maxFileSize) {
       setError(`Pasted data exceeds the ${formatBytes(maxFileSize, 0)} browser limit.`);
-      setStatus('ERROR');
       return;
     }
     const file = new File([pastedText], resolvedName, { type: pasteMeta.mime });
@@ -372,12 +360,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       setError(firstError?.code === 'file-invalid-type'
         ? 'That file type is not supported by this tool.'
         : firstError?.code === 'file-too-large' ? `Files must be ${formatBytes(maxFileSize, 0)} or smaller.`
+        : firstError?.code === 'too-many-files' ? `Too many files. Choose up to ${effectiveMaxFiles}.`
         : firstError?.message || 'The selected file could not be accepted.');
-      setStatus('ERROR');
     },
     accept: tool.accepts,
     multiple: tool.maxFiles > 1 || Boolean(tool.supportsBatch && supportsBatch(tool.action)),
-    maxFiles: tool.supportsBatch && supportsBatch(tool.action) ? MAX_BATCH_FILES : tool.maxFiles,
+    maxFiles: effectiveMaxFiles,
     maxSize: maxFileSize,
   });
 
@@ -396,20 +384,18 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     } catch {
       track('sample_load_error', { tool: tool.slug });
       setError('The sample file could not be loaded. You can still upload your own file.');
-      setStatus('ERROR');
     } finally {
       setSampleLoading(false);
     }
   }, [onDrop, sampleLoading, tool.slug]);
 
-  // Determine max files considering batch support
-  const effectiveMaxFiles = tool.supportsBatch && supportsBatch(tool.action) ? MAX_BATCH_FILES : tool.maxFiles;
 
   // Check if this tool needs file ordering (merge, compare)
   const showFileOrder = tool.action === 'MERGE' || tool.action === 'COMPARE' || tool.action === 'JOIN';
 
   // Handler for FileQueue changes
   const handleFilesChange = useCallback((newFiles: File[]) => {
+    if (hasPendingEditsRef.current && !window.confirm('Changing files discards your unapplied edits. Continue?')) return;
     setError(null);
     setNotice(null);
     try {
@@ -474,6 +460,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       JOIN: [['leftColumn', 'Choose the matching column from the first file.'], ['rightColumn', 'Choose the matching column from the second file.']],
       CSV_TO_ICS: [['startColumn', 'Choose the event start/date column.']],
       CSV_UNIQUE_VALUES: [['column', 'Choose a column.']],
+      CURRENCY_CONVERT: [['rate', 'Enter the exchange rate.']],
     };
     const missing = requiredOptions[tool.action]?.find(([key]) => !processingOptions[key]);
     if (missing) {
@@ -508,6 +495,8 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
       processingStartedAtRef.current = null;
     }
   };
+
+  const confirmDiscardEdits = () => !hasPendingEdits || window.confirm('Discard your unapplied edits?');
 
   const handleReset = () => {
     setStatus(tool.action === 'MOCK_DATA' ? 'CONFIGURE' : 'IDLE');
@@ -561,11 +550,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!(event.metaKey || event.ctrlKey)) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return;
-      if (event.key === 'Enter' && status === 'CONFIGURE') {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      const inField = Boolean(target?.closest('input, textarea, select, [contenteditable]'));
+      if (event.key === 'Enter' && status === 'CONFIGURE' && !target?.closest('[contenteditable], [data-cell-editor]')) {
         event.preventDefault();
         processShortcutRef.current?.();
-      } else if (event.key.toLowerCase() === 's' && status === 'SUCCESS') {
+      } else if (!inField && event.key.toLowerCase() === 's' && status === 'SUCCESS') {
         event.preventDefault();
         downloadShortcutRef.current?.();
       }
@@ -591,11 +581,18 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
     };
   });
 
-  const nextToolSlugs = (
-    RELATED_TOOL_SLUGS[tool.action]?.length
-      ? RELATED_TOOL_SLUGS[tool.action]
-      : getToolSEO(tool.slug)?.relatedTools || []
-  ).slice(0, 3);
+
+  const isCsvInput = files.length === 1 && /\.csv$/i.test(files[0].name);
+  const inspectionTabs = ([
+    { id: 'preview', label: 'Preview', Icon: Eye },
+    ...(isCsvInput ? [{ id: 'edit', label: 'Edit', Icon: Edit3 }] : []),
+    { id: 'summary', label: 'Summary', Icon: BarChart2 },
+    ...(isCsvInput ? [{ id: 'validation', label: 'Quality', Icon: ShieldCheck }] : []),
+  ] as Array<{ id: AnalysisTab; label: string; Icon: typeof Eye }>);
+  const selectAnalysisTab = (id: AnalysisTab) => {
+    setVisitedTabs((current) => current.has(analysisTab) ? current : new Set(current).add(analysisTab));
+    setAnalysisTab(id);
+  };
 
   return (
     <div className="workspace-shell mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
@@ -618,7 +615,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
       {/* MAIN CARD */}
       <div
-        ref={flowRef} tabIndex={-1} aria-label={`File workflow: ${status.toLowerCase()}`} className="workspace-card relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.28)]"
+        ref={flowRef} tabIndex={-1} aria-label={`File workflow: ${status.toLowerCase()}`} className="workspace-card relative overflow-clip rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.28)]"
       >
         {/* Background Gradients */}
         <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500"></div>
@@ -678,7 +675,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-emerald-500 focus:outline-none"
               />
               {error && (
-                <p className="mt-2 text-xs font-medium text-red-600" role="alert">
+                <p className="mt-2 text-xs font-medium text-red-700" role="alert">
                   {error}
                 </p>
               )}
@@ -705,7 +702,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   <button
                     type="button"
                     onClick={() => void handleLoadPastedText()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-800"
                   >
                     Load pasted data
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -746,12 +743,18 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
             <p className="mb-4 text-xs sm:text-sm text-slate-500">Up to {formatBytes(maxFileSize, 0)} per file · No sign-up needed</p>
 
-            <div className="flex gap-4 text-sm text-slate-400 bg-white/50 px-4 py-2 rounded-full border border-slate-100">
-              <span className="flex items-center gap-1"><Check className="w-3 h-3" /> Max {effectiveMaxFiles} file(s)</span>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-slate-600 bg-white/50 px-4 py-2 rounded-full border border-slate-100">
+              <span className="flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" /> Max {effectiveMaxFiles} file(s)</span>
               <span className="w-px h-4 bg-slate-200"></span>
               <span>{Object.values(tool.accepts).flat().join(', ')}</span>
             </div>
           </div>
+            {error && (
+              <div className="mx-3 mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 sm:mx-4" role="alert">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
             {Object.values(tool.accepts).flat().some((extension) => extension.toLowerCase() === '.csv') && (
               <div className="mb-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
                 <button type="button" onClick={handleSampleFile} disabled={sampleLoading} className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60">
@@ -794,7 +797,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   </svg>
                   <span className="font-bold">Batch Mode: {files.length} files</span>
                 </div>
-                <p className="text-sm text-blue-600">
+                <p className="text-sm text-blue-800">
                   Files will be processed individually and packaged as a ZIP for download.
                 </p>
               </div>
@@ -809,7 +812,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   </svg>
                   <span className="font-bold">File Order Matters</span>
                 </div>
-                <p className="text-sm text-emerald-600">
+                <p className="text-sm text-emerald-800">
                   {tool.action === 'MERGE'
                     ? 'Files will be merged in the order shown above. Drag to reorder.'
                     : tool.action === 'JOIN'
@@ -822,85 +825,59 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             {/* Analysis Tabs - Only for single file tools */}
             {files.length === 1 && /\.(csv|xlsx|xls)$/i.test(files[0].name) && (
               <div className="mb-6">
-                <div role="tablist" aria-label="File inspection views" className="flex gap-2 mb-4 overflow-x-auto bg-slate-100 p-1 rounded-xl">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={analysisTab === 'preview'}
-                    disabled={hasPendingEdits} onClick={() => setAnalysisTab('preview')}
-                    className={cn(
-                      "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      analysisTab === 'preview'
-                        ? "bg-white text-slate-800 shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                  >
-                    <Eye className="w-4 h-4" />
-                    Preview
-                  </button>
-                  {/\.csv$/i.test(files[0].name) && <button
-                    type="button"
-                    role="tab"
-                    aria-selected={analysisTab === 'edit'}
-                    onClick={() => setAnalysisTab('edit')}
-                    className={cn(
-                      "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      analysisTab === 'edit'
-                        ? "bg-white text-slate-800 shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                  >
-                    <Edit3 className="w-4 h-4" />
-                    Edit
-                  </button>}
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={analysisTab === 'summary'}
-                    disabled={hasPendingEdits} onClick={() => setAnalysisTab('summary')}
-                    className={cn(
-                      "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      analysisTab === 'summary'
-                        ? "bg-white text-slate-800 shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                  >
-                    <BarChart2 className="w-4 h-4" />
-                    Summary
-                  </button>
-                  {/\.csv$/i.test(files[0].name) && <button
-                    type="button"
-                    role="tab"
-                    aria-selected={analysisTab === 'validation'}
-                    disabled={hasPendingEdits} onClick={() => setAnalysisTab('validation')}
-                    className={cn(
-                      "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all",
-                      analysisTab === 'validation'
-                        ? "bg-white text-slate-800 shadow-sm"
-                        : "text-slate-500 hover:text-slate-700"
-                    )}
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    Quality
-                  </button>}
+                <div
+                  role="tablist"
+                  aria-label="File inspection views"
+                  className="flex gap-2 mb-4 overflow-x-auto bg-slate-100 p-1 rounded-xl"
+                  onKeyDown={(event) => {
+                    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+                    const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
+                    const index = tabs.indexOf(document.activeElement as HTMLButtonElement);
+                    if (index < 0) return;
+                    event.preventDefault();
+                    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+                    tabs[next].focus();
+                    tabs[next].click();
+                  }}
+                >
+                  {inspectionTabs.map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      id={`inspect-tab-${id}`}
+                      aria-controls={`inspect-panel-${id}`}
+                      aria-selected={analysisTab === id}
+                      tabIndex={analysisTab === id ? 0 : -1}
+                      disabled={hasPendingEdits && id !== 'edit'}
+                      onClick={() => selectAnalysisTab(id)}
+                      className={cn(
+                        "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                        analysisTab === id
+                          ? "bg-white text-slate-900 shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      )}
+                    >
+                      <Icon className="w-4 h-4" aria-hidden="true" />
+                      {label}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Tab Content */}
-                <div role="tabpanel">
-                {analysisTab === 'preview' && <FilePreview file={files[0]} maxRows={tool.action === 'CSV_VIEW' ? 500 : 5} interactive={tool.action === 'CSV_VIEW'} />}
-                {analysisTab === 'edit' && /\.csv$/i.test(files[0].name) && <EditablePreview file={files[0]} onDirtyChange={setHasPendingEdits} onSave={(blob) => {
-                  handleFilesChange([new File([blob], files[0].name, { type: 'text/csv' })]);
-                  setHasPendingEdits(false);
-                  setNotice('Edits applied. Process this file to create your download.');
-                }} />}
-                {analysisTab === 'edit' && !/\.csv$/i.test(files[0].name) && (
-                  <div className="p-6 text-center text-slate-500 bg-slate-50 rounded-xl">
-                    Editing is only available for CSV files
+                {/* Panels stay mounted once opened so switching tabs does not re-analyze the file. */}
+                {inspectionTabs.map(({ id }) => (visitedTabs.has(id) || analysisTab === id) && (
+                  <div key={id} role="tabpanel" id={`inspect-panel-${id}`} aria-labelledby={`inspect-tab-${id}`} hidden={analysisTab !== id}>
+                    {id === 'preview' && <FilePreview file={files[0]} maxRows={tool.action === 'CSV_VIEW' ? 500 : 5} interactive={tool.action === 'CSV_VIEW'} />}
+                    {id === 'edit' && <EditablePreview file={files[0]} onDirtyChange={setHasPendingEdits} onSave={(blob) => {
+                      hasPendingEditsRef.current = false;
+                      handleFilesChange([new File([blob], files[0].name, { type: 'text/csv' })]);
+                      setHasPendingEdits(false);
+                      setNotice('Edits applied. Process this file to create your download.');
+                    }} />}
+                    {id === 'summary' && <DataSummary file={files[0]} />}
+                    {id === 'validation' && <ValidationReport file={files[0]} />}
                   </div>
-                )}
-                {analysisTab === 'summary' && <DataSummary file={files[0]} />}
-                {analysisTab === 'validation' && <ValidationReport file={files[0]} />}
-                </div>
+                ))}
               </div>
             )}
 
@@ -909,17 +886,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 {notice}
               </div>
             )}
-            {error && (
-              <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
-                {error}
-              </div>
-            )}
-
             {/* File Preview for multiple files */}
             {files.length > 1 && (
               <div className="mb-8">
                 <FilePreview file={files[0]} />
-                <p className="text-xs text-center text-slate-400 mt-2">
+                <p className="text-xs text-center text-slate-500 mt-2">
                   Previewing first file only. All {files.length} files will be processed.
                 </p>
               </div>
@@ -949,14 +920,20 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
             </div>
 
 
+            {error && (
+              <div ref={errorRef} className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
             {hasPendingEdits && <p role="status" className="mb-3 text-sm text-amber-800">Apply or undo your edits before processing.</p>}
             <div className="sticky bottom-3 z-10 flex gap-3 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
               <button
                 type="button"
-                onClick={handleReset}
-                className="flex-1 py-4 px-6 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
+                onClick={() => { if (confirmDiscardEdits()) handleReset(); }}
+                className="flex-1 py-4 px-6 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
               >
-                Cancel
+                Start over
               </button>
               <button
                 type="button"
@@ -965,7 +942,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                   hasPendingEdits || ((tool.action === 'ANONYMIZE' || tool.action === 'HASH_DATA') &&
                   (!options.columns || options.columns.length === 0))
                 }
-                className="flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Process privately <ArrowRight className="w-5 h-5" />
               </button>
@@ -975,8 +952,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
 
         {/* STATE: PROCESSING */}
         {status === 'PROCESSING' && (
-          <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]" role="status" aria-live="polite">
-            <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-500 rounded-full animate-spin mb-8"></div>
+          <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]">
+            <p className="sr-only" role="status">Processing locally. This may take a moment.</p>
+            <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-500 rounded-full animate-spin motion-reduce:animate-none mb-8" aria-hidden="true"></div>
             <h3 className="text-2xl font-bold text-slate-800 mb-2">Working locally…</h3>
             <p className="text-slate-500 mb-8">Your file is being processed in this browser. You can safely wait here or cancel.</p>
 
@@ -991,7 +969,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 aria-label="File processing progress"
               ></div>
             </div>
-            <p className="text-sm text-slate-500 mt-3 font-medium">{Math.round(progress)}%</p>
+            <p className="text-sm text-slate-500 mt-3 font-medium" aria-hidden="true">{Math.round(progress)}%</p>
             <button
               type="button"
               onClick={handleCancel}
@@ -1006,9 +984,9 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         {status === 'SUCCESS' && result && (
           <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]">
             <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6">
-              <Sparkles className="w-12 h-12" />
+              <Sparkles className="w-12 h-12" aria-hidden="true" />
             </div>
-            <h3 className="text-3xl font-bold text-slate-900 mb-2">All Done!</h3>
+            <h3 className="text-3xl font-bold text-slate-900 mb-2" role="status">All done!</h3>
             <p className="text-slate-500 mb-8 text-lg">Your result is ready. Save it below—nothing left your browser.</p>
             {notice && <p className="mb-6 max-w-xl rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">{notice}</p>}
             <ResultPreview blob={result.blob} fileName={result.fileName} />
@@ -1034,7 +1012,7 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
                 aria-disabled={!downloadUrl}
                 download={result.fileName}
                 onClick={() => track('file_downloaded', { tool: tool.slug })}
-                className={cn("flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2", !downloadUrl && "pointer-events-none opacity-60")}
+                className={cn("flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2", !downloadUrl && "pointer-events-none opacity-60")}
               >
                 <Download className="w-5 h-5" />
                 Download result
@@ -1044,13 +1022,12 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
               {shareState === 'copied' ? 'Workflow link copied' : shareState === 'error' ? 'Copy link unavailable' : 'Share this workflow'}
             </button>
 
-            {nextToolSlugs.length ? (
+            {nextTools.length ? (
               <div className="mt-10 w-full max-w-2xl border-t border-slate-200 pt-8">
                 <h4 className="mb-4 text-center text-sm font-bold uppercase tracking-wide text-slate-500">Continue with a related tool</h4>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {nextToolSlugs.map((slug) => {
-                    const relatedTool = TOOLS.find((candidate) => candidate.slug === slug);
-                    if (!relatedTool) return null;
+                  {nextTools.map((relatedTool) => {
+                    const slug = relatedTool.slug;
                     const canChain = fileMatchesToolAccepts(result.fileName, relatedTool.accepts);
                     return (
                       <Link
@@ -1085,11 +1062,11 @@ export default function ToolShell({ tool }: { tool: ToolConfig }) {
         {/* STATE: ERROR */}
         {status === 'ERROR' && (
           <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]" role="alert" aria-live="assertive">
-            <div className="w-24 h-24 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-6">
-              <AlertCircle className="w-12 h-12" />
+            <div className="w-24 h-24 bg-red-50 text-red-700 rounded-full flex items-center justify-center mb-6">
+              <AlertCircle className="w-12 h-12" aria-hidden="true" />
             </div>
             <h3 className="text-2xl font-bold text-slate-800 mb-2">Something went wrong</h3>
-            <p className="text-red-500 mb-10 max-w-md text-center bg-red-50 p-6 rounded-xl border border-red-100">
+            <p className="text-red-800 mb-10 max-w-md text-center bg-red-50 p-6 rounded-xl border border-red-200">
               {error || "An unknown error occurred."}
             </p>
 

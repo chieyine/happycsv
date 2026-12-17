@@ -36,9 +36,16 @@
     background-size: 32px 32px;
   }
 
-  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 3px solid var(--accent-strong);
-    outline-offset: 3px;
+  /* Keyboard focus must stay visible even where utilities set outline-none. */
+  a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible,
+  input:focus-visible, summary:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible {
+    outline: 3px solid var(--accent-strong) !important;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
 
   ::selection { background: var(--accent); color: var(--ink); }
@@ -64,13 +71,13 @@
   .workspace-card textarea { @apply rounded-xl border-slate-200 bg-white shadow-sm transition; }
   .workspace-card input:not([type="radio"]):not([type="checkbox"]):focus,
   .workspace-card select:focus,
-  .workspace-card textarea:focus { @apply border-emerald-500 ring-4 ring-emerald-100; }
+  .workspace-card textarea:focus { @apply border-emerald-700 ring-2 ring-emerald-600/40; }
   .workspace-card label { color: var(--ink); }
   .workspace-card [class~="bg-slate-50"],
   .workspace-card [class~="bg-slate-50/50"] { background-color: #f7f9f6 !important; }
   .workspace-card [class~="border-slate-200"],
   .workspace-card [class~="border-slate-100"] { border-color: #dfe7e2 !important; }
-  .workspace-card [class~="from-emerald-500"] { background-image: linear-gradient(135deg, #2f7d57, #10211f) !important; }
+  .workspace-card [class~="from-emerald-500"], .workspace-card [class~="from-emerald-700"] { background-image: linear-gradient(135deg, #2f7d57, #10211f) !important; }
   .content-page { background: transparent; }
   .content-article { @apply rounded-[1.75rem] border border-line bg-white p-7 md:p-12; box-shadow: 0 24px 70px -46px rgba(16,33,31,0.35); }
   .content-kicker { @apply text-xs font-bold uppercase tracking-[0.2em] text-accent; }
@@ -165,7 +172,7 @@ html.dark .text-slate-800 { color: #d5e2da; }
 html.dark .text-slate-700 { color: #c2d2c8; }
 html.dark .text-slate-600 { color: #a7bcb0; }
 html.dark .text-slate-500 { color: #93a89d; }
-html.dark .text-slate-400 { color: #74897f; }
+html.dark .text-slate-400 { color: #8aa094; }
 html.dark .text-slate-300 { color: #5c7468; }
 html.dark .border-slate-300 { border-color: #2c443a; }
 html.dark .border-slate-200 { border-color: #24382f; }
@@ -209,3 +216,6 @@ html.dark .text-blue-500, html.dark .text-blue-600 { color: #93c5fd; }
 html.dark .text-blue-700 { color: #bfdbfe; }
 html.dark .text-indigo-700, html.dark .text-indigo-900 { color: #c7d2fe; }
 html.dark .bg-indigo-50\/60 { background-color: #242b49; }
+
+/* Data-type pills keep their light tint in light mode; in dark mode use a dim tint with light text. */
+html.dark .type-pill { background-color: rgba(148, 163, 184, 0.16) !important; color: #d5e2da !important; }

@@ -31,7 +31,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                           <option key={name} value={name}>{name}</option>
                         ))}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                     <p className="text-xs text-slate-500 mt-2">
                       {(options.sheetNames || []).length} sheet(s) found in this workbook
@@ -328,7 +328,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                         <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, keyColumn: e.target.value })} value={options.keyColumn || headers[0] || ''}>
                           {headers.map(h => <option key={h} value={h}>{h}</option>)}
                         </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                       </div>
                     </Field>
                   )}
@@ -342,7 +342,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <div>
@@ -367,7 +367,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   {tool.action === 'OUTLIERS' && (
@@ -377,7 +377,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                           <option value="iqr">IQR (1.5× interquartile range)</option>
                           <option value="zscore">Z-score (|z| &gt; 3)</option>
                         </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                       </div>
                     </Field>
                   )}
@@ -418,7 +418,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <div className="grid grid-cols-2 gap-4">
@@ -446,7 +446,7 @@ export default function ConversionOptions({ tool, options, setOptions, headers, 
                       <select className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-white appearance-none" onChange={(e) => setOptions({ ...options, column: e.target.value })} value={options.column || headers[0] || ''}>
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                   <div className="grid grid-cols-2 gap-4">
