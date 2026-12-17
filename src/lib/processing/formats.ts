@@ -5,8 +5,9 @@ import type { Row } from '@/lib/tools/types';
 import Papa from 'papaparse';
 import type { ProcessingContext } from './context';
 import { parseHtmlRows, parseXmlRows, parseYamlRows } from './document-imports';
+import { uniqueColumnName } from './columns';
 import { assertTableSize } from './limits';
-import { escapeCodeString, escapeSqlValue, getSqlDialect, quoteSqlIdentifier, quoteYaml, sanitizeXmlTag, type SqlDialect } from './shared';
+import { escapeCodeString, escapeSqlValue, reformatJson, getSqlDialect, quoteSqlIdentifier, quoteYaml, sanitizeXmlTag, type SqlDialect } from './shared';
 import { parseSqlRows } from './sql-import';
 
 export async function processFormats(context: ProcessingContext): Promise<boolean> {
@@ -138,15 +139,13 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
       if (batchMode && files.length > 1) {
         await processBatch(action, files, options, async (file) => {
           const text = await readAsText(file);
-          const json = JSON.parse(text);
-          const minified = JSON.stringify(json);
+          const minified = reformatJson(text, 0);
           const blob = new Blob([minified], { type: 'application/json' });
           return { blob, fileName: 'minified.json' };
         });
       } else {
         const text = await readAsText(files[0]);
-        const json = JSON.parse(text);
-        const minified = JSON.stringify(json);
+        const minified = reformatJson(text, 0);
         const blob = new Blob([minified], { type: 'application/json' });
         emit({ status: 'DONE', blob, fileName: 'minified.json' });
       }
@@ -254,7 +253,12 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
   if (action === 'TSV_TO_CSV') {
       const convertTsv = async (file: File) => {
         const text = await readAsText(file);
-        const result = Papa.parse<Row>(text, { delimiter: '\t', header: true, skipEmptyLines: true });
+        let result = Papa.parse<Row>(text, { delimiter: '\t', header: true, skipEmptyLines: true });
+        // TSV has no quoting convention: if quotes break the parse, treat them as ordinary characters.
+        if (result.errors.some((error) => error.type === 'Quotes')) {
+          const quoteChar = ['\u0001', '\u0002', '\u0003'].find((candidate) => !text.includes(candidate));
+          if (quoteChar) result = Papa.parse<Row>(text, { delimiter: '\t', header: true, skipEmptyLines: true, quoteChar });
+        }
         const parseError = csvParseError(result.errors);
         if (parseError) throw new Error(parseError);
         const headers = result.meta.fields || [];
@@ -408,8 +412,7 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
 
   if (action === 'PRETTIFY_JSON') {
       const text = await readAsText(files[0]);
-      const json = JSON.parse(text);
-      const pretty = JSON.stringify(json, null, 2);
+      const pretty = reformatJson(text, 2);
       const blob = new Blob([pretty], { type: 'application/json' });
       emit({ status: 'DONE', blob, fileName: 'formatted.json' });
     
@@ -436,29 +439,34 @@ export async function processFormats(context: ProcessingContext): Promise<boolea
   if (action === 'MARKDOWN_TO_CSV') {
       const text = await readAsText(files[0]);
       const allLines = text.split(/\r?\n/);
-      const startIndex = allLines.findIndex(l => l.trim().startsWith('|'));
+      // GFM tables may omit the outer pipes: find a header line followed by a separator row.
+      const separator = /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/;
+      const startIndex = allLines.findIndex((line, index) => line.includes('|') && separator.test((allLines[index + 1] || '').trim()) && (allLines[index + 1] || '').includes('-'));
       const lines: string[] = [];
       if (startIndex >= 0) {
         for (let i = startIndex; i < allLines.length; i++) {
-          if (!allLines[i].trim().startsWith('|')) break;
+          if (!allLines[i].includes('|') || !allLines[i].trim()) break;
           lines.push(allLines[i]);
         }
       }
-      if (lines.length < 3 || !/^\|\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?$/.test(lines[1].trim())) {
+      if (lines.length < 3 || !separator.test(lines[1].trim())) {
         throw new Error('No valid Markdown table found. Include a header row, separator row (---), and at least one data row.');
       }
       
       const parseRow = (line: string) => {
         const cells: string[] = []; let current = ''; let escaped = false;
         for (const char of line.trim().replace(/^\|/,'').replace(/\|$/,'')) {
-          if (escaped) { current += char; escaped = false; continue; }
+          // Backslash escapes only ASCII punctuation (as in CommonMark); C:\Users\x keeps its backslashes.
+          if (escaped) { current += /[!-/:-@[-`{-~]/.test(char) ? char : `\\${char}`; escaped = false; continue; }
           if (char === '\\') { escaped = true; continue; }
           if (char === '|') { cells.push(current.trim()); current = ''; } else current += char;
         }
+        if (escaped) current += '\\';
         cells.push(current.trim());
         return cells.map(c => c.replace(/<br\s*\/?>/gi, '\n'));
       };
-      const headers = parseRow(lines[0]);
+      const usedHeaders = new Set<string>();
+      const headers = parseRow(lines[0]).map((header, index) => uniqueColumnName(header || `column_${index + 1}`, usedHeaders));
       const dataLines = lines.slice(2);
       if (dataLines.length === 0) throw new Error('The Markdown table contains no data rows.');
       assertTableSize(dataLines.length, headers.length);

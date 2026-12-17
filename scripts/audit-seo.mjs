@@ -22,7 +22,7 @@ const problemSource = [
 ].join('\n');
 const problemSlugs = new Set([...problemSource.matchAll(/\n\s{4}slug:\s*'([^']+)'/g)].map((match) => match[1]));
 const redirects = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')).redirects ?? [];
-const redirectSources = new Set(redirects.map((redirect) => redirect.source.replace(/\/$/, '')));
+const redirectSources = new Set(redirects.map((redirect) => redirect.source.replace(/\{\/\}\?$/, '').replace(/\/$/, '')));
 const knownStatic = new Set(['/', '/about', '/architecture', '/blog', '/changelog', '/contact', '/fix', '/guides', '/privacy', '/security', '/supported-browsers', '/tools', '/authors/chieyine-nelson', '/authors/happycsv-team']);
 
 function routeExists(raw) {
@@ -64,9 +64,9 @@ for (const file of blogFiles) {
   if (!slug.match(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)) errors.push(`${file}: unsafe slug`);
 }
 
-const redirectMap = new Map(redirects.map((redirect) => [redirect.source.replace(/\/$/, ''), redirect.destination.replace(/\/$/, '')]));
+const redirectMap = new Map(redirects.map((redirect) => [redirect.source.replace(/\{\/\}\?$/, '').replace(/\/$/, ''), redirect.destination.replace(/\/$/, '')]));
 for (const redirect of redirects) {
-  const source = redirect.source.replace(/\/$/, '');
+  const source = redirect.source.replace(/\{\/\}\?$/, '').replace(/\/$/, '');
   const destination = redirect.destination.replace(/\/$/, '') || '/';
   if (!redirect.permanent) warnings.push(`${source}: redirect is not permanent`);
   if (!routeExists(destination)) errors.push(`${source}: redirect target does not exist: ${destination}`);

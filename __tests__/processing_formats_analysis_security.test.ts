@@ -204,7 +204,7 @@ describe('processContacts & processSecurity & helpers', () => {
     expect(hashed.text).not.toContain('ada@example.com');
 
     const redacted = await runHandler(processSecurity, 'REDACT', [source]);
-    expect(redacted.text.trim().split(/\r?\n/)).toEqual(['email,ssn', 'ada@example.com,[REDACTED]']);
+    expect(redacted.text.trim().split(/\r?\n/)).toEqual(['email,ssn', '[REDACTED],[REDACTED]']);
 
     await expect(runHandler(processSecurity, 'GDPR_REMOVE', [makeFile('pii.csv', 'email,phone\na,1')])).rejects.toThrow(
       /no non-PII columns remain/i

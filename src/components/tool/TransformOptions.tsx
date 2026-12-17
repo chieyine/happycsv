@@ -24,7 +24,7 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                     />
                   </Field>
                   <div className="md:col-span-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Live Preview</h4>
+                    <h4 className="text-xs font-bold text-slate-500 uppercase mb-2">Live Preview</h4>
                     <div className="font-mono text-xs text-slate-600 whitespace-pre-wrap bg-white p-3 rounded-lg border border-slate-200">
                       <FindReplacePreview file={files[0]} findText={options.findText || ''} replaceText={options.replaceText || ''} />
                     </div>
@@ -44,7 +44,7 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                       <option value="upper">UPPERCASE (e.g. JOHN DOE)</option>
                       <option value="lower">lowercase (e.g. john doe)</option>
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                   </div>
                 </Field>
               )}
@@ -64,10 +64,10 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                       <option value="shift-jis">Shift JIS (Japanese)</option>
                       <option value="euc-kr">EUC-KR (Korean)</option>
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                   </div>
                   <div className="mt-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
-                    <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">Preview</h4>
+                    <h4 className="text-xs font-bold text-slate-500 uppercase mb-2">Preview</h4>
                     <div className="font-mono text-xs text-slate-600 whitespace-pre-wrap bg-white p-3 rounded-lg border border-slate-200">
                       <EncodingPreview file={files[0]} encoding={options.sourceEncoding || 'windows-1252'} />
                     </div>
@@ -86,7 +86,7 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                       <option value="" disabled>Select a column</option>
                       {headers.map(h => <option key={h} value={h}>{h}</option>)}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                   </div>
                 </Field>
               )}
@@ -102,7 +102,7 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                       >
                         {headers.map(h => <option key={h} value={h}>{h}</option>)}
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                     <p className="text-xs text-slate-500 mt-2">
                       Values in this column will be compared for similarity
@@ -161,7 +161,7 @@ export default function TransformOptions({ tool, options, setOptions, headers, s
                         <option value="gi">Global + Case Insensitive (gi)</option>
                         <option value="gm">Global + Multiline (gm)</option>
                       </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                     </div>
                   </Field>
                 </div>

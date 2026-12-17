@@ -13,7 +13,7 @@ Undo,
 X
 } from "lucide-react";
 import Papa from "papaparse";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface EditablePreviewProps {
   file: File;
@@ -31,6 +31,7 @@ interface CellEdit {
 
 export default function EditablePreview({ file, onSave, onDirtyChange, className }: EditablePreviewProps) {
   const [data, setData] = useState<Record<string, string>[]>([]);
+  const cellRefs = useRef(new Map<string, HTMLTableCellElement>());
   const [headers, setHeaders] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [editingCell, setEditingCell] = useState<{ row: number; col: string } | null>(null);
@@ -95,36 +96,47 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
     };
   }, [file]);
 
+  // Commit whatever is open so clicking another cell or tabbing away never discards typing.
+  const commitOpenEdit = () => {
+    if (!editingCell) return;
+    const { row, col } = editingCell;
+    const oldValue = data[row][col] || "";
+    const newValue = editValue;
+    if (oldValue !== newValue) {
+      setData((current) => {
+        const next = [...current];
+        next[row] = { ...next[row], [col]: newValue };
+        return next;
+      });
+      setEdits((current) => [...current, { row, col, oldValue, newValue }]);
+      setSaved(false);
+    }
+    setEditingCell(null);
+    setEditValue("");
+  };
+
   const handleCellClick = (row: number, col: string) => {
+    commitOpenEdit();
     setEditingCell({ row, col });
     setEditValue(data[row][col] || "");
   };
 
+  const focusCell = (cell: { row: number; col: string } | null) => {
+    if (!cell) return;
+    window.requestAnimationFrame(() => cellRefs.current.get(`${cell.row}\u0000${cell.col}`)?.focus());
+  };
+
   const handleCellSave = () => {
-    if (!editingCell) return;
-    
-    const { row, col } = editingCell;
-    const oldValue = data[row][col] || "";
-    const newValue = editValue;
-    
-    if (oldValue !== newValue) {
-      // Update data
-      const newData = [...data];
-      newData[row] = { ...newData[row], [col]: newValue };
-      setData(newData);
-      
-      // Track edit
-      setEdits((current) => [...current, { row, col, oldValue, newValue }]);
-      setSaved(false);
-    }
-    
-    setEditingCell(null);
-    setEditValue("");
+    const cell = editingCell;
+    commitOpenEdit();
+    focusCell(cell);
   };
 
   const handleCellCancel = () => {
+    const cell = editingCell;
     setEditingCell(null);
     setEditValue("");
+    focusCell(cell);
   };
 
   const handleUndo = () => {
@@ -140,7 +152,14 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
 
   const handleSaveFile = () => {
     try {
-      const csv = safeUnparse(data, { columns: headers });
+      // Include a cell that is still open, so Apply never silently drops the last edit.
+      let rows = data;
+      if (editingCell && (data[editingCell.row][editingCell.col] || '') !== editValue) {
+        rows = [...data];
+        rows[editingCell.row] = { ...rows[editingCell.row], [editingCell.col]: editValue };
+      }
+      commitOpenEdit();
+      const csv = safeUnparse(rows, { columns: headers });
       const blob = new Blob([csv], { type: 'text/csv' });
       const outputName = /\.csv$/i.test(file.name)
         ? file.name.replace(/\.csv$/i, '_edited.csv')
@@ -172,7 +191,10 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
       if (e.nativeEvent.isComposing || e.keyCode === 229) return;
       handleCellSave();
     }
-    if (e.key === 'Escape') handleCellCancel();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      handleCellCancel();
+    }
   };
 
   if (loading) {
@@ -195,10 +217,10 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
           <Edit3 className="w-4 h-4 text-emerald-500" />
           <span className="font-medium text-slate-700">Edit Mode</span>
           {edits.length > 0 && (
-            <span className="text-slate-400">• {edits.length} change(s)</span>
+            <span className="text-slate-500">• {edits.length} {edits.length === 1 ? 'change' : 'changes'}</span>
           )}
           {saved && (
-            <span className="flex items-center gap-1 text-emerald-600">
+            <span className="flex items-center gap-1 text-emerald-700" role="status">
               <CheckCircle className="w-4 h-4" />
               {onSave ? 'Applied' : 'Downloaded'}
             </span>
@@ -217,12 +239,11 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
             </button>
           )}
           
-          {edits.length > 0 && (
+          {(edits.length > 0 || editingCell !== null) && (
             <button
               type="button"
               onClick={handleSaveFile}
-              disabled={editingCell !== null}
-              className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-emerald-500 rounded-lg hover:bg-emerald-600"
+              className="flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 disabled:opacity-60"
             >
               <Download className="w-4 h-4" />
               {onSave ? 'Apply changes' : 'Download edited CSV'}
@@ -247,14 +268,15 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
           <tbody className="divide-y divide-slate-100">
             {displayData.map((row, rowIndex) => (
               <tr key={rowIndex} className="hover:bg-slate-50">
-                <td className="px-3 py-2 text-slate-400 text-xs">{rowIndex + 1}</td>
+                <td className="px-3 py-2 text-slate-500 text-xs">{rowIndex + 1}</td>
                 {headers.map(col => {
                   const isEditing = editingCell?.row === rowIndex && editingCell?.col === col;
                   const wasEdited = edits.some(e => e.row === rowIndex && e.col === col);
                   
                   return (
                     <td
-                      key={col} 
+                      key={col}
+                      ref={(node) => { const key = `${rowIndex}\u0000${col}`; if (node) cellRefs.current.set(key, node); else cellRefs.current.delete(key); }}
                       tabIndex={isEditing ? -1 : 0}
                       aria-label={`Row ${rowIndex + 1}, ${col}: ${row[col] || 'empty'}. Press Enter to edit.`}
                       onKeyDown={(event) => {
@@ -278,19 +300,21 @@ export default function EditablePreview({ file, onSave, onDirtyChange, className
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
                             onKeyDown={handleKeyDown}
+                            onBlur={(event) => { if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) commitOpenEdit(); }}
+                            data-cell-editor
                             autoFocus
                             className="w-full px-2 py-1 text-sm border border-emerald-300 rounded focus:ring-2 focus:ring-emerald-500 focus:outline-none"
                           />
-                          <button type="button" onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-600 hover:bg-emerald-100 rounded">
-                            <Save className="w-4 h-4" />
+                          <button type="button" onClick={handleCellSave} aria-label="Save cell edit" className="p-1 text-emerald-700 hover:bg-emerald-100 rounded">
+                            <Save className="w-4 h-4" aria-hidden="true" />
                           </button>
-                          <button type="button" onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-400 hover:bg-slate-100 rounded">
-                            <X className="w-4 h-4" />
+                          <button type="button" onClick={handleCellCancel} aria-label="Cancel cell edit" className="p-1 text-slate-500 hover:bg-slate-100 rounded">
+                            <X className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
                         <span className="truncate block" title={row[col]}>
-                          {row[col] || <span className="text-slate-300 italic">empty</span>}
+                          {row[col] || <span className="text-slate-500 italic">empty</span>}
                         </span>
                       )}
                     </td>

@@ -221,7 +221,7 @@ export default function TemplateManager({
               <div
                 className="anim-fade-in absolute top-full right-0 mt-2 w-64 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden z-50"
               >
-                  <div className="p-2 text-xs font-bold text-slate-400 uppercase tracking-wide border-b border-slate-100">
+                  <div className="p-2 text-xs font-bold text-slate-500 uppercase tracking-wide border-b border-slate-100">
                     <Settings className="w-3 h-3 inline mr-1" />
                     Saved Templates
                   </div>

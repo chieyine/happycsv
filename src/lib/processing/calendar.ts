@@ -8,9 +8,12 @@ export function calendarDate(name: string, value: unknown): string {
 }
 /** Fold content at 75 UTF-8 octets without splitting a Unicode character. */
 export function foldContentLine(value: string): string {
-  const encoder = new TextEncoder(); let line = ''; let bytes = 0; const lines: string[] = [];
+  // Fast path: most lines are short ASCII. UTF-8 length is at most 3 bytes per UTF-16 unit.
+  if (value.length * 3 <= 75) return value;
+  let line = ''; let bytes = 0; const lines: string[] = [];
   for (const character of value) {
-    const size = encoder.encode(character).length;
+    const code = character.codePointAt(0)!;
+    const size = code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
     if (bytes + size > 75) { lines.push(line); line = ' '; bytes = 1; }
     line += character; bytes += size;
   }

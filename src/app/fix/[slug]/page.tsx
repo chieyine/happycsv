@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title,
     description: page.description,
     alternates: { canonical: path },
-    openGraph: { title: page.title, description: page.description, url: path, type: 'article', siteName: 'HappyCSV' },
-    twitter: { card: 'summary', title: page.title, description: page.description },
+    openGraph: { title: page.title, description: page.description, url: path, type: 'article', siteName: 'HappyCSV', images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }], },
+    twitter: { card: 'summary_large_image', title: page.title, description: page.description, images: ['/opengraph-image'] },
   };
 }
 

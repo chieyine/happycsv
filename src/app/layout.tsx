@@ -10,30 +10,22 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://happycsv.com'),
   title: "HappyCSV - Private CSV, Excel & Data Tools",
   description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and map files right inside your browser.",
+  // Canonical, og:url and og:title are page-specific: Next merges these objects shallowly, so
+  // setting them here would leak the home page's values into every page that omits them.
   alternates: {
-    canonical: '/',
     types: {
       'application/rss+xml': 'https://happycsv.com/rss.xml',
     },
   },
   openGraph: {
     type: 'website',
-    url: 'https://happycsv.com',
     siteName: 'HappyCSV',
-    title: 'HappyCSV - Private CSV, Excel & Data Tools',
-    description: 'Clean, convert, join, and inspect CSV, Excel, and JSON files right inside your browser with zero uploads.',
     locale: 'en_US',
     images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HappyCSV - Private CSV, Excel & Data Tools',
-    description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
     images: ['/opengraph-image'],
-  },
-  robots: {
-    index: true,
-    follow: true,
   },
   verification: {
     google: 'Qro5AiPKLYDZHaI7wxigwGUBuSE31MeZGV9A1Vwf-GY',

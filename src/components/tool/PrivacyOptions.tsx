@@ -8,7 +8,7 @@ export default function PrivacyOptions({ tool, options, setOptions, headers }: O
                     <p className="text-sm font-bold text-slate-700">
                       Select Columns
                       {(!options.columns || options.columns.length === 0) && (
-                        <span className="text-red-500 text-xs ml-2">(At least one column required)</span>
+                        <span className="text-red-700 text-xs ml-2">(At least one column required)</span>
                       )}
                     </p>
                     {headers.length > 0 && (
@@ -39,7 +39,7 @@ export default function PrivacyOptions({ tool, options, setOptions, headers }: O
                     ))}
                   </div>
                   {(!options.columns || options.columns.length === 0) && (
-                    <p className="text-sm text-red-500 mt-2">Please select at least one column to proceed.</p>
+                    <p className="text-sm text-red-700 mt-2">Please select at least one column to proceed.</p>
                   )}
                   {tool.action === 'HASH_DATA' && (
                     <Field className="mt-6" label={<>Algorithm</>} labelClassName="block text-sm font-bold text-slate-700 mb-2">
@@ -55,7 +55,7 @@ export default function PrivacyOptions({ tool, options, setOptions, headers }: O
                           <option value="SHA-384">SHA-384</option>
                           <option value="SHA-512">SHA-512</option>
                         </select>
-                         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
+                         <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500" aria-hidden="true">▼</div>
                       </div>
                     </Field>
                   )}

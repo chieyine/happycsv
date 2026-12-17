@@ -1,11 +1,12 @@
-import { safeSpreadsheetValue, safeUnparse, spreadsheetHeaders, sanitizeTabularData } from '@/lib/export-safety';
+import { safeUnparse } from '@/lib/export-safety';
 import type { Row } from '@/lib/tools/types';
 import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import { generatedColumns, uniqueColumnName } from './columns';
 import type { ProcessingContext } from './context';
 import { assertTableSize, MAX_OUTPUT_BYTES } from './limits';
-import { readWorkbook, sheetRows } from './table-io';
+import { readWorkbook, sheetTable } from './table-io';
+import { strictNumber } from './values';
 import { createTextPdf } from './text-pdf';
 
 export async function processBinary(context: ProcessingContext): Promise<boolean> {
@@ -50,27 +51,28 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
       const workbook = readWorkbook(await file.arrayBuffer());
       const selected = options.selectedSheet || workbook.SheetNames[0];
       if (!workbook.Sheets[selected]) throw new Error('The selected sheet is missing from ' + file.name + '. Choose the first-sheet option to process different workbook layouts.');
-      const data = sheetRows(workbook.Sheets[selected]);
+      const { data, headers } = sheetTable(workbook.Sheets[selected]);
       if (!data.length) throw new Error('The selected worksheet contains no data rows.');
-      return { blob: new Blob([bom + safeUnparse(data)], { type: 'text/csv;charset=utf-8' }), fileName: 'converted.csv' };
+      return { blob: new Blob([bom + safeUnparse(data, { columns: headers })], { type: 'text/csv;charset=utf-8' }), fileName: 'converted.csv' };
     };
     if (mode === 'single') {
       if (batchMode && files.length > 1) await processBatch(action, files, options, convert);
       else emit({ status: 'DONE', ...await convert(files[0]) });
     } else {
       const workbook = readWorkbook(await files[0].arrayBuffer());
-      const sheets = workbook.SheetNames.map((name) => ({ name, data: sheetRows(workbook.Sheets[name]) }));
+      const sheets = workbook.SheetNames.map((name) => ({ name, ...sheetTable(workbook.Sheets[name]) }));
       if (mode === 'all') {
         const zip = new JSZip(); const used = new Set<string>(); let totalBytes = 0;
         for (const sheet of sheets) {
-          const blob = new Blob([bom + safeUnparse(sheet.data)], { type: 'text/csv;charset=utf-8' });
+          if (!sheet.data.length) continue;
+          const blob = new Blob([bom + safeUnparse(sheet.data, { columns: sheet.headers })], { type: 'text/csv;charset=utf-8' });
           totalBytes += blob.size;
           if (totalBytes > MAX_OUTPUT_BYTES) throw new Error('The combined sheet exports exceed 128 MB.');
           zip.file(uniqueColumnName(sheet.name.replace(/[^a-z0-9]/gi, '_') || 'sheet', used) + '.csv', blob);
         }
         emit({ status: 'DONE', blob: await zip.generateAsync({ type: 'blob' }), fileName: 'all_sheets.zip' });
       } else {
-        const headers = [...new Set(sheets.flatMap((sheet) => sheet.data.flatMap((row) => Object.keys(row))))];
+        const headers = [...new Set(sheets.flatMap((sheet) => sheet.headers))];
         const name = generatedColumns(headers, ['_SHEET'])[0];
         assertTableSize(sheets.reduce((sum, sheet) => sum + sheet.data.length, 0), headers.length + 1);
         const data = sheets.flatMap((sheet) => sheet.data.map((row) => ({ ...row, [name]: sheet.name })));
@@ -92,8 +94,15 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
       const convertCsvToExcel = async (file: File) => {
         const { data, headers } = await parseFile(file, sourceEncoding);
         const wb = XLSX.utils.book_new();
-        const safeHeaders = spreadsheetHeaders(headers);
-        const safeRows = data.map((row) => headers.map((header) => safeSpreadsheetValue(row[header])));
+        // XLSX string cells are never evaluated as formulas, so values are written as-is (no
+        // apostrophe prefix, which Excel would display as literal text). Plain decimals become real
+        // numbers; identifiers such as 00123 stay text because strictNumber rejects them.
+        const safeHeaders = headers.map((header, index) => header || `column_${index + 1}`);
+        const safeRows = data.map((row) => headers.map((header) => {
+          const value = row[header];
+          const number = strictNumber(value);
+          return Number.isFinite(number) && String(value).trim() === String(value) ? number : (value ?? '');
+        }));
         const ws = XLSX.utils.aoa_to_sheet([safeHeaders, ...safeRows]);
         if (autoFit) {
           const sampleRows = safeRows.slice(0, 500);
@@ -128,10 +137,14 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
 
   if (action === 'IMAGE_TO_EXCEL') {
       const Tesseract = await import('tesseract.js');
+      // Inside a Web Worker, tesseract.js leaves relative paths unresolved and its blob-wrapped
+      // sub-worker cannot resolve them, so pass absolute same-origin URLs and load the worker directly.
+      const asset = (path: string) => new URL(path, self.location.origin).href;
       const worker = await Tesseract.createWorker('eng', 1, {
-        workerPath: '/tesseract/worker.min.js',
-        corePath: '/tesseract',
-        langPath: '/tesseract/lang-data',
+        workerPath: asset('/tesseract/worker.min.js'),
+        corePath: asset('/tesseract'),
+        langPath: asset('/tesseract/lang-data'),
+        workerBlobURL: false,
         gzip: true,
       });
       try {
@@ -140,7 +153,7 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
             const { data: { text } } = await worker.recognize(file);
             // Simple text to Excel (one cell)
             const wb = XLSX.utils.book_new();
-            const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
+            const ws = XLSX.utils.aoa_to_sheet([[text]]);
             XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
             const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
             const blob = new Blob([wbout], {
@@ -152,7 +165,7 @@ export async function processBinary(context: ProcessingContext): Promise<boolean
           const { data: { text } } = await worker.recognize(files[0]);
 
           const wb = XLSX.utils.book_new();
-          const ws = XLSX.utils.aoa_to_sheet(sanitizeTabularData([[text]]) as unknown[][]);
+          const ws = XLSX.utils.aoa_to_sheet([[text]]);
           XLSX.utils.book_append_sheet(wb, ws, "Extracted Text");
           const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
           const blob = new Blob([wbout], {

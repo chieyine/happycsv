@@ -33,6 +33,15 @@ interface FileQueueProps {
   className?: string;
 }
 
+// Stable per-File ids keep focus and dnd-kit state attached to the right file after a reorder.
+const fileIds = new WeakMap<File, string>();
+let nextFileId = 0;
+function fileId(file: File): string {
+  let id = fileIds.get(file);
+  if (!id) { id = `file-${++nextFileId}`; fileIds.set(file, id); }
+  return id;
+}
+
 interface SortableFileItemProps {
   file: File;
   index: number;
@@ -48,7 +57,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: `file-${index}-${file.name}` });
+  } = useSortable({ id: fileId(file) });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -61,7 +70,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 touch-none select-none transition-all",
+        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 select-none transition-all",
         isDragging ? "shadow-lg ring-2 ring-emerald-500/20 bg-emerald-50/50 scale-[1.02]" : "hover:border-emerald-300"
       )}
     >
@@ -69,10 +78,10 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-1"
+        className="cursor-grab touch-none rounded active:cursor-grabbing text-slate-500 hover:text-slate-700 p-1"
         aria-label={`Reorder ${file.name}`}
       >
-        <GripVertical className="w-5 h-5" />
+        <GripVertical className="w-5 h-5" aria-hidden="true" />
       </div>
       
       {/* Order Number */}
@@ -83,14 +92,14 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       )}
       
       {/* File Icon */}
-      <FileText className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+      <FileText className="w-4 h-4 text-emerald-600 flex-shrink-0" aria-hidden="true" />
       
       {/* File Info */}
       <div className="flex-1 min-w-0">
         <span className="font-medium text-slate-700 text-sm truncate block">
           {file.name}
         </span>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {formatBytes(file.size)}
         </span>
       </div>
@@ -102,11 +111,11 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
           e.stopPropagation();
           onRemove(index);
         }}
-        className="p-1.5 rounded-full hover:bg-red-50 text-slate-400 hover:text-red-500 transition-colors"
+        className="p-1.5 rounded-full hover:bg-red-50 text-slate-500 hover:text-red-700 transition-colors"
         title="Remove file"
         aria-label={`Remove ${file.name}`}
       >
-        <X className="w-4 h-4" />
+        <X className="w-4 h-4" aria-hidden="true" />
       </button>
     </div>
   );
@@ -137,8 +146,8 @@ export default function FileQueue({
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const activeIndex = files.findIndex((_, i) => `file-${i}-${files[i].name}` === active.id);
-      const overIndex = files.findIndex((_, i) => `file-${i}-${files[i].name}` === over.id);
+      const activeIndex = files.findIndex((file) => fileId(file) === active.id);
+      const overIndex = files.findIndex((file) => fileId(file) === over.id);
       
       if (activeIndex !== -1 && overIndex !== -1) {
         const newOrder = arrayMove(files, activeIndex, overIndex);
@@ -186,6 +195,8 @@ export default function FileQueue({
   }
 
   const canAddMore = files.length < maxFiles;
+  const nameFor = (id: string | number) => files.find((file) => fileId(file) === id)?.name ?? 'File';
+  const positionFor = (id: string | number) => files.findIndex((file) => fileId(file) === id) + 1;
 
   return (
     <div className={cn("space-y-4", className)}>
@@ -194,7 +205,7 @@ export default function FileQueue({
         <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
           {showOrder ? "Files (Drag to Reorder)" : "Uploaded Files"}
         </h4>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {files.length} of {maxFiles} files
         </span>
       </div>
@@ -205,15 +216,23 @@ export default function FileQueue({
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
+          accessibility={{
+            announcements: {
+              onDragStart: ({ active }) => `Picked up ${nameFor(active.id)}.`,
+              onDragOver: ({ active, over }) => over ? `${nameFor(active.id)} is over position ${positionFor(over.id)} of ${files.length}.` : `${nameFor(active.id)} is no longer over a position.`,
+              onDragEnd: ({ active, over }) => over ? `${nameFor(active.id)} dropped at position ${positionFor(over.id)} of ${files.length}.` : `${nameFor(active.id)} dropped.`,
+              onDragCancel: ({ active }) => `Reordering cancelled. ${nameFor(active.id)} returned to its position.`,
+            },
+          }}
         >
           <SortableContext
-            items={files.map((f, i) => `file-${i}-${f.name}`)}
+            items={files.map(fileId)}
             strategy={verticalListSortingStrategy}
           >
             <div className="max-h-[250px] overflow-y-auto pr-1">
               {files.map((file, index) => (
                 <SortableFileItem
-                  key={`file-${index}-${file.name}`}
+                  key={fileId(file)}
                   file={file}
                   index={index}
                   showOrder={showOrder}
@@ -227,7 +246,7 @@ export default function FileQueue({
         {/* Add More Files */}
         {canAddMore && (
           <div
-            {...getRootProps()}
+            {...getRootProps({ role: 'button', 'aria-label': `Add more files (${maxFiles - files.length} more allowed)` })}
             className={cn(
               "mt-3 p-4 border-2 border-dashed rounded-lg cursor-pointer transition-all text-center",
               isDragActive 
@@ -237,12 +256,12 @@ export default function FileQueue({
           >
             <input {...getInputProps()} />
             <div className="flex items-center justify-center gap-2 text-slate-500">
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               <span className="text-sm font-medium">
                 {isDragActive ? "Drop files here..." : "Add more files"}
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-500 mt-1">
               {maxFiles - files.length} more file(s) allowed
             </p>
           </div>

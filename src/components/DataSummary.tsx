@@ -54,13 +54,13 @@ const typeIcons: Record<string, React.ReactNode> = {
 };
 
 const typeColors: Record<string, string> = {
-  text: 'bg-slate-100 text-slate-600',
-  number: 'bg-blue-100 text-blue-600',
-  date: 'bg-purple-100 text-purple-600',
-  email: 'bg-emerald-100 text-emerald-600',
-  phone: 'bg-orange-100 text-orange-600',
-  boolean: 'bg-pink-100 text-pink-600',
-  mixed: 'bg-amber-100 text-amber-600',
+  text: 'bg-slate-100 text-slate-800 type-pill',
+  number: 'bg-blue-100 text-blue-800 type-pill',
+  date: 'bg-purple-100 text-purple-800 type-pill',
+  email: 'bg-emerald-100 text-emerald-800 type-pill',
+  phone: 'bg-orange-100 text-orange-800 type-pill',
+  boolean: 'bg-pink-100 text-pink-800 type-pill',
+  mixed: 'bg-amber-100 text-amber-800 type-pill',
 };
 
 function ColumnCard({ column }: { column: ColumnStats }) {
@@ -136,9 +136,9 @@ function ColumnCard({ column }: { column: ColumnStats }) {
           {column.topValues.map((tv, i) => (
             <div key={i} className="flex items-center justify-between text-sm">
               <span className="text-slate-600 truncate flex-1 mr-2" title={tv.value}>
-                {tv.value || <em className="text-slate-400">(empty)</em>}
+                {tv.value || <em className="text-slate-500">(empty)</em>}
               </span>
-              <span className="text-slate-400 text-xs">{tv.count}</span>
+              <span className="text-slate-500 text-xs">{tv.count}</span>
             </div>
           ))}
         </div>
@@ -210,33 +210,33 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
       {/* Overview Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div
-          className="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-xl shadow-lg"
+          className="bg-gradient-to-br from-emerald-700 to-teal-800 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{summary.rowCount.toLocaleString()}</div>
-          <div className="text-emerald-100 text-sm">Total Rows</div>
+          <div className="text-white/90 text-sm">Total Rows</div>
         </div>
         
         <div
-          className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-xl shadow-lg"
+          className="bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{summary.columnCount}</div>
-          <div className="text-blue-100 text-sm">Columns</div>
+          <div className="text-white/90 text-sm">Columns</div>
         </div>
         
         <div
-          className="bg-gradient-to-br from-purple-500 to-pink-600 text-white p-4 rounded-xl shadow-lg"
+          className="bg-gradient-to-br from-purple-700 to-pink-800 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">{formatBytes(summary.fileSize)}</div>
-          <div className="text-purple-100 text-sm">File Size</div>
+          <div className="text-white/90 text-sm">File Size</div>
         </div>
         
         <div
-          className="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-4 rounded-xl shadow-lg"
+          className="bg-gradient-to-br from-amber-700 to-orange-800 text-white p-4 rounded-xl shadow-lg"
         >
           <div className="text-3xl font-bold">
             {summary.columns.filter(c => c.emptyPercent > 0).length}
           </div>
-          <div className="text-amber-100 text-sm">Columns w/ Gaps</div>
+          <div className="text-white/90 text-sm">Columns w/ Gaps</div>
         </div>
       </div>
 

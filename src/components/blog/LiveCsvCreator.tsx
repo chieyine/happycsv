@@ -167,7 +167,7 @@ export default function LiveCsvCreator() {
                         type="button"
                         onClick={() => removeColumn(colIdx)}
                         aria-label={`Remove column ${colIdx + 1}`}
-                        className="rounded p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                        className="rounded p-1 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -201,7 +201,7 @@ export default function LiveCsvCreator() {
                     onClick={() => removeRow(rowIdx)}
                     disabled={rows.length <= 1}
                     aria-label={`Remove row ${rowIdx + 1}`}
-                    className="rounded p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                    className="rounded p-1 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

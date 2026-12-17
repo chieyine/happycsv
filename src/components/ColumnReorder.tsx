@@ -47,17 +47,17 @@ function SortableItem({ id }: { id: string }) {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 touch-none select-none transition-colors",
+        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 select-none transition-colors",
         isDragging ? "shadow-lg ring-2 ring-blue-500/20 bg-blue-50/50" : "hover:border-blue-300"
       )}
     >
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing text-slate-400 hover:text-slate-600 p-1"
+        className="cursor-grab touch-none rounded active:cursor-grabbing text-slate-500 hover:text-slate-700 p-1"
         aria-label={`Reorder ${id}`}
       >
-        <GripVertical className="w-5 h-5" />
+        <GripVertical className="w-5 h-5" aria-hidden="true" />
       </div>
       <span className="font-medium text-slate-700 text-sm truncate flex-1">
         {id}
@@ -88,7 +88,7 @@ export default function ColumnReorder({ columns, onReorder, className }: ColumnR
 
   if (items.length === 0) {
     return (
-      <div className="text-center p-6 bg-slate-50 rounded-lg border border-dashed border-slate-200 text-slate-400 text-sm">
+      <div className="text-center p-6 bg-slate-50 rounded-lg border border-dashed border-slate-200 text-slate-500 text-sm">
         No columns found to reorder.
       </div>
     );
@@ -100,7 +100,7 @@ export default function ColumnReorder({ columns, onReorder, className }: ColumnR
         <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
           Drag to Reorder Columns
         </h4>
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-slate-500">
           {items.length} columns
         </span>
       </div>

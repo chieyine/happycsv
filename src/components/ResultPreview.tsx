@@ -12,7 +12,7 @@ const TEXT_PREVIEWABLE_EXTENSIONS = /\.(csv|tsv|json|ndjson|jsonl|geojson|vcf|ic
 const TABULAR_CSV_EXTENSIONS = /\.(csv|tsv)$/i;
 const XLSX_EXTENSION = /\.xlsx$/i;
 const PREVIEW_LIMIT = 64 * 1024;
-const MAX_XLSX_PREVIEW_BYTES = 5 * 1024 * 1024;
+const MAX_XLSX_PREVIEW_BYTES = 1024 * 1024; // parsed on the main thread, so keep it small
 
 type PreviewData =
   | { kind: "empty" }
@@ -143,7 +143,8 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
 
   return (
     <details open className="mb-6 w-full max-w-2xl rounded-2xl border border-line bg-soft text-left">
-      <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-ink">
+      <summary className="cursor-pointer list-item px-4 py-3 text-sm font-semibold text-ink">
+        <span className="inline-flex w-[calc(100%-1.25rem)] flex-wrap items-center justify-between gap-2 align-middle">
         <span>Preview output ({headerRow.length} columns)</span>
         <span className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
           {preview.sheets && preview.sheets.length > 0 && (
@@ -157,6 +158,7 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
             </span>
           )}
         </span>
+        </span>
       </summary>
 
       <div className="border-t border-slate-200 bg-white px-4 py-3 rounded-b-2xl">
@@ -165,9 +167,10 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
             <button
               type="button"
               onClick={() => setViewMode("table")}
+              aria-pressed={viewMode === "table"}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 viewMode === "table"
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -176,9 +179,10 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
             <button
               type="button"
               onClick={() => setViewMode("raw")}
+              aria-pressed={viewMode === "raw"}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 viewMode === "raw"
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-700 text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >

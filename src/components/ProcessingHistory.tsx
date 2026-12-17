@@ -136,7 +136,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
         <button
           type="button"
           onClick={handleClear}
-          className="text-xs font-semibold text-slate-400 transition-colors hover:text-red-500"
+          className="text-xs font-semibold text-slate-500 transition-colors hover:text-red-500"
         >
           Clear All
         </button>
@@ -159,7 +159,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                     <span className="truncate text-sm font-semibold text-ink">
                       {entry.fileName}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       {formatBytes(entry.fileSize)}
                     </span>
                   </div>
@@ -175,7 +175,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                 
                 <Link
                   href={`/tool/${entry.toolSlug}`}
-                  className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-accent"
+                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-accent"
                   title="Open tool"
                   aria-label={`Open ${entry.toolTitle}`}
                 >

@@ -2,7 +2,27 @@ import ProcessingHistory from '@/components/ProcessingHistory';
 import ToolFinder from '@/components/ToolFinder';
 import { ICON_MAP, TOOLS, ToolCategory } from '@/lib/registry';
 import { ArrowRight, Check, FileSpreadsheet, LockKeyhole, WandSparkles, Zap } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'HappyCSV',
+    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    description: 'Clean, convert, join, and inspect CSV, Excel, and JSON files right inside your browser with zero uploads.',
+    locale: 'en_US',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
+    images: ['/opengraph-image'],
+  },
+};
 
 const CATEGORIES: Array<{ name: ToolCategory; kicker: string; description: string }> = [
   { name: 'Organize', kicker: 'Shape your files', description: 'Merge, split, compare, and line up rows cleanly.' },
@@ -39,7 +59,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12"><ToolFinder tools={TOOLS} /></section>
+      <section className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12"><ToolFinder tools={TOOLS.map(({ slug, title, description, category, color, icon }) => { const Icon = ICON_MAP[icon]; return { slug, title, description, category, color, icon: <Icon className="h-5 w-5" aria-hidden="true" /> }; })} /></section>
 
       <section className="mx-auto mt-12 max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid gap-3 sm:grid-cols-3">

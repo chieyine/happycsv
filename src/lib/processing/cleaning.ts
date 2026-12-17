@@ -12,7 +12,8 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
       const { data, headers } = await parseFile(files[0]);
       const used = new Set<string>();
       const normalizedHeaders = headers.map((header, index) => {
-        const base = String(header || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || `column_${index + 1}`;
+        // Fold accents (Prénom → prenom) but keep letters from any script (東京 stays 東京).
+        const base = String(header || '').normalize('NFKD').replace(/\p{M}+/gu, '').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || `column_${index + 1}`;
         let name = base;
         let suffix = 2;
         while (used.has(name)) name = `${base}_${suffix++}`;
@@ -55,7 +56,7 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
               else if (action === 'CASE_CONVERT') {
                 const mode = options?.caseType || 'title';
                 value = mode === 'upper' ? value.toUpperCase() : mode === 'lower' ? value.toLowerCase()
-                  : value.replace(/\w\S*/g, (word) => word[0].toUpperCase() + word.slice(1).toLowerCase());
+                  : value.toLowerCase().replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
               }
             }
             return [header, value];
@@ -115,23 +116,46 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
   if (action === 'FUZZY_DEDUPE') {
     const threshold = options.threshold ?? 0.8;
     if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new Error('Similarity must be between 0 and 1.');
-    const similarity = (left: string, right: string) => {
-      const a = left.toLowerCase(), b = right.toLowerCase();
-      if (!a.length && !b.length) return 1;
-      let previous = Array.from({ length: a.length + 1 }, (_, index) => index);
+    // Levenshtein similarity that gives up as soon as the threshold is unreachable: pairs whose
+    // lengths differ too much are skipped outright, and a row whose best cell exceeds the allowed
+    // distance ends the comparison. Inputs are lowercased once by the caller.
+    // Banded Levenshtein: only cells within maxDistance of the diagonal can stay under the
+    // threshold, so each comparison costs O(length × band) and exits early once out of reach.
+    const INF = 1 << 20;
+    let previous = new Int32Array(130);
+    let current = new Int32Array(130);
+    const similarity = (a: string, b: string) => {
+      const longest = Math.max(a.length, b.length);
+      if (!longest) return 1;
+      const maxDistance = Math.floor((1 - threshold) * longest + 1e-9);
+      if (Math.abs(a.length - b.length) > maxDistance) return 0;
+      if (a === b) return 1;
+      previous.fill(INF, 0, a.length + 2);
+      for (let x = 0; x <= Math.min(a.length, maxDistance); x++) previous[x] = x;
       for (let y = 1; y <= b.length; y++) {
-        const current = [y];
-        for (let x = 1; x <= a.length; x++) current[x] = Math.min(current[x - 1] + 1, previous[x] + 1, previous[x - 1] + (a[x - 1] === b[y - 1] ? 0 : 1));
-        previous = current;
+        const from = Math.max(1, y - maxDistance);
+        const to = Math.min(a.length, y + maxDistance);
+        current.fill(INF, 0, a.length + 2);
+        current[0] = y <= maxDistance ? y : INF;
+        let rowMin = current[0];
+        const code = b.charCodeAt(y - 1);
+        for (let x = from; x <= to; x++) {
+          const value = Math.min(current[x - 1] + 1, previous[x] + 1, previous[x - 1] + (a.charCodeAt(x - 1) === code ? 0 : 1));
+          current[x] = value;
+          if (value < rowMin) rowMin = value;
+        }
+        if (rowMin > maxDistance) return 0;
+        [previous, current] = [current, previous];
       }
-      return 1 - previous[a.length] / Math.max(a.length, b.length);
+      const distance = previous[a.length];
+      return distance > maxDistance ? 0 : 1 - distance / longest;
     };
     const convert = async (file: File) => {
       const { data, headers } = await parseFile(file);
       const column = options.column || headers[0];
       if (!headers.includes(column)) throw new Error('Choose a valid comparison column.');
       if (data.length > MAX_FUZZY_ROWS) throw new Error('Fuzzy matching is limited to 2,000 rows. Split the file first.');
-      const values = data.map((row) => String(row[column] ?? ''));
+      const values = data.map((row) => String(row[column] ?? '').toLowerCase());
       if (values.some((value) => value.length > 128)) throw new Error('Fuzzy comparison values must be 128 characters or shorter.');
       const [groupColumn, scoreColumn] = generatedColumns(headers, ['_DUPLICATE_GROUP','_SIMILARITY']);
       const assigned = new Set<number>(); const result: Row[] = []; let group = 1;
@@ -189,7 +213,8 @@ export async function processCleaning(context: ProcessingContext): Promise<boole
       const targetCol = column || headers[0];
       if (!headers.includes(targetCol)) throw new Error(`Column "${targetCol}" was not found.`);
       const slugColumn = generatedColumns(headers, [`${targetCol}_slug`])[0];
-      const slugify = (s: string) => s.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
+      // Café Müller → cafe-muller; non-Latin scripts are kept rather than erased.
+      const slugify = (s: string) => s.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase().trim().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '');
       const processed = data.map(row => {
         const newRow = { ...row };
         newRow[slugColumn] = slugify(String(row[targetCol] ?? ''));

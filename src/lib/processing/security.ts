@@ -51,7 +51,8 @@ export async function processSecurity(context: ProcessingContext): Promise<boole
             const newRow: Row = Object.create(null);
             for (const key in row) {
               let val = row[key];
-              if (columns.includes(key) && typeof val === 'string') {
+              // Hashing an empty cell would invent a value (the hash of ""), so blanks stay blank.
+              if (columns.includes(key) && typeof val === 'string' && val !== '') {
                 val = await hashValue(val, algo);
               }
               newRow[key] = val;
@@ -75,31 +76,22 @@ export async function processSecurity(context: ProcessingContext): Promise<boole
 
   if (action === 'REDACT') {
       const { data, headers } = await parseFile(files[0]);
-      const patterns = [
-        { name: 'SSN', regex: /\b\d{3}-\d{2}-\d{4}\b/g },
-        { name: 'Credit Card', regex: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g },
-        { name: 'Phone', regex: /\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/g }
-      ];
       const processed = data.map(row => {
         const newRow: Row = Object.create(null);
-        headers.forEach(h => {
-          let val = String(row[h] ?? '');
-          patterns.forEach(p => { val = val.replace(p.regex, '[REDACTED]'); });
-          newRow[h] = val;
-        });
+        headers.forEach(h => { newRow[h] = redactSensitiveText(String(row[h] ?? '')); });
         return newRow;
       });
+      const changed = processed.reduce((count, row, index) => count + headers.filter((h) => row[h] !== String(data[index][h] ?? '')).length, 0);
       const output = safeUnparse(processed, { columns: headers });
       const blob = new Blob([output], { type: 'text/csv' });
-      emit({ status: 'DONE', blob, fileName: 'redacted.csv' });
+      emit({ status: 'DONE', blob, fileName: 'redacted.csv', message: `${changed.toLocaleString()} cell(s) redacted (emails, SSNs, card numbers, phone numbers). Review the output: pattern matching cannot catch every format.` });
     
     return true;
   }
 
   if (action === 'GDPR_REMOVE') {
       const { data, headers } = await parseFile(files[0]);
-      const piiPatterns = ['name', 'email', 'phone', 'address', 'ssn', 'dob', 'birth', 'passport', 'license'];
-      const safeHeaders = headers.filter(h => !piiPatterns.some(p => h.toLowerCase().includes(p)));
+      const safeHeaders = headers.filter((header) => !isPiiHeader(header));
       if (safeHeaders.length === 0) throw new Error('All columns matched PII header patterns; no non-PII columns remain.');
       const output = safeUnparse(data, { columns: safeHeaders });
       const blob = new Blob([output], { type: 'text/csv' });
@@ -153,4 +145,37 @@ export async function processSecurity(context: ProcessingContext): Promise<boole
     return true;
   }
   return false;
+}
+
+/** Luhn checksum, so order numbers and other long digit runs are not mistaken for cards. */
+function passesLuhn(digits: string): boolean {
+  let sum = 0;
+  for (let index = 0; index < digits.length; index++) {
+    let digit = Number(digits[digits.length - 1 - index]);
+    if (index % 2 === 1) { digit *= 2; if (digit > 9) digit -= 9; }
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
+export function redactSensitiveText(text: string): string {
+  return text
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[REDACTED]')
+    .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED]')
+    .replace(/\b(?:\d[ -]?){12,18}\d\b/g, (match) => {
+      const digits = match.replace(/\D/g, '');
+      return digits.length >= 13 && digits.length <= 19 && passesLuhn(digits) ? '[REDACTED]' : match;
+    })
+    .replace(/\+\d{1,3}[\s.-]?(?:\(\d{1,4}\)[\s.-]?)?\d{1,4}(?:[\s.-]?\d{2,4}){1,4}\b/g, '[REDACTED]')
+    .replace(/(?:\(\d{3}\)\s?|\b\d{3}[\s.-]?)\d{3}[\s.-]?\d{4}\b/g, '[REDACTED]');
+}
+
+const PII_SUBSTRINGS = ['name', 'email', 'mail', 'phone', 'mobile', 'address', 'street', 'postcode', 'postal', 'zipcode', 'ssn', 'birth', 'passport', 'license', 'licence', 'nationalid', 'taxid', 'iban', 'ipaddress'];
+const PII_TOKENS = new Set(['dob', 'tel', 'cell', 'zip', 'ip', 'fax', 'nin', 'sin']);
+/** Header-based PII detection: "E-mail", "Mobile #", "Zip", "IP" all match; "description" and "shipping" do not. */
+export function isPiiHeader(header: string): boolean {
+  const compact = header.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (PII_SUBSTRINGS.some((pattern) => compact.includes(pattern))) return true;
+  const tokens = header.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  return tokens.some((token) => PII_TOKENS.has(token));
 }

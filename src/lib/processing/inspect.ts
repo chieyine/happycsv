@@ -2,7 +2,7 @@ import type { Row } from '@/lib/tools/types';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import type { ProcessingContext } from './context';
-import { readWorkbook } from './table-io';
+import { cellText, readWorkbook, sheetHeaders } from './table-io';
 import { inferColumnType, strictNumber } from './values';
 
 export async function processInspect(context: ProcessingContext): Promise<boolean> {
@@ -21,8 +21,14 @@ export async function processInspect(context: ProcessingContext): Promise<boolea
         if (!sheetName || !sheet) throw new Error('The Excel workbook contains no readable worksheets.');
         const range = XLSX.utils.decode_range(sheet['!ref'] || 'A1');
         range.e.r = Math.min(range.e.r, range.s.r + 20);
-        const firstRows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, range, blankrows: false, raw: false });
-        emit({ status: 'INSPECTED', headers: Array.isArray(firstRows[0]) ? firstRows[0].map(String) : [], preview: firstRows.slice(0, 21).map(row => Array.isArray(row) ? row.map(value => String(value ?? '')) : []), sheetNames });
+        // Headers must match the names the processing step uses (see sheetHeaders).
+        const headers = sheetHeaders(sheet);
+        const preview: string[][] = [headers];
+        for (let row = range.s.r + 1; row <= range.e.r; row++) {
+          const values = headers.map((_, index) => cellText(sheet[XLSX.utils.encode_cell({ r: row, c: range.s.c + index })] as XLSX.CellObject | undefined));
+          if (values.some(Boolean)) preview.push(values);
+        }
+        emit({ status: 'INSPECTED', headers, preview, sheetNames });
       } else {
         const headSize = 256 * 1024;
         const head = await file.slice(0, headSize).text();

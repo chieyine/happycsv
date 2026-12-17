@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import { ArrowUpRight, FileSpreadsheet, Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import ThemeToggle from './ThemeToggle';
 
 const NAV_ITEMS = [
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -26,7 +27,10 @@ export default function Navbar() {
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
+      if (event.key === 'Escape') {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -53,13 +57,14 @@ export default function Navbar() {
               </NavLink>
             ))}
           </div>
-          <Link href="/tools" className="ml-2 inline-flex items-center gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">
-            All tools <ArrowUpRight className="h-4 w-4 text-[#b6ed76]" />
+          <Link href="/tools" className="ml-2 hidden items-center sm:inline-flex gap-2 rounded-full bg-[#10211f] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24433d]">
+            All tools <ArrowUpRight className="h-4 w-4 text-[#b6ed76]" aria-hidden="true" />
           </Link>
           <div className="ml-1.5 pointer-events-auto">
             <ThemeToggle />
           </div>
           <button
+            ref={menuButtonRef}
             type="button"
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-menu"

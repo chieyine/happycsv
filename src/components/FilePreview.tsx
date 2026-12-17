@@ -100,7 +100,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (loading) {
     return (
-      <div className={cn("flex items-center justify-center p-8 text-slate-400 bg-slate-50 rounded-lg border border-slate-200", className)}>
+      <div className={cn("flex items-center justify-center p-8 text-slate-500 bg-slate-50 rounded-lg border border-slate-200", className)}>
         <Loader2 className="w-5 h-5 animate-spin mr-2" />
         <span className="text-sm">Loading preview...</span>
       </div>
@@ -118,7 +118,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
 
   if (data.length === 0) {
     return (
-      <div className={cn("flex items-center justify-center p-8 text-slate-400 bg-slate-50 rounded-lg border border-slate-200", className)}>
+      <div className={cn("flex items-center justify-center p-8 text-slate-500 bg-slate-50 rounded-lg border border-slate-200", className)}>
         <FileSpreadsheet className="w-5 h-5 mr-2" />
         <span className="text-sm">No data found in file.</span>
       </div>
@@ -139,7 +139,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">File Preview</span>
         <div className="flex items-center gap-3">
           {interactive && <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500"><Search className="h-3.5 w-3.5" /><span className="sr-only">Search preview rows</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search preview rows" className="w-28 bg-transparent outline-none placeholder:text-slate-400" /></label>}
-          <span className="text-xs text-slate-400">{file.name}</span>
+          <span className="text-xs text-slate-500">{file.name}</span>
         </div>
       </div>
       <div className="overflow-x-auto">
@@ -169,7 +169,7 @@ export default function FilePreview({ file, maxRows = 5, interactive = false, cl
       {interactive && search && <div className="border-t border-slate-200 bg-emerald-50 px-4 py-2 text-center text-xs text-emerald-700">Showing {visibleRows.length} matching row(s)</div>}
       {rows.length >= maxRows && (
         <div className="bg-slate-50 px-4 py-2 border-t border-slate-200 text-center">
-          <span className="text-xs text-slate-400 italic">Preview limited to the first {maxRows} rows{interactive ? "; search covers these rows only" : ""}</span>
+          <span className="text-xs text-slate-500 italic">Preview limited to the first {maxRows} rows{interactive ? "; search covers these rows only" : ""}</span>
         </div>
       )}
     </div>

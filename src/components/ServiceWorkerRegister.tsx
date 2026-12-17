@@ -4,7 +4,15 @@ import { useEffect } from 'react';
 
 export default function ServiceWorkerRegister() {
   useEffect(() => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    if (!('serviceWorker' in navigator)) return;
+
+    // Dev chunk URLs are not content-hashed, so a caching worker would pin stale code.
+    if (process.env.NODE_ENV !== 'production') {
+      void navigator.serviceWorker.getRegistrations().then((registrations) => registrations.forEach((registration) => void registration.unregister()));
+      if ('caches' in window) void caches.keys().then((keys) => keys.filter((key) => key.startsWith('happycsv-')).forEach((key) => void caches.delete(key)));
+      return;
+    }
+
     const isSecureOrigin =
       window.location.protocol === 'https:' ||
       window.location.hostname === 'localhost' ||

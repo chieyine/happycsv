@@ -10,21 +10,28 @@ export function coerceArrayHandling(value: unknown, fallback: ArrayHandling = 's
 }
 
 export function flattenJson(value: unknown, prefix = '', result: Row = {}, depth = 0): Row {
-  if (depth > 40) throw new Error('JSON nesting exceeds 40 levels.');
-  if (Object.keys(result).length > MAX_COLUMNS) throw new Error('JSON expands to more than 1,000 columns.');
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    Object.entries(value).forEach(([key, nested]) => {
-      if (Object.keys(result).length >= MAX_COLUMNS) throw new Error('JSON expands to more than 1,000 columns.');
-      const path = prefix ? `${prefix}.${key}` : key;
-      if (nested && typeof nested === 'object' && !Array.isArray(nested) && Object.keys(nested).length) flattenJson(nested, path, result, depth + 1);
-      else {
-        if (Object.prototype.hasOwnProperty.call(result, path)) throw new Error(`Flattened JSON paths collide at "${path}".`);
-        Object.defineProperty(result, path, { value: nested !== null && typeof nested === 'object' ? JSON.stringify(nested) : nested, enumerable: true, writable: true, configurable: true });
+  // Track the column count instead of calling Object.keys(result) per entry (O(columns²) per row).
+  let count = Object.keys(result).length;
+  const define = (path: string, cellValue: unknown) => {
+    if (Object.prototype.hasOwnProperty.call(result, path)) throw new Error(`Flattened JSON paths collide at "${path}".`);
+    if (++count > MAX_COLUMNS) throw new Error('JSON expands to more than 1,000 columns.');
+    Object.defineProperty(result, path, { value: cellValue, enumerable: true, writable: true, configurable: true });
+  };
+  const walk = (node: unknown, path: string, level: number) => {
+    if (level > 40) throw new Error('JSON nesting exceeds 40 levels.');
+    if (node && typeof node === 'object' && !Array.isArray(node)) {
+      for (const key of Object.keys(node)) {
+        const nested = (node as Record<string, unknown>)[key];
+        const nestedPath = path ? `${path}.${key}` : key;
+        if (nested && typeof nested === 'object' && !Array.isArray(nested) && Object.keys(nested).length) walk(nested, nestedPath, level + 1);
+        else define(nestedPath, nested !== null && typeof nested === 'object' ? JSON.stringify(nested) : nested);
       }
-    });
-  } else if (prefix) {
-    Object.defineProperty(result, prefix, { value, enumerable: true, writable: true, configurable: true });
-  }
+    } else if (path) {
+      if (Object.prototype.hasOwnProperty.call(result, path)) Object.defineProperty(result, path, { value: node, enumerable: true, writable: true, configurable: true });
+      else define(path, node);
+    }
+  };
+  walk(value, prefix, depth);
   return result;
 }
 
