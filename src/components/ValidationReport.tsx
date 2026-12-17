@@ -7,8 +7,7 @@ AlertTriangle,
 ArrowRight,
 CheckCircle,
 Lightbulb,
-XCircle,
-Zap
+XCircle
 } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
@@ -239,8 +238,8 @@ export default function ValidationReport({ file, className }: ValidationReportPr
 
   if (loading) {
     return (
-      <div className={cn("p-6 bg-slate-50 rounded-xl border border-slate-200 text-center", className)}>
-        <div className="animate-pulse text-slate-500">Checking data quality...</div>
+      <div className={cn("border-t-2 border-ink pt-4", className)}>
+        <div className="animate-pulse text-muted" role="status">Checking data quality…</div>
       </div>
     );
   }
@@ -248,9 +247,9 @@ export default function ValidationReport({ file, className }: ValidationReportPr
   if (!result) return null;
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'from-emerald-700 to-green-800';
-    if (score >= 60) return 'from-amber-700 to-orange-800';
-    return 'from-red-700 to-rose-800';
+    if (score >= 80) return 'bg-ok';
+    if (score >= 60) return 'bg-amber-500';
+    return 'bg-red-600';
   };
 
   const getScoreLabel = (score: number) => {
@@ -265,54 +264,56 @@ export default function ValidationReport({ file, className }: ValidationReportPr
     <div
       className={cn("anim-fade-up space-y-4", className)}
     >
-      {/* Score Card */}
-      <div className={cn("bg-gradient-to-r p-4 rounded-xl text-white flex items-center justify-between", getScoreColor(result.score))}>
-        <div className="flex items-center gap-3">
-          <Zap className="w-6 h-6" aria-hidden="true" />
+      {/* Score */}
+      <div className="border-t-2 border-ink pt-4">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="font-bold text-lg">Data Quality Score</div>
-            <div className="text-sm opacity-90">{getScoreLabel(result.score)}</div>
+            <p className="text-sm text-muted">Data quality score</p>
+            <p className="mt-1 text-lg font-semibold text-ink">{getScoreLabel(result.score)}</p>
           </div>
+          <p className="tabular font-display text-[3.4rem] font-bold leading-none text-ink">{result.score}<span className="text-2xl text-muted">/100</span></p>
         </div>
-        <div className="text-4xl font-bold">{result.score}</div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-sunk" aria-hidden="true">
+          <div className={cn("h-full rounded-full", getScoreColor(result.score))} style={{ width: `${result.score}%` }} />
+        </div>
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-[13px] text-muted">
         This score is a quick diagnostic based on the first {VALIDATION_SAMPLE_ROWS.toLocaleString()} rows at most.
       </p>
 
       {/* Issues List */}
-      <div className="space-y-2">
+      <div className="border-t border-line">
         {result.issues.map((issue, index) => (
           <div
             key={index}
             className={cn(
-              "anim-fade-up p-4 rounded-xl border flex items-start gap-3",
-              issue.type === 'error' && "bg-red-50 border-red-200",
-              issue.type === 'warning' && "bg-amber-50 border-amber-200",
-              issue.type === 'info' && "bg-blue-50 border-blue-200"
+              "anim-fade-up flex items-start gap-3 border-b border-line py-4 pl-4 shadow-[inset_3px_0_0_var(--issue)]",
+              issue.type === 'error' && "[--issue:#dc2626]",
+              issue.type === 'warning' && "[--issue:#f59e0b]",
+              issue.type === 'info' && "[--issue:rgb(var(--c-line))]"
             )}
             style={{ animationDelay: `${index * 60}ms` }}
           >
             {/* Icon */}
-            {issue.type === 'error' && <XCircle className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" />}
-            {issue.type === 'warning' && <AlertTriangle className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" />}
-            {issue.type === 'info' && <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />}
+            {issue.type === 'error' && <XCircle className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5 dark:text-red-400" aria-hidden="true" />}
+            {issue.type === 'warning' && <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700 dark:text-amber-400" aria-hidden="true" />}
+            {issue.type === 'info' && <CheckCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-ink" aria-hidden="true" />}
             
             {/* Content */}
-            <div className="flex-1">
-              <div className="font-bold text-slate-800">
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold text-ink">
                 {issue.title}
-                {issue.count && <span className="ml-2 text-sm font-normal text-slate-500">({issue.count})</span>}
+                {issue.count && <span className="tabular ml-2 text-sm font-normal text-muted">({issue.count})</span>}
               </div>
-              <p className="text-sm text-slate-600 mt-0.5">{issue.description}</p>
+              <p className="mt-0.5 text-sm text-muted">{issue.description}</p>
               
               {/* Suggested Tool Link */}
               {issue.suggestedTool && (
                 <Link 
                   href={`/tool/${issue.suggestedTool.slug}`}
-                  className="inline-flex items-center gap-1 mt-2 text-sm font-medium text-emerald-600 hover:text-emerald-700"
+                  className="link mt-2 inline-flex items-center gap-1 text-sm font-medium"
                 >
-                  <Lightbulb className="w-4 h-4" />
+                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
                   Try {issue.suggestedTool.title}
                   <ArrowRight className="w-3 h-3" />
                 </Link>

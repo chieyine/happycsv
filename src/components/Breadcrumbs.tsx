@@ -33,12 +33,12 @@ export function Breadcrumbs({ title, slug }: { title: string; slug: string }) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
-      <nav className="text-sm text-slate-600 mb-6" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-emerald-600 transition-colors">Home</Link>
+      <nav className="mb-6 text-sm text-muted" aria-label="Breadcrumb">
+        <Link href="/" className="hover:text-ink hover:underline">Home</Link>
         <span className="mx-2 text-slate-500">/</span>
-        <Link href="/blog" className="hover:text-emerald-600 transition-colors">Blog</Link>
+        <Link href="/blog" className="hover:text-ink hover:underline">Journal</Link>
         <span className="mx-2 text-slate-500">/</span>
-        <span className="text-slate-900 font-medium">{title}</span>
+        <span className="text-ink">{title}</span>
       </nav>
     </>
   );

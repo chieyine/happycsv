@@ -18,17 +18,15 @@ function RelatedArticleCard({ slug }: { slug: string }) {
   return (
     <Link 
       href={`/blog/${slug}`}
-      className="group block rounded-xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:shadow-md"
+      className="group block border-t border-line pt-4"
     >
-      <h3 className="mb-2 font-semibold text-ink transition-colors group-hover:text-accent">
+      <h3 className="mb-2 font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">
         {post.title}
       </h3>
       <p className="line-clamp-2 text-sm leading-6 text-muted">
         {post.description}
       </p>
-      <div className="mt-3 flex items-center gap-1 text-xs font-semibold text-accent">
-        Read Guide <span className="group-hover:translate-x-1 transition-transform">→</span>
-      </div>
+      <p className="mt-2 text-sm font-medium text-accent">Read the guide</p>
     </Link>
   );
 }
@@ -67,9 +65,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           url: canonicalPath,
           siteName: 'HappyCSV',
           locale: 'en_US',
-          images: [{ url: `/tool/${slug}/opengraph-image`, width: 1200, height: 630, alt: title }],
+          images: [{ url: `/tool/${slug}/opengraph-image/`, width: 1200, height: 630, alt: title }],
         },
-        twitter: { card: 'summary_large_image', title, description, images: [`/tool/${slug}/opengraph-image`] },
+        twitter: { card: 'summary_large_image', title, description, images: [`/tool/${slug}/opengraph-image/`] },
       };
     }
   }
@@ -93,13 +91,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       url: canonicalPath,
       siteName: 'HappyCSV',
       locale: 'en_US',
-      images: [{ url: `/tool/${slug}/opengraph-image`, width: 1200, height: 630, alt: tool.title }],
+      images: [{ url: `/tool/${slug}/opengraph-image/`, width: 1200, height: 630, alt: tool.title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [`/tool/${slug}/opengraph-image`],
+      images: [`/tool/${slug}/opengraph-image/`],
     },
   };
 }
@@ -151,36 +149,34 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
     : null;
 
   return (
-    <main className="min-h-screen pb-24 pt-20 sm:pt-24">
-      <nav aria-label="Breadcrumb" className="mx-auto mb-4 max-w-[1440px] px-5 text-sm text-slate-500 sm:mb-6 sm:px-8 lg:px-12">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li><Link href="/" className="font-medium transition hover:text-accent">Workspace</Link></li>
-          <li aria-hidden="true">/</li>
-          <li>{tool.category}</li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-medium text-ink">{seoContent?.h1Title || tool.title}</li>
-        </ol>
-      </nav>
-      {/* H1 Title - SEO Optimized */}
-      <div className="mx-auto mb-5 max-w-[1440px] px-5 sm:mb-8 sm:px-8 lg:px-12">
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-accent">{tool.category} · browser workspace</p>
-        <h1 className="max-w-4xl text-3xl font-semibold leading-[1.04] tracking-[-0.055em] text-ink sm:text-5xl lg:text-6xl">
+    <main className="min-h-screen pb-8 pt-16">
+      <header className="wrap pb-8 pt-8 sm:pb-10 sm:pt-12">
+        <nav aria-label="Breadcrumb" className="text-sm text-muted">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <li><Link href="/" className="hover:text-ink hover:underline">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link href={`/tools#category-${tool.category.replace(/[^a-z]/gi, "-")}`} className="hover:text-ink hover:underline">{tool.category}</Link></li>
+            <li aria-hidden="true" className="sr-only">/</li>
+            <li aria-current="page" className="sr-only">{seoContent?.h1Title || tool.title}</li>
+          </ol>
+        </nav>
+        <h1 className="mt-4 max-w-[22ch] text-[clamp(2.4rem,5.5vw,4.4rem)] font-bold leading-[0.95] text-ink">
           {seoContent?.h1Title || tool.title}
         </h1>
-        <p className="mt-3 max-w-3xl text-base leading-7 text-muted sm:mt-4 sm:text-lg sm:leading-8">
+        <p className="mt-4 max-w-[46rem] text-lg leading-8 text-muted">
           {seoContent?.metaDescription || tool.description}
         </p>
-      </div>
+      </header>
 
       <ToolShellLoader tool={tool} nextTools={getNextTools(tool)} />
 
       {/* SEO CONTENT SECTIONS */}
-      <div className="mx-auto mt-16 max-w-4xl space-y-10 px-5 sm:mt-20 sm:px-8 lg:px-0">
+      <div className="wrap mt-20 space-y-16 sm:mt-24">
         
         {/* HOW TO SECTION - For Featured Snippets */}
         {seoContent?.howToSteps && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-4 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               {howToName}
             </h2>
             {(seoContent?.bestFor || guidance?.bestFor) && (
@@ -189,14 +185,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               </p>
             )}
             {seoContent?.workflowContext && (
-              <p className="mb-6 rounded-xl border border-line bg-soft p-4 text-sm leading-6 text-ink">
+              <p className="mb-6 border-l-2 border-signal pl-4 text-[15px] leading-7 text-ink">
                 {seoContent.workflowContext}
               </p>
             )}
             <ol className="space-y-4 text-base leading-7 text-muted">
               {seoContent.howToSteps.map((step, index) => (
                 <li key={index} className="flex gap-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-soft font-bold text-accent">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink font-display text-lg font-bold text-ink">
                     {index + 1}
                   </span>
                   <span className="pt-0.5">{step}</span>
@@ -208,14 +204,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* WHY USE THIS TOOL */}
         {seoContent?.whyPoints && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               Key Capabilities
             </h2>
             <ul className="space-y-3 text-base leading-7 text-muted">
               {seoContent.whyPoints.map((point, index) => (
                 <li key={index} className="flex gap-3">
-                  <span className="shrink-0 text-accent">✓</span>
+                  <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-signal" aria-hidden="true" />
                   <span>{point}</span>
                 </li>
               ))}
@@ -225,14 +221,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* CHECKLIST SECTION - Specific to workflow landing pages */}
         {seoContent?.checklistItems && seoContent.checklistItems.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               {seoContent.checklistTitle || 'Before you export or import'}
             </h2>
             <ul className="space-y-3 text-base leading-7 text-muted">
               {seoContent.checklistItems.map((item, index) => (
                 <li key={index} className="flex gap-3">
-                  <span className="shrink-0 font-bold text-accent">•</span>
+                  <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-ink" aria-hidden="true" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -242,13 +238,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* COMMON PITFALLS & FIXES */}
         {seoContent?.commonPitfalls && seoContent.commonPitfalls.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               Common Issues and How to Avoid Them
             </h2>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {seoContent.commonPitfalls.map((pitfall, index) => (
-                <div key={index} className="rounded-xl border border-line bg-soft p-5">
+                <div key={index} className="border-t border-line pt-4">
                   <h3 className="font-semibold text-ink">{pitfall.issue}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">{pitfall.fix}</p>
                 </div>
@@ -259,8 +255,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* FAQ SECTION - Only rendered when tool has specific FAQs */}
         {seoContent?.faqs && seoContent.faqs.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink md:text-3xl">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               Frequently Asked Questions
             </h2>
             <div className="space-y-6">
@@ -280,8 +276,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* RELATED TOOLS - Internal Linking */}
         {seoContent?.relatedTools && seoContent.relatedTools.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-soft p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               Related Tools
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -292,9 +288,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                   <Link
                     key={relatedSlug}
                     href={`/tool/${relatedSlug}`}
-                    className="rounded-xl border border-white/80 bg-white/80 p-4 transition hover:-translate-y-0.5 hover:border-[#9acfb0] hover:bg-white"
+                    className="group block border-t-2 border-ink pt-4"
                   >
-                    <h3 className="mb-1 font-semibold text-ink">
+                    <h3 className="mb-1 font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">
                       {relatedTool.title}
                     </h3>
                     <p className="text-sm leading-6 text-muted">
@@ -309,8 +305,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
         {/* RELATED ARTICLES - Cross Linking */}
         {seoContent?.relatedArticles && seoContent.relatedArticles.some(articleSlug => Boolean(getPostBySlug(articleSlug))) && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-6 text-2xl font-semibold tracking-[-0.04em] text-ink">
+          <article className="seo-block">
+            <h2 className="seo-heading">
               Related Guides
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -322,13 +318,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         )}
 
         {workflowPages.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-ink">Popular platform &amp; workflow shortcuts</h2>
+          <article className="seo-block">
+            <h2 className="seo-heading">Popular platform &amp; workflow shortcuts</h2>
             <p className="mb-6 leading-7 text-muted">Jump into a tailored checklist and pitfall guide built around this tool.</p>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {workflowPages.map((page) => (
-                <Link key={page.slug} href={`/tool/${page.slug}`} className="rounded-xl border border-line p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
-                  <h3 className="font-semibold text-ink">{page.seo.h1Title}</h3>
+                <Link key={page.slug} href={`/tool/${page.slug}`} className="group block border-t border-line pt-4">
+                  <h3 className="font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{page.seo.h1Title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">{page.seo.metaDescription}</p>
                 </Link>
               ))}
@@ -337,13 +333,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         )}
 
         {problemPages.length > 0 && (
-          <article className="rounded-[1.5rem] border border-line bg-white p-7 md:p-10">
-            <h2 className="mb-2 text-2xl font-semibold tracking-[-0.04em] text-ink">Problems this tool can help diagnose</h2>
+          <article className="seo-block">
+            <h2 className="seo-heading">Problems this tool can help diagnose</h2>
             <p className="mb-6 leading-7 text-muted">Use the symptom-specific walkthrough before changing a production file.</p>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {problemPages.map((page) => (
-                <Link key={page.slug} href={`/fix/${page.slug}`} className="rounded-xl border border-line p-5 transition hover:-translate-y-0.5 hover:border-[#9acfb0]">
-                  <h3 className="font-semibold text-ink">{page.title}</h3>
+                <Link key={page.slug} href={`/fix/${page.slug}`} className="group block border-t border-line pt-4">
+                  <h3 className="font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{page.title}</h3>
                   <p className="mt-2 text-sm leading-6 text-muted">{page.description}</p>
                 </Link>
               ))}

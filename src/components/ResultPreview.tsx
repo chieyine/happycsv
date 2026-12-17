@@ -123,12 +123,13 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
 
   if (preview.kind === "text") {
     return (
-      <details className="mb-6 w-full max-w-2xl rounded-2xl border border-line bg-soft text-left">
+      <details className="mb-6 w-full rounded-xl border border-line bg-sunk text-left">
         <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-ink">
           Preview the first lines
         </summary>
         <pre
-          className="max-h-52 overflow-auto border-t border-slate-200 px-4 py-3 text-xs leading-relaxed text-slate-600"
+          tabIndex={0}
+          className="max-h-52 overflow-auto border-t border-line bg-card px-4 py-3 font-mono text-[12px] leading-relaxed text-ink"
           aria-label="Output preview"
         >
           {preview.text}
@@ -142,18 +143,18 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
   const dataRows = preview.rows.slice(1, 7);
 
   return (
-    <details open className="mb-6 w-full max-w-2xl rounded-2xl border border-line bg-soft text-left">
+    <details open className="mb-6 w-full rounded-xl border border-line bg-sunk text-left">
       <summary className="cursor-pointer list-item px-4 py-3 text-sm font-semibold text-ink">
         <span className="inline-flex w-[calc(100%-1.25rem)] flex-wrap items-center justify-between gap-2 align-middle">
         <span>Preview output ({headerRow.length} columns)</span>
-        <span className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600">
+        <span className="flex flex-wrap items-center gap-3 text-[13px] font-normal text-muted">
           {preview.sheets && preview.sheets.length > 0 && (
-            <span className="rounded-md bg-white px-2 py-0.5 border border-slate-200">
+            <span>
               {preview.sheets.length} sheet{preview.sheets.length === 1 ? "" : "s"}: {preview.sheets[0]}
             </span>
           )}
           {preview.hasBom && (
-            <span className="rounded-md bg-emerald-50 px-2 py-0.5 border border-emerald-200 text-emerald-700">
+            <span className="text-ok">
               UTF-8 BOM included
             </span>
           )}
@@ -161,17 +162,17 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
         </span>
       </summary>
 
-      <div className="border-t border-slate-200 bg-white px-4 py-3 rounded-b-2xl">
+      <div className="rounded-b-xl border-t border-line bg-card px-4 py-3">
         {preview.rawText && (
-          <div className="mb-3 flex items-center gap-2">
+          <div className="mb-3 inline-flex overflow-hidden rounded-md border border-line">
             <button
               type="button"
               onClick={() => setViewMode("table")}
               aria-pressed={viewMode === "table"}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`h-8 px-3 text-[13px] font-medium transition-colors ${
                 viewMode === "table"
-                  ? "bg-emerald-700 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-ink text-paper"
+                  : "text-muted hover:text-ink"
               }`}
             >
               Table
@@ -180,10 +181,10 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
               type="button"
               onClick={() => setViewMode("raw")}
               aria-pressed={viewMode === "raw"}
-              className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              className={`h-8 px-3 text-[13px] font-medium transition-colors ${
                 viewMode === "raw"
-                  ? "bg-emerald-700 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-ink text-paper"
+                  : "text-muted hover:text-ink"
               }`}
             >
               Raw
@@ -193,25 +194,26 @@ export default function ResultPreview({ blob, fileName }: ResultPreviewProps) {
 
         {viewMode === "raw" && preview.rawText ? (
           <pre
-            className="max-h-48 overflow-auto rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-600"
+            tabIndex={0}
+            className="max-h-48 overflow-auto rounded-md border border-line bg-sunk p-3 font-mono text-[12px] leading-relaxed text-ink"
             aria-label="Raw output preview"
           >
             {preview.rawText}
             {preview.truncated ? "\n…" : ""}
           </pre>
         ) : (
-          <div className="max-h-56 overflow-auto rounded-lg border border-slate-200">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="bg-slate-50 text-slate-700">
+          <div className="max-h-72 overflow-auto rounded-md border border-line" tabIndex={0} role="region" aria-label="Output table preview">
+            <table className="w-full border-collapse text-left text-[13px]">
+              <thead className="sticky top-0 bg-sunk text-ink">
                 <tr>
                   {headerRow.map((cell, idx) => (
-                    <th key={`h-${idx}`} className="border-b border-slate-200 px-2.5 py-2 font-semibold whitespace-nowrap">
+                    <th key={`h-${idx}`} className="whitespace-nowrap border-b border-ink/80 px-2.5 py-2 font-mono text-[12px] font-semibold">
                       {cell || `Col ${idx + 1}`}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-600">
+              <tbody className="divide-y divide-line text-ink">
                 {dataRows.map((row, rIdx) => (
                   <tr key={`r-${rIdx}`}>
                     {headerRow.map((_, cIdx) => (

@@ -1,5 +1,20 @@
 import type { Config } from "tailwindcss";
 
+/*
+ * HappyCSV "Ledger" design system.
+ *
+ * White paper, near-black ink, one vermilion accent. Components were written with
+ * slate/emerald/teal utilities, so those scales are remapped here onto the new
+ * neutrals instead of being rewritten class by class: `slate` is the warm-neutral
+ * grey ramp and `emerald`/`teal` (the old brand) become the ink ramp, so primary
+ * buttons render in solid ink and the old green success tints read as quiet greys.
+ * The accent is used deliberately, through `accent`/`vermilion`, never by remap.
+ * Every value is a CSS variable so the dark theme only redefines variables.
+ */
+const ramp = (name: string, steps: number[]) =>
+  Object.fromEntries(steps.map((step) => [step, `rgb(var(--${name}-${step}) / <alpha-value>)`]));
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -11,32 +26,42 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: 'var(--ink)', muted: 'var(--ink-muted)', paper: 'var(--paper)', card: 'var(--card)',
-        line: 'var(--line)', soft: 'var(--soft)', accent: 'var(--accent-strong)',
+        slate: ramp('grey', STEPS),
+        emerald: ramp('ink', STEPS),
+        teal: ramp('ink', STEPS),
+        vermilion: ramp('verm', STEPS),
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',
+        sunk: 'rgb(var(--c-sunk) / <alpha-value>)',
+        card: 'rgb(var(--c-card) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        field: 'rgb(var(--c-field) / <alpha-value>)',
+        rule: 'rgb(var(--c-rule) / <alpha-value>)',
+        soft: 'rgb(var(--c-sunk) / <alpha-value>)',
+        accent: 'rgb(var(--c-accent-text) / <alpha-value>)',
+        signal: 'rgb(var(--c-accent) / <alpha-value>)',
+        ok: 'rgb(var(--c-ok) / <alpha-value>)',
       },
-      backgroundImage: {
-        "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "gradient-conic":
-          "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      fontFamily: {
+        sans: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-sans)', 'ui-sans-serif', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
-      animation: {
-        blob: "blob 7s infinite",
+      borderRadius: {
+        DEFAULT: '4px',
+        md: '5px',
+        lg: '6px',
+        xl: '8px',
+        '2xl': '10px',
+        '3xl': '12px',
       },
-      keyframes: {
-        blob: {
-          "0%": {
-            transform: "translate(0px, 0px) scale(1)",
-          },
-          "33%": {
-            transform: "translate(30px, -50px) scale(1.1)",
-          },
-          "66%": {
-            transform: "translate(-20px, 20px) scale(0.9)",
-          },
-          "100%": {
-            transform: "translate(0px, 0px) scale(1)",
-          },
-        },
+      boxShadow: {
+        sm: '0 1px 0 rgb(var(--c-shadow) / 0.06)',
+        DEFAULT: '0 1px 2px rgb(var(--c-shadow) / 0.08)',
+        md: '0 2px 6px -2px rgb(var(--c-shadow) / 0.12)',
+        lg: '0 8px 24px -12px rgb(var(--c-shadow) / 0.22)',
+        xl: '0 16px 40px -20px rgb(var(--c-shadow) / 0.3)',
       },
     },
   },

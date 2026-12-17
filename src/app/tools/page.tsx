@@ -1,6 +1,7 @@
 import { serializeJsonLd } from "@/lib/json-ld";
 import { isLandingPageIndexable, LANDING_PAGES } from "@/lib/landing-pages";
 import { ICON_MAP, TOOLS, type ToolCategory } from "@/lib/registry";
+import PageHeader from "@/components/PageHeader";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -50,70 +51,48 @@ export default function ToolsIndexPage() {
   const workflowShortcuts = LANDING_PAGES.filter(isLandingPageIndexable);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+    <main className="pb-8 pt-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }}
       />
-      <nav className="mb-6 text-sm text-slate-600" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-emerald-600 transition-colors">Home</Link>
-        <span className="mx-2 text-slate-400">/</span>
-        <span className="font-medium text-slate-900">All tools</span>
-      </nav>
+      <PageHeader
+        crumbs={[{ href: "/", label: "Home" }, { label: "All tools" }]}
+        title="Every tool, in one place."
+        lede={`All ${TOOLS.length} tools run inside your browser, so your files never leave your computer. Jump to a category or scan the list.`}
+      >
+        <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-2">
+          {CATEGORY_ORDER.map((category) => (
+            <a key={category} href={`#category-${category.replace(/[^a-z]/gi, "-")}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-line px-3.5 text-[15px] font-medium text-ink transition-colors hover:border-ink/40">
+              {category}
+            </a>
+          ))}
+        </nav>
+      </PageHeader>
 
-      <header className="mb-12 max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-700">Tool directory</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-          Every HappyCSV tool in one place
-        </h1>
-        <p className="mt-4 text-base leading-relaxed text-slate-500">
-          All {TOOLS.length} tools run right inside your browser so files never leave your computer. Pick a category below, or jump straight to the tool you need.
-        </p>
-      </header>
-
-      <div className="space-y-14">
+      <div className="wrap mt-14 space-y-16">
         {CATEGORY_ORDER.map((category) => {
           const categoryTools = TOOLS.filter((tool) => tool.category === category);
           if (categoryTools.length === 0) return null;
           return (
-            <section key={category} className="scroll-mt-24" aria-labelledby={`category-${category.replace(/[^a-z]/gi, "-")}`}>
-              <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
-                <div>
-                  <h2
-                    id={`category-${category.replace(/[^a-z]/gi, "-")}`}
-                    className="text-2xl font-semibold tracking-tight text-slate-900"
-                  >
-                    {category}
-                  </h2>
-                  <p className="mt-1 text-sm text-slate-500">{CATEGORY_DESCRIPTIONS[category]}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                  {categoryTools.length} tools
-                </span>
+            <section key={category} id={`category-${category.replace(/[^a-z]/gi, "-")}`} className="scroll-mt-24 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,2.3fr)] lg:gap-12" aria-labelledby={`heading-${category.replace(/[^a-z]/gi, "-")}`}>
+              <div className="border-t-2 border-ink pt-4">
+                <h2 id={`heading-${category.replace(/[^a-z]/gi, "-")}`} className="text-[2rem] font-bold leading-none text-ink">{category}</h2>
+                <p className="mt-2 text-[15px] leading-6 text-muted">{CATEGORY_DESCRIPTIONS[category]}</p>
+                <p className="mt-3 text-sm text-muted">{categoryTools.length} tools</p>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
                 {categoryTools.map((tool) => {
                   const Icon = ICON_MAP[tool.icon];
                   return (
-                    <li key={tool.slug}>
-                      <Link
-                        href={`/tool/${tool.slug}`}
-                        className="group flex h-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-                      >
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tool.color} text-white`}
-                        >
-                          {Icon && <Icon className="h-4 w-4" />}
-                        </span>
+                    <li key={tool.slug} className="min-w-0 border-b border-line">
+                      <Link href={`/tool/${tool.slug}`} className="group flex h-full items-start gap-3.5 py-4">
+                        {Icon && <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />}
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold text-slate-800">
-                            {tool.title}
-                          </span>
-                          <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-slate-500">
-                            {tool.description}
-                          </span>
+                          <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{tool.title}</span>
+                          <span className="mt-0.5 line-clamp-2 block text-sm leading-6 text-muted">{tool.description}</span>
                         </span>
-                        <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600" />
+                        <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                       </Link>
                     </li>
                   );
@@ -122,58 +101,34 @@ export default function ToolsIndexPage() {
             </section>
           );
         })}
-      </div>
 
-      {workflowShortcuts.length > 0 && (
-        <section className="mt-16 scroll-mt-24" aria-labelledby="platform-workflow-shortcuts">
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-slate-200 pb-3">
-            <div>
-              <h2 id="platform-workflow-shortcuts" className="text-2xl font-semibold tracking-tight text-slate-900">
-                Platform &amp; Workflow Shortcuts
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">
-                Focused entry pages with platform checklists and common pitfalls for Shopify, Salesforce, HubSpot, QuickBooks, SQL, and bulk CSV cleanup.
-              </p>
+        {workflowShortcuts.length > 0 && (
+          <section className="scroll-mt-24 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,2.3fr)] lg:gap-12" aria-labelledby="platform-workflow-shortcuts">
+            <div className="border-t-2 border-ink pt-4">
+              <h2 id="platform-workflow-shortcuts" className="text-[2rem] font-bold leading-none text-ink">Platform workflows</h2>
+              <p className="mt-2 text-[15px] leading-6 text-muted">Checklists and pitfalls for Shopify, Salesforce, HubSpot, QuickBooks, SQL and bulk cleanup.</p>
+              <p className="mt-3 text-sm text-muted">{workflowShortcuts.length} workflows</p>
             </div>
-            <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              {workflowShortcuts.length} workflows
-            </span>
-          </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {workflowShortcuts.map((page) => (
-              <li key={page.slug}>
-                <Link
-                  href={`/tool/${page.slug}`}
-                  className="group flex h-full items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-slate-800">{page.seo.h1Title}</span>
-                    <span className="mt-1 line-clamp-2 block text-xs leading-relaxed text-slate-500">
-                      {page.seo.metaDescription}
+            <ul className="grid grid-cols-1 border-t border-line sm:grid-cols-2 sm:gap-x-8">
+              {workflowShortcuts.map((page) => (
+                <li key={page.slug} className="min-w-0 border-b border-line">
+                  <Link href={`/tool/${page.slug}`} className="group flex h-full items-start justify-between gap-3 py-4">
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{page.seo.h1Title}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-sm leading-6 text-muted">{page.seo.metaDescription}</span>
                     </span>
-                  </span>
-                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-emerald-600" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-      <footer className="mt-16 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
-        <p className="font-semibold text-slate-800">Not sure where to start?</p>
-        <p className="mt-1">
-          Try the{" "}
-          <Link href="/tool/csv-diagnostic" className="font-semibold text-emerald-700 hover:underline">
-            CSV Diagnostic
-          </Link>{" "}
-          to scan a file for structural issues, or read{" "}
-          <Link href="/fix" className="font-semibold text-emerald-700 hover:underline">
-            the error-fix guides
-          </Link>
-          .
+        <p className="border-t border-line pt-6 text-[15px] text-muted">
+          Not sure where to start? Run the <Link href="/tool/csv-diagnostic" className="link">CSV Diagnostic</Link> to scan a file for structural problems, or browse <Link href="/fix" className="link">the error fixes</Link>.
         </p>
-      </footer>
+      </div>
     </main>
   );
 }

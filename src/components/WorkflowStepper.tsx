@@ -12,25 +12,22 @@ const STEPS = [
 
 export default function WorkflowStepper({ currentStep }: WorkflowStepperProps) {
   return (
-    <ol aria-label="Workflow progress" className="mx-auto mb-7 flex max-w-3xl items-center gap-2 rounded-2xl border border-line bg-white/70 p-2">
+    <ol aria-label="Workflow progress" className="mb-6 grid grid-cols-3 gap-2 sm:gap-4">
       {STEPS.map(([label, description], index) => {
         const step = index + 1;
-        const active = currentStep >= step;
+        const current = currentStep === step;
         const complete = currentStep > step;
 
         return (
-          <li key={label} className="flex min-w-0 flex-1 items-center gap-2">
-            <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${active ? "bg-[#10211f] text-[#b6ed76]" : "bg-slate-100 text-slate-500"}`}
-              aria-current={currentStep === step ? "step" : undefined}
-            >
-              {complete ? <Check className="h-4 w-4" aria-hidden="true" /> : <span aria-hidden="true">{step}</span>}
-            </div>
-            <div className="sr-only min-w-0 sm:not-sr-only">
-              <p className={`truncate text-xs font-bold uppercase tracking-[0.12em] ${active ? "text-ink" : "text-slate-500"}`}>{label}{complete && <span className="sr-only"> (completed)</span>}{currentStep === step && <span className="sr-only"> (current step)</span>}</p>
-              <p className="truncate text-[11px] text-slate-500">{description}</p>
-            </div>
-            {step < STEPS.length && <div className={`h-px flex-1 ${complete ? "bg-[#9acfb0]" : "bg-slate-200"}`} aria-hidden="true" />}
+          <li key={label} aria-current={current ? "step" : undefined} className="min-w-0">
+            <div aria-hidden="true" className={`h-[3px] rounded-full ${current ? "bg-signal" : complete ? "bg-ink" : "bg-line"}`} />
+            <p className={`mt-2.5 flex items-center gap-1.5 truncate text-sm font-semibold ${current || complete ? "text-ink" : "text-muted"}`}>
+              {complete ? <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <span className="tabular" aria-hidden="true">{step}</span>}
+              {label}
+              {complete && <span className="sr-only"> (completed)</span>}
+              {current && <span className="sr-only"> (current step)</span>}
+            </p>
+            <p className="hidden truncate text-[13px] text-muted sm:block">{description}</p>
           </li>
         );
       })}

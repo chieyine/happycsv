@@ -126,32 +126,32 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
   if (history.length === 0) return null;
 
   return (
-    <div className={cn("overflow-hidden rounded-[1.5rem] border border-line bg-white/80", className)}>
+    <div className={cn("", className)}>
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-line bg-paper px-5 py-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-ink">
-          <History className="h-4 w-4 text-accent" />
+      <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
+        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <History className="h-4 w-4" aria-hidden="true" />
           Recent work
         </div>
         <button
           type="button"
           onClick={handleClear}
-          className="text-xs font-semibold text-slate-500 transition-colors hover:text-red-500"
+          className="text-sm font-medium text-muted transition-colors hover:text-ink hover:underline"
         >
           Clear All
         </button>
       </div>
 
       {/* List */}
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-line border-b border-line">
         {displayedHistory.map((entry) => (
           <div
             key={entry.id}
-            className="anim-fade-in px-5 py-4 transition-colors hover:bg-paper"
+            className="anim-fade-in py-3"
           >
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-soft">
-                  <FileText className="h-4 w-4 text-accent" />
+                <div className="flex h-9 w-9 items-center justify-center">
+                  <FileText className="h-4 w-4 text-ink" aria-hidden="true" />
                 </div>
                 
                 <div className="flex-1 min-w-0">
@@ -175,7 +175,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
                 
                 <Link
                   href={`/tool/${entry.toolSlug}`}
-                  className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-accent"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sunk hover:text-ink"
                   title="Open tool"
                   aria-label={`Open ${entry.toolTitle}`}
                 >
@@ -191,7 +191,7 @@ export default function ProcessingHistory({ className, maxItems = 5 }: Processin
         <button
           type="button"
           onClick={() => setExpanded(!expanded)}
-          className="flex w-full items-center justify-center gap-1 border-t border-line px-4 py-3 text-sm text-slate-500 transition hover:bg-paper hover:text-accent"
+          className="flex min-h-[44px] w-full items-center justify-center gap-1 text-sm font-medium text-muted transition hover:text-ink"
         >
           {expanded ? (
             <>

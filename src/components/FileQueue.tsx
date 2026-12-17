@@ -70,15 +70,15 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 select-none transition-all",
-        isDragging ? "shadow-lg ring-2 ring-emerald-500/20 bg-emerald-50/50 scale-[1.02]" : "hover:border-emerald-300"
+        "flex items-center gap-3 border-b border-line bg-card py-2.5 pr-1 select-none last:border-b-0",
+        isDragging && "rounded-lg border border-ink shadow-lg"
       )}
     >
       {/* Drag Handle */}
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none rounded active:cursor-grabbing text-slate-500 hover:text-slate-700 p-1"
+        className="cursor-grab touch-none rounded p-1.5 text-muted hover:text-ink active:cursor-grabbing"
         aria-label={`Reorder ${file.name}`}
       >
         <GripVertical className="w-5 h-5" aria-hidden="true" />
@@ -86,20 +86,20 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
       
       {/* Order Number */}
       {showOrder && (
-        <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center flex-shrink-0">
+        <div className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-xs font-bold text-ink">
           {index + 1}
         </div>
       )}
       
       {/* File Icon */}
-      <FileText className="w-4 h-4 text-emerald-600 flex-shrink-0" aria-hidden="true" />
+      <FileText className="h-4 w-4 flex-shrink-0 text-ink" aria-hidden="true" />
       
       {/* File Info */}
       <div className="flex-1 min-w-0">
-        <span className="font-medium text-slate-700 text-sm truncate block">
+        <span className="block truncate text-[15px] font-semibold text-ink">
           {file.name}
         </span>
-        <span className="text-xs text-slate-500">
+        <span className="text-[13px] text-muted">
           {formatBytes(file.size)}
         </span>
       </div>
@@ -111,7 +111,7 @@ function SortableFileItem({ file, index, showOrder, onRemove }: SortableFileItem
           e.stopPropagation();
           onRemove(index);
         }}
-        className="p-1.5 rounded-full hover:bg-red-50 text-slate-500 hover:text-red-700 transition-colors"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-sunk hover:text-ink"
         title="Remove file"
         aria-label={`Remove ${file.name}`}
       >
@@ -201,17 +201,17 @@ export default function FileQueue({
   return (
     <div className={cn("space-y-4", className)}>
       {/* File List Header */}
-      <div className="flex items-center justify-between px-1">
-        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          {showOrder ? "Files (Drag to Reorder)" : "Uploaded Files"}
+      <div className="flex items-baseline justify-between border-b-2 border-ink pb-2">
+        <h4 className="text-sm font-semibold text-ink">
+          {showOrder ? "Files, in order" : files.length === 1 ? "Your file" : "Your files"}
         </h4>
-        <span className="text-xs text-slate-500">
-          {files.length} of {maxFiles} files
+        <span className="text-[13px] text-muted">
+          {files.length} of {maxFiles}
         </span>
       </div>
 
       {/* Sortable File List */}
-      <div className="bg-slate-50/50 p-3 rounded-xl border border-slate-200/60">
+      <div>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -229,7 +229,7 @@ export default function FileQueue({
             items={files.map(fileId)}
             strategy={verticalListSortingStrategy}
           >
-            <div className="max-h-[250px] overflow-y-auto pr-1">
+            <div className="max-h-[260px] overflow-y-auto">
               {files.map((file, index) => (
                 <SortableFileItem
                   key={fileId(file)}
@@ -248,22 +248,20 @@ export default function FileQueue({
           <div
             {...getRootProps({ role: 'button', 'aria-label': `Add more files (${maxFiles - files.length} more allowed)` })}
             className={cn(
-              "mt-3 p-4 border-2 border-dashed rounded-lg cursor-pointer transition-all text-center",
-              isDragActive 
-                ? "border-emerald-400 bg-emerald-50/50" 
-                : "border-slate-200 hover:border-emerald-300 hover:bg-slate-50"
+              "mt-3 flex min-h-[48px] cursor-pointer flex-wrap items-center justify-center gap-x-3 gap-y-0.5 rounded-lg border-[1.5px] border-dashed px-4 py-2 text-center transition-colors",
+              isDragActive
+                ? "border-signal bg-vermilion-50"
+                : "border-line hover:border-ink/40"
             )}
           >
             <input {...getInputProps()} />
-            <div className="flex items-center justify-center gap-2 text-slate-500">
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span className="text-sm font-medium">
-                {isDragActive ? "Drop files here..." : "Add more files"}
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {maxFiles - files.length} more file(s) allowed
-            </p>
+            <span className="flex items-center gap-2 text-[15px] font-medium text-ink">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {isDragActive ? "Drop to add" : "Add more files"}
+            </span>
+            <span className="text-[13px] text-muted">
+              {maxFiles - files.length} more allowed
+            </span>
           </div>
         )}
       </div>

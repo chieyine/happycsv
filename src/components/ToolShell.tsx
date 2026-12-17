@@ -12,7 +12,7 @@ import type { ToolOptions } from '@/lib/tools/types';
 import { consumeWorkspaceHandoff, fileMatchesToolAccepts, setWorkspaceHandoff } from "@/lib/workspace-handoff";
 import { cn, formatBytes } from "@/lib/utils";
 import { track } from '@vercel/analytics';
-import { AlertCircle, ArrowRight, BarChart2, Check, Download, Edit3, Eye, FileText, Settings, ShieldCheck, Sparkles, Upload } from "lucide-react";
+import { AlertCircle, ArrowRight, BarChart2, Check, CheckCircle2, Download, Edit3, Eye, FileText, Link2, Settings, ShieldCheck, Upload } from "lucide-react";
 import Link from "next/link";
 import Papa from "papaparse";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -595,45 +595,43 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
   };
 
   return (
-    <div className="workspace-shell mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+    <div className="workspace-shell wrap pb-8">
       <WorkflowStepper currentStep={currentStep} />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-emerald-800">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
-          <span>0 bytes uploaded · Runs right inside your browser</span>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+        <div className="inline-flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+          <span><span className="font-semibold text-ink">0 bytes uploaded.</span> Everything runs in this browser tab.</span>
         </div>
         {isOffline && (
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-amber-800">
+          <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-800">
             <span>Offline mode active</span>
           </div>
         )}
       </div>
-      <div className="mb-5 text-sm text-slate-600">
+      <div className="mb-5 text-sm text-muted">
         {capabilities[tool.action] && <p className="mb-2">{capabilities[tool.action]!.details}</p>}
-        <details><summary className="cursor-pointer">File limits and supported output</summary><p className="mt-2">{PROCESSING_LIMITS}</p><p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Double-check exports before importing into another system.</p></details>
+        <details><summary className="cursor-pointer font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-signal">File limits and supported output</summary><p className="mt-2">{PROCESSING_LIMITS}</p><p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Double-check exports before importing into another system.</p></details>
       </div>
 
       {/* MAIN CARD */}
       <div
-        ref={flowRef} tabIndex={-1} aria-label={`File workflow: ${status.toLowerCase()}`} className="workspace-card relative overflow-clip rounded-[1.75rem] border border-slate-200/80 bg-white shadow-[0_20px_70px_-30px_rgba(15,23,42,0.28)]"
+        ref={flowRef} tabIndex={-1} aria-label={`File workflow: ${status.toLowerCase()}`} className="workspace-card relative overflow-clip rounded-xl border border-line bg-card"
       >
-        {/* Background Gradients */}
-        <div className="absolute left-0 right-0 top-0 h-1 bg-emerald-500"></div>
 
         {/* STATE: IDLE (Upload or Paste) */}
         {status === 'IDLE' && (
           <div>
           {canPasteText && (
             <div className="mx-3 mt-4 flex justify-center sm:mx-4">
-              <div role="tablist" aria-label="Input mode" className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+              <div role="tablist" aria-label="Input mode" className="inline-flex rounded-lg border border-line bg-sunk p-1">
                 <button
                   type="button"
                   role="tab"
                   aria-selected={inputMode === 'upload'}
                   onClick={() => { setInputMode('upload'); setError(null); }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
-                    inputMode === 'upload' ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    "inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold transition",
+                    inputMode === 'upload' ? "bg-card text-ink shadow" : "text-muted hover:text-ink"
                   )}
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
@@ -645,8 +643,8 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                   aria-selected={inputMode === 'paste'}
                   onClick={() => { setInputMode('paste'); setError(null); }}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition",
-                    inputMode === 'paste' ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+                    "inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-3.5 text-sm font-semibold transition",
+                    inputMode === 'paste' ? "bg-card text-ink shadow" : "text-muted hover:text-ink"
                   )}
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -657,12 +655,12 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
           )}
 
           {inputMode === 'paste' && canPasteText ? (
-            <div className="m-3 rounded-[1.35rem] border border-slate-200 bg-paper p-4 sm:m-4 sm:p-6">
+            <div className="p-4 sm:p-6">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <label htmlFor="workspace-paste-input" className="text-sm font-semibold text-ink">
                   Paste {pasteMeta?.ext.replace('.', '').toUpperCase()} data directly
                 </label>
-                <span className="text-xs text-slate-500">
+                <span className="text-[13px] text-muted">
                   {pastedText ? `${pastedText.split(/\r?\n/).length} lines · ${pastedText.length} chars` : 'Ready for copied rows or snippets'}
                 </span>
               </div>
@@ -672,22 +670,22 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                 value={pastedText}
                 onChange={(e) => setPastedText(e.target.value)}
                 placeholder={`Paste ${pasteMeta?.ext.replace('.', '').toUpperCase()} rows or raw content here…`}
-                className="w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs leading-relaxed text-slate-800 focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line bg-card p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-muted focus:border-ink"
               />
               {error && (
-                <p className="mt-2 text-xs font-medium text-red-700" role="alert">
+                <p className="mt-2 text-sm font-medium text-red-700 dark:text-red-400" role="alert">
                   {error}
                 </p>
               )}
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <label className="flex items-center gap-2 text-sm text-muted">
                   <span>Filename:</span>
                   <input
                     type="text"
                     value={pastedFileName}
                     onChange={(e) => setPastedFileName(e.target.value)}
                     aria-label="Filename for pasted data"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
+                    className="h-10 rounded-lg border border-line bg-card px-3 font-mono text-[13px] text-ink focus:border-ink"
                   />
                 </label>
                 <div className="flex items-center gap-2">
@@ -695,14 +693,14 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                     type="button"
                     onClick={() => setPastedText('')}
                     disabled={!pastedText}
-                    className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                    className="btn btn-line h-11 px-4 text-sm disabled:opacity-50"
                   >
                     Clear
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleLoadPastedText()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-800"
+                    className="btn btn-ink h-11 px-4 text-sm"
                   >
                     Load pasted data
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -718,36 +716,28 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
               'aria-label': `Upload files for ${tool.title}`,
             })}
             className={cn(
-              "workspace-upload m-3 sm:m-4 flex min-h-[13.5rem] sm:min-h-[18rem] flex-col items-center justify-center rounded-[1.35rem] border-2 border-dashed p-5 text-center transition-all duration-300 cursor-pointer group sm:p-10",
-              isDragActive ? "is-dragging" : "hover:border-[#7fbd8d] hover:bg-paper"
+              "workspace-upload m-3 sm:m-4 flex min-h-[13.5rem] sm:min-h-[19rem] flex-col items-center justify-center rounded-lg border-[1.5px] border-dashed p-5 text-center transition-colors cursor-pointer group sm:p-10",
+              isDragActive && "is-dragging"
             )}
           >
             <input {...getInputProps()} />
 
-            <div className={cn(
-              "flex h-12 w-12 sm:h-16 sm:w-16 rounded-2xl items-center justify-center mb-4 sm:mb-6 transition-all duration-300",
-              isDragActive ? "bg-[#10211f] scale-105" : "bg-soft group-hover:scale-105 group-hover:bg-soft"
-            )}>
-              <Upload className={cn(
-                "h-6 w-6 sm:h-8 sm:w-8 transition-colors",
-                isDragActive ? "text-[#b6ed76]" : "text-accent"
-              )} />
-            </div>
+            <Upload className={cn("mb-4 h-7 w-7 transition-colors sm:mb-5", isDragActive ? "text-accent" : "text-ink")} aria-hidden="true" />
 
-            <h3 className="text-2xl sm:text-3xl font-semibold tracking-[-0.045em] text-ink mb-2 sm:mb-3">
-              {isDragActive ? "Drop files now!" : "Upload your files"}
+            <h3 className="font-display text-3xl font-bold leading-none text-ink sm:text-[2.6rem]">
+              {isDragActive ? "Let go to load it" : "Drop your file here"}
             </h3>
-            <p className="max-w-md text-sm sm:text-base leading-6 sm:leading-7 text-slate-500 mb-4 sm:mb-6">
-              Drag and drop here, or choose a file from your device. Nothing leaves your browser.
+            <p className="mt-3 max-w-md text-[15px] leading-6 text-muted">
+              or <span className="font-semibold text-ink underline decoration-signal decoration-2 underline-offset-4">choose one from your device</span>. It is read in this tab and never uploaded.
             </p>
 
-            <p className="mb-4 text-xs sm:text-sm text-slate-500">Up to {formatBytes(maxFileSize, 0)} per file · No sign-up needed</p>
-
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-slate-600 bg-white/50 px-4 py-2 rounded-full border border-slate-100">
-              <span className="flex items-center gap-1"><Check className="w-3 h-3" aria-hidden="true" /> Max {effectiveMaxFiles} file(s)</span>
-              <span className="w-px h-4 bg-slate-200"></span>
-              <span>{Object.values(tool.accepts).flat().join(', ')}</span>
-            </div>
+            <p className="mt-5 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-muted">
+              <span>{Object.values(tool.accepts).flat().join(' ')}</span>
+              <span aria-hidden="true">·</span>
+              <span>Up to {formatBytes(maxFileSize, 0)} each</span>
+              <span aria-hidden="true">·</span>
+              <span>{effectiveMaxFiles === 1 ? 'One file' : `Up to ${effectiveMaxFiles} files`}</span>
+            </p>
           </div>
             {error && (
               <div className="mx-3 mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800 sm:mx-4" role="alert">
@@ -757,10 +747,10 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
             )}
             {Object.values(tool.accepts).flat().some((extension) => extension.toLowerCase() === '.csv') && (
               <div className="mb-6 flex flex-col items-center gap-2 sm:flex-row sm:justify-center">
-                <button type="button" onClick={handleSampleFile} disabled={sampleLoading} className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 disabled:cursor-wait disabled:opacity-60">
+                <button type="button" onClick={handleSampleFile} disabled={sampleLoading} className="btn-line disabled:cursor-wait disabled:opacity-60">
                   {sampleLoading ? 'Loading sample…' : 'Try with sample data'}
                 </button>
-                <a href="/samples/sample.csv" download="happycsv-sample.csv" onClick={() => track('sample_downloaded', { tool: tool.slug })} className="text-sm font-semibold text-slate-500 hover:text-emerald-700 hover:underline">
+                <a href="/samples/sample.csv" download="happycsv-sample.csv" onClick={() => track('sample_downloaded', { tool: tool.slug })} className="px-2 text-sm font-medium text-muted underline decoration-line underline-offset-4 hover:text-ink">
                   Download sample CSV
                 </a>
               </div>
@@ -790,36 +780,21 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
             {/* Batch Mode Indicator */}
             {batchMode && !showFileOrder && (
-              <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4 mb-6">
-                <div className="flex items-center gap-2 text-blue-700 mb-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
-                  </svg>
-                  <span className="font-bold">Batch Mode: {files.length} files</span>
-                </div>
-                <p className="text-sm text-blue-800">
-                  Files will be processed individually and packaged as a ZIP for download.
-                </p>
-              </div>
+              <p className="mb-6 border-l-2 border-ink pl-4 text-[15px] leading-6 text-muted">
+                <strong className="font-semibold text-ink">Batch mode, {files.length} files.</strong> Each file is processed on its own and the results come back as one ZIP.
+              </p>
             )}
 
             {/* Merge/Compare Order Indicator */}
             {showFileOrder && files.length > 1 && (
-              <div className="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4 mb-6">
-                <div className="flex items-center gap-2 text-emerald-700 mb-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                  </svg>
-                  <span className="font-bold">File Order Matters</span>
-                </div>
-                <p className="text-sm text-emerald-800">
-                  {tool.action === 'MERGE'
-                    ? 'Files will be merged in the order shown above. Drag to reorder.'
-                    : tool.action === 'JOIN'
-                      ? 'First file is the left table, second file is the right table. Drag to reorder.'
-                      : 'First file is the base, second file is compared against it.'}
-                </p>
-              </div>
+              <p className="mb-6 border-l-2 border-signal pl-4 text-[15px] leading-6 text-muted">
+                <strong className="font-semibold text-ink">Order matters.</strong>{' '}
+                {tool.action === 'MERGE'
+                  ? 'Files are merged top to bottom in the order shown. Drag to reorder.'
+                  : tool.action === 'JOIN'
+                    ? 'The first file is the left table, the second the right. Drag to reorder.'
+                    : 'The first file is the base; the second is compared against it.'}
+              </p>
             )}
 
             {/* Analysis Tabs - Only for single file tools */}
@@ -828,7 +803,7 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                 <div
                   role="tablist"
                   aria-label="File inspection views"
-                  className="flex gap-2 mb-4 overflow-x-auto bg-slate-100 p-1 rounded-xl"
+                  className="mb-4 flex gap-1 overflow-x-auto border-b border-line"
                   onKeyDown={(event) => {
                     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
                     const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)'));
@@ -852,10 +827,10 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                       disabled={hasPendingEdits && id !== 'edit'}
                       onClick={() => selectAnalysisTab(id)}
                       className={cn(
-                        "flex shrink-0 items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                        "-mb-px flex min-h-[44px] shrink-0 items-center gap-2 border-b-2 px-3 text-[15px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                         analysisTab === id
-                          ? "bg-white text-slate-900 shadow-sm"
-                          : "text-slate-600 hover:text-slate-900"
+                          ? "border-signal text-ink"
+                          : "border-transparent text-muted hover:text-ink"
                       )}
                     >
                       <Icon className="w-4 h-4" aria-hidden="true" />
@@ -882,7 +857,7 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
             )}
 
             {notice && (
-              <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800" role="status">
+              <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800" role="status">
                 {notice}
               </div>
             )}
@@ -896,18 +871,13 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-6 border-b border-slate-100">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center text-emerald-600">
-                  <Settings className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-800">Configuration</h3>
-                  <p className="text-slate-500 text-sm">Customize how your files are processed</p>
-                </div>
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+              <div>
+                <h3 className="font-display text-[1.9rem] font-bold leading-none text-ink">Settings</h3>
+                <p className="mt-1.5 text-sm text-muted">Check these before you process the file. The defaults suit most files.</p>
               </div>
-              <details className="text-sm text-slate-500">
-                <summary className="cursor-pointer">Saved settings</summary>
+              <details className="text-sm text-muted">
+                <summary className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 font-medium text-ink hover:underline"><Settings className="h-4 w-4" aria-hidden="true" /> Saved settings</summary>
                 <TemplateManager toolSlug={tool.slug} currentOptions={options} onApplyTemplate={(opts) => setOptions((current: ToolOptions) => ({ ...current, ...opts }))} className="mt-3" />
               </details>
             </div>
@@ -921,17 +891,17 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
 
             {error && (
-              <div ref={errorRef} className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
+              <div ref={errorRef} className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
             {hasPendingEdits && <p role="status" className="mb-3 text-sm text-amber-800">Apply or undo your edits before processing.</p>}
-            <div className="sticky bottom-3 z-10 flex gap-3 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+            <div className="sticky bottom-3 z-10 flex gap-3 rounded-xl border border-line bg-card/95 p-2 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
               <button
                 type="button"
                 onClick={() => { if (confirmDiscardEdits()) handleReset(); }}
-                className="flex-1 py-4 px-6 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+                className="btn-line min-h-[52px] flex-1"
               >
                 Start over
               </button>
@@ -942,9 +912,9 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
                   hasPendingEdits || ((tool.action === 'ANONYMIZE' || tool.action === 'HASH_DATA') &&
                   (!options.columns || options.columns.length === 0))
                 }
-                className="flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn-ink min-h-[52px] flex-[2] text-base disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Process privately <ArrowRight className="w-5 h-5" />
+                Process privately <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -952,108 +922,111 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
         {/* STATE: PROCESSING */}
         {status === 'PROCESSING' && (
-          <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]">
+          <div className="flex min-h-[400px] flex-col justify-center p-6 sm:p-12">
             <p className="sr-only" role="status">Processing locally. This may take a moment.</p>
-            <div className="w-20 h-20 border-4 border-emerald-100 border-t-emerald-500 rounded-full animate-spin motion-reduce:animate-none mb-8" aria-hidden="true"></div>
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">Working locally…</h3>
-            <p className="text-slate-500 mb-8">Your file is being processed in this browser. You can safely wait here or cancel.</p>
-
-            <div className="w-full max-w-md bg-slate-100 rounded-full h-3 overflow-hidden">
+            <p className="text-sm font-medium text-muted">Working in this tab</p>
+            <div className="mt-2 flex items-end justify-between gap-6">
+              <h3 className="font-display text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-none text-ink">{tool.title}…</h3>
+              <span className="tabular font-display text-[clamp(2.2rem,5vw,3.4rem)] font-bold leading-none text-ink" aria-hidden="true">{Math.round(progress)}%</span>
+            </div>
+            <div className="mt-6 h-2 w-full overflow-hidden rounded-full bg-sunk">
               <div
-                className="bg-gradient-to-r from-emerald-400 to-teal-500 h-full rounded-full transition-all duration-300"
+                className="h-full rounded-full bg-signal transition-[width] duration-300"
                 style={{ width: `${progress}%` }}
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progress)}
                 aria-label="File processing progress"
-              ></div>
+              />
             </div>
-            <p className="text-sm text-slate-500 mt-3 font-medium" aria-hidden="true">{Math.round(progress)}%</p>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="mt-8 rounded-lg border border-slate-300 px-5 py-2.5 font-semibold text-slate-700 hover:border-red-400 hover:text-red-700"
-            >
-              Cancel processing
-            </button>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-[15px] text-muted">Nothing is being sent anywhere. Large files can take a little while.</p>
+              <button type="button" onClick={handleCancel} className="btn-line">Cancel</button>
+            </div>
           </div>
         )}
 
         {/* STATE: SUCCESS */}
         {status === 'SUCCESS' && result && (
-          <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]">
-            <div className="w-24 h-24 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6">
-              <Sparkles className="w-12 h-12" aria-hidden="true" />
-            </div>
-            <h3 className="text-3xl font-bold text-slate-900 mb-2" role="status">All done!</h3>
-            <p className="text-slate-500 mb-8 text-lg">Your result is ready. Save it below—nothing left your browser.</p>
-            {notice && <p className="mb-6 max-w-xl rounded-lg border border-amber-200 bg-amber-50 p-3 text-center text-sm text-amber-800">{notice}</p>}
-            <ResultPreview blob={result.blob} fileName={result.fileName} />
-            <div className="mb-6 grid w-full max-w-md grid-cols-2 gap-3 text-left sm:grid-cols-3">
-              <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">Output</p><p className="mt-1 truncate text-sm font-bold text-slate-800" title={result.fileName}>{result.fileName}</p></div>
-              <div className="rounded-xl bg-slate-50 p-3"><p className="text-xs text-slate-500">File size</p><p className="mt-1 text-sm font-bold text-slate-800">{formatBytes(result.blob.size)}</p></div>
-              <div className="col-span-2 rounded-xl bg-emerald-50 p-3 sm:col-span-1"><p className="text-xs text-emerald-700">Privacy</p><p className="mt-1 text-sm font-bold text-emerald-800">Processed locally</p></div>
+          <div className="p-5 sm:p-10">
+            <div className="flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
+              <div className="min-w-0">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-ok" role="status"><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Done. Your file is ready.</p>
+                <h3 className="mt-3 break-all font-display text-[clamp(2rem,4.5vw,3.2rem)] font-bold leading-none text-ink">{result.fileName}</h3>
+                <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[15px] text-muted">
+                  <div className="flex gap-1.5"><dt>Size</dt><dd className="font-semibold text-ink">{formatBytes(result.blob.size)}</dd></div>
+                  <div className="flex gap-1.5"><dt>Uploaded</dt><dd className="font-semibold text-ink">0 bytes</dd></div>
+                </dl>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    track('process_another_clicked', { tool: tool.slug });
+                    handleReset();
+                  }}
+                  className="btn-line min-h-[52px]"
+                >
+                  Process another file
+                </button>
+                <a
+                  href={downloadUrl || undefined}
+                  aria-disabled={!downloadUrl}
+                  download={result.fileName}
+                  onClick={() => track('file_downloaded', { tool: tool.slug })}
+                  className={cn("btn-signal min-h-[52px] px-7 text-base", !downloadUrl && "pointer-events-none opacity-60")}
+                >
+                  <Download className="h-5 w-5" aria-hidden="true" />
+                  Download
+                </a>
+              </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-              <button
-                type="button"
-                onClick={() => {
-                  track('process_another_clicked', { tool: tool.slug });
-                  handleReset();
-                }}
-                className="flex-1 py-4 px-6 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors"
-              >
-                Process another file
+            {notice && <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{notice}</p>}
+            <div className="mt-6"><ResultPreview blob={result.blob} fileName={result.fileName} /></div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button type="button" onClick={handleShareWorkflow} className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-signal">
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                {shareState === 'copied' ? 'Link copied' : shareState === 'error' ? 'Copy link unavailable' : 'Copy a link to these settings'}
               </button>
-              <a
-                href={downloadUrl || undefined}
-                aria-disabled={!downloadUrl}
-                download={result.fileName}
-                onClick={() => track('file_downloaded', { tool: tool.slug })}
-                className={cn("flex-[2] py-4 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2", !downloadUrl && "pointer-events-none opacity-60")}
-              >
-                <Download className="w-5 h-5" />
-                Download result
-              </a>
             </div>
-            <button type="button" onClick={handleShareWorkflow} className="mt-4 inline-flex items-center justify-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-emerald-400 hover:text-emerald-700">
-              {shareState === 'copied' ? 'Workflow link copied' : shareState === 'error' ? 'Copy link unavailable' : 'Share this workflow'}
-            </button>
 
             {nextTools.length ? (
-              <div className="mt-10 w-full max-w-2xl border-t border-slate-200 pt-8">
-                <h4 className="mb-4 text-center text-sm font-bold uppercase tracking-wide text-slate-500">Continue with a related tool</h4>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="mt-10 border-t border-line pt-6">
+                <h4 className="text-sm font-semibold text-ink">Keep going with this file</h4>
+                <ul className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
                   {nextTools.map((relatedTool) => {
                     const slug = relatedTool.slug;
                     const canChain = fileMatchesToolAccepts(result.fileName, relatedTool.accepts);
                     return (
-                      <Link
-                        key={slug}
-                        href={`/tool/${slug}`}
-                        onClick={() => {
-                          if (canChain) {
-                            setWorkspaceHandoff({
-                              file: new File([result.blob], result.fileName, { type: result.blob.type }),
-                              fromToolSlug: tool.slug,
-                              fromToolTitle: tool.title,
-                              targetSlug: slug,
-                            });
-                          }
-                          track('related_tool_clicked', { from_tool: tool.slug, to_tool: slug, chained: canChain });
-                        }}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-center transition hover:border-emerald-400 hover:bg-emerald-50"
-                      >
-                        <span className="block text-sm font-semibold text-slate-700">{relatedTool.title}</span>
-                        <span className="mt-1 block text-[11px] font-medium text-emerald-700">
-                          {canChain ? 'Continue with this file →' : 'Open tool →'}
-                        </span>
-                      </Link>
+                      <li key={slug} className="border-b border-line">
+                        <Link
+                          href={`/tool/${slug}`}
+                          onClick={() => {
+                            if (canChain) {
+                              setWorkspaceHandoff({
+                                file: new File([result.blob], result.fileName, { type: result.blob.type }),
+                                fromToolSlug: tool.slug,
+                                fromToolTitle: tool.title,
+                                targetSlug: slug,
+                              });
+                            }
+                            track('related_tool_clicked', { from_tool: tool.slug, to_tool: slug, chained: canChain });
+                          }}
+                          className="group flex min-h-[56px] items-center justify-between gap-3 py-2"
+                        >
+                          <span>
+                            <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{relatedTool.title}</span>
+                            <span className="block text-[13px] text-muted">{canChain ? 'Opens with this result loaded' : 'Open tool'}</span>
+                          </span>
+                          <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
+                        </Link>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </div>
             ) : null}
           </div>
@@ -1061,22 +1034,13 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
         {/* STATE: ERROR */}
         {status === 'ERROR' && (
-          <div className="flex flex-col items-center justify-center p-5 sm:p-10 h-full min-h-[400px]" role="alert" aria-live="assertive">
-            <div className="w-24 h-24 bg-red-50 text-red-700 rounded-full flex items-center justify-center mb-6">
-              <AlertCircle className="w-12 h-12" aria-hidden="true" />
-            </div>
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">Something went wrong</h3>
-            <p className="text-red-800 mb-10 max-w-md text-center bg-red-50 p-6 rounded-xl border border-red-200">
+          <div className="flex min-h-[400px] flex-col justify-center p-6 sm:p-12" role="alert" aria-live="assertive">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-red-700"><AlertCircle className="h-4 w-4" aria-hidden="true" /> That didn’t work</p>
+            <h3 className="mt-3 max-w-[24ch] font-display text-[clamp(2rem,4.5vw,3rem)] font-bold leading-none text-ink">The file couldn’t be processed.</h3>
+            <p className="mt-5 max-w-2xl border-l-2 border-red-700 pl-4 text-[15px] leading-7 text-ink">
               {error || "An unknown error occurred."}
             </p>
-
-            <button
-              type="button"
-              onClick={handleReset}
-              className="py-4 px-8 rounded-xl font-bold text-white bg-slate-800 hover:bg-slate-900 shadow-lg transition-colors"
-            >
-              Try Again
-            </button>
+            <div className="mt-8"><button type="button" onClick={handleReset} className="btn-ink">Try again</button></div>
           </div>
         )}
       </div>

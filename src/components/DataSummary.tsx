@@ -4,7 +4,6 @@ import { createProcessingRunner } from '@/lib/processing/runner';
 import { cn, formatBytes } from "@/lib/utils";
 import {
 AlertCircle,
-BarChart2,
 Calendar,
 ChevronDown,
 ChevronUp,
@@ -53,95 +52,71 @@ const typeIcons: Record<string, React.ReactNode> = {
   mixed: <AlertCircle className="w-4 h-4" />,
 };
 
-const typeColors: Record<string, string> = {
-  text: 'bg-slate-100 text-slate-800 type-pill',
-  number: 'bg-blue-100 text-blue-800 type-pill',
-  date: 'bg-purple-100 text-purple-800 type-pill',
-  email: 'bg-emerald-100 text-emerald-800 type-pill',
-  phone: 'bg-orange-100 text-orange-800 type-pill',
-  boolean: 'bg-pink-100 text-pink-800 type-pill',
-  mixed: 'bg-amber-100 text-amber-800 type-pill',
-};
+function Figure({ label, value, warn = false }: { label: string; value: React.ReactNode; warn?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[13px] text-muted">{label}</dt>
+      <dd className={cn("tabular mt-0.5 truncate font-display text-2xl font-bold leading-none", warn ? "text-red-600 dark:text-red-400" : "text-ink")}>{value}</dd>
+    </div>
+  );
+}
 
 function ColumnCard({ column }: { column: ColumnStats }) {
   const [expanded, setExpanded] = useState(false);
-  
+  const filled = column.totalCount - column.emptyCount;
+
   return (
-    <div
-      className="anim-fade-up bg-white rounded-xl border border-slate-200 p-4 hover:shadow-md transition-shadow"
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <h4 className="font-bold text-slate-800 truncate" title={column.name}>
+    <div className="flex min-w-0 flex-col rounded-lg border border-line bg-card p-4">
+      <div className="mb-4 flex items-baseline justify-between gap-3 border-b border-line pb-3">
+        <h4 className="min-w-0 truncate font-mono text-[15px] font-semibold text-ink" title={column.name}>
           {column.name}
         </h4>
-        <span className={cn("px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1", typeColors[column.type])}>
-          {typeIcons[column.type]}
+        <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted">
+          <span aria-hidden="true">{typeIcons[column.type]}</span>
           {column.type}
         </span>
       </div>
-      
-      {/* Quick Stats */}
-      <div className="grid grid-cols-3 gap-2 text-center mb-3">
-        <div className="bg-slate-50 rounded-lg p-2">
-          <div className="text-lg font-bold text-slate-800">{column.uniqueCount}</div>
-          <div className="text-xs text-slate-500">Unique</div>
-        </div>
-        <div className="bg-slate-50 rounded-lg p-2">
-          <div className="text-lg font-bold text-slate-800">{column.totalCount - column.emptyCount}</div>
-          <div className="text-xs text-slate-500">Filled</div>
-        </div>
-        <div className={cn("rounded-lg p-2", column.emptyPercent > 20 ? "bg-red-50" : "bg-slate-50")}>
-          <div className={cn("text-lg font-bold", column.emptyPercent > 20 ? "text-red-600" : "text-slate-800")}>
-            {column.emptyPercent}%
-          </div>
-          <div className="text-xs text-slate-500">Empty</div>
-        </div>
-      </div>
-      
-      {/* Numeric Stats */}
+
+      <dl className="grid grid-cols-3 gap-3">
+        <Figure label="Unique" value={column.uniqueCount.toLocaleString()} />
+        <Figure label="Filled" value={filled.toLocaleString()} />
+        <Figure label="Empty" value={`${column.emptyPercent}%`} warn={column.emptyPercent > 20} />
+      </dl>
+
       {column.type === 'number' && column.min !== undefined && (
-        <div className="bg-blue-50 rounded-lg p-3 mb-3">
-          <div className="grid grid-cols-3 gap-2 text-center text-sm">
-            <div>
-              <div className="font-bold text-blue-700">{column.min.toLocaleString()}</div>
-              <div className="text-xs text-blue-500">Min</div>
-            </div>
-            <div>
-              <div className="font-bold text-blue-700">{column.avg?.toFixed(2)}</div>
-              <div className="text-xs text-blue-500">Avg</div>
-            </div>
-            <div>
-              <div className="font-bold text-blue-700">{column.max?.toLocaleString()}</div>
-              <div className="text-xs text-blue-500">Max</div>
-            </div>
-          </div>
-        </div>
-      )}
-      
-      {/* Expand Toggle */}
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center justify-center gap-1 text-xs text-slate-500 hover:text-slate-700 py-1"
-      >
-        {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        {expanded ? 'Less' : 'Top Values'}
-      </button>
-      
-      {/* Top Values */}
-      {expanded && column.topValues.length > 0 && (
-        <div className="mt-2 space-y-1">
-          {column.topValues.map((tv, i) => (
-            <div key={i} className="flex items-center justify-between text-sm">
-              <span className="text-slate-600 truncate flex-1 mr-2" title={tv.value}>
-                {tv.value || <em className="text-slate-500">(empty)</em>}
-              </span>
-              <span className="text-slate-500 text-xs">{tv.count}</span>
+        <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-3 font-mono text-sm">
+          {([['Min', column.min.toLocaleString()], ['Average', column.avg?.toFixed(2)], ['Max', column.max?.toLocaleString()]] as const).map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="font-sans text-[13px] text-muted">{label}</dt>
+              <dd className="mt-0.5 truncate text-ink">{value}</dd>
             </div>
           ))}
-        </div>
+        </dl>
+      )}
+
+      {column.topValues.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="mt-4 flex min-h-[36px] items-center gap-1 self-start text-sm font-medium text-ink underline-offset-4 hover:underline"
+        >
+          {expanded ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
+          {expanded ? 'Hide common values' : 'Most common values'}
+        </button>
+      )}
+
+      {expanded && column.topValues.length > 0 && (
+        <ol className="mt-1 border-t border-line">
+          {column.topValues.map((tv, i) => (
+            <li key={i} className="flex items-center justify-between gap-3 border-b border-line py-1.5 text-sm last:border-b-0">
+              <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink" title={tv.value}>
+                {tv.value || <em className="font-sans text-muted">(empty)</em>}
+              </span>
+              <span className="tabular text-[13px] text-muted">{tv.count.toLocaleString()}</span>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );
@@ -186,16 +161,16 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
   if (loading) {
     return (
       <div className={cn("p-8 text-center", className)}>
-        <div className="animate-spin w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full mx-auto mb-3"></div>
-        <p className="text-slate-500">Analyzing data...</p>
+        <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-line border-t-signal" aria-hidden="true"></div>
+        <p className="text-muted" role="status">Reading your columns…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className={cn("p-6 bg-red-50 rounded-xl border border-red-200", className)}>
-        <p className="text-red-600 flex items-center gap-2">
+      <div className={cn("border-l-2 border-red-600 py-1 pl-4", className)}>
+        <p className="flex items-center gap-2 text-red-700 dark:text-red-400">
           <AlertCircle className="w-5 h-5" />
           {error}
         </p>
@@ -207,44 +182,25 @@ export default function DataSummary({ file, className }: DataSummaryProps) {
 
   return (
     <div className={cn("space-y-6", className)}>
-      {/* Overview Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div
-          className="bg-gradient-to-br from-emerald-700 to-teal-800 text-white p-4 rounded-xl shadow-lg"
-        >
-          <div className="text-3xl font-bold">{summary.rowCount.toLocaleString()}</div>
-          <div className="text-white/90 text-sm">Total Rows</div>
-        </div>
-        
-        <div
-          className="bg-gradient-to-br from-blue-700 to-indigo-800 text-white p-4 rounded-xl shadow-lg"
-        >
-          <div className="text-3xl font-bold">{summary.columnCount}</div>
-          <div className="text-white/90 text-sm">Columns</div>
-        </div>
-        
-        <div
-          className="bg-gradient-to-br from-purple-700 to-pink-800 text-white p-4 rounded-xl shadow-lg"
-        >
-          <div className="text-3xl font-bold">{formatBytes(summary.fileSize)}</div>
-          <div className="text-white/90 text-sm">File Size</div>
-        </div>
-        
-        <div
-          className="bg-gradient-to-br from-amber-700 to-orange-800 text-white p-4 rounded-xl shadow-lg"
-        >
-          <div className="text-3xl font-bold">
-            {summary.columns.filter(c => c.emptyPercent > 0).length}
+      {/* Overview figures */}
+      <dl className="grid grid-cols-2 border-t-2 border-ink md:grid-cols-4">
+        {[
+          [summary.rowCount.toLocaleString(), 'Rows'],
+          [String(summary.columnCount), 'Columns'],
+          [formatBytes(summary.fileSize), 'File size'],
+          [String(summary.columns.filter(c => c.emptyPercent > 0).length), 'Columns with gaps'],
+        ].map(([value, label]) => (
+          <div key={label} className="border-b border-line py-4 pr-4 md:border-b-0">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="tabular mt-1 font-display text-[2.4rem] font-bold leading-none text-ink">{value}</dd>
           </div>
-          <div className="text-white/90 text-sm">Columns w/ Gaps</div>
-        </div>
-      </div>
+        ))}
+      </dl>
 
       {/* Column Analysis */}
       <div>
-        <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-          <BarChart2 className="w-5 h-5 text-emerald-500" />
-          Column Analysis
+        <h3 className="mb-4 text-lg font-semibold text-ink">
+          Columns
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {summary.columns.map((column, index) => (

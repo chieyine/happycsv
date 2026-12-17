@@ -1,5 +1,6 @@
 import { getAllPosts } from '@/lib/blog';
 import type { Metadata } from 'next';
+import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: '/guides',
     siteName: 'HappyCSV',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
+    images: [{ url: '/opengraph-image/', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
 };
 
@@ -90,28 +91,28 @@ export default function GuidesPage() {
   const posts = getAllPosts();
 
   return (
-    <main className="content-page min-h-screen px-5 pb-24 pt-28 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-[1440px]">
-        <header className="mb-14 max-w-4xl">
-          <p className="content-kicker">Data knowledge base</p>
-          <h1 className="content-title">Guides that solve real data problems</h1>
-          <p className="mt-5 max-w-3xl text-xl leading-relaxed text-muted">Start with the job in front of you. Each guide explains what can go wrong, how to choose a method, and how to check the result before you trust it.</p>
-        </header>
+    <main className="pb-8 pt-16">
+      <PageHeader
+        crumbs={[{ href: '/', label: 'Home' }, { label: 'Guides' }]}
+        title="Guides that solve real data problems."
+        lede="Start with the job in front of you. Each guide explains what can go wrong, how to choose a method and how to check the result before you trust it."
+      />
 
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
+      <div className="wrap mt-14 space-y-16">
+        <div className="grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group) => {
             const matches = group.slugs
               .map((slug) => posts.find((post) => post.slug === slug))
               .filter((post): post is NonNullable<typeof post> => Boolean(post));
             return (
-              <section key={group.title} className="rounded-[1.5rem] border border-line bg-white p-7">
-                <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">{group.title}</h2>
-                <p className="mt-3 leading-7 text-muted">{group.description}</p>
-                <ul className="mt-5 space-y-4">
+              <section key={group.title} className="min-w-0 border-t-2 border-ink pt-4">
+                <h2 className="text-[1.9rem] font-bold leading-none text-ink">{group.title}</h2>
+                <p className="mt-2 text-[15px] leading-6 text-muted">{group.description}</p>
+                <ul className="mt-4">
                   {matches.map((post) => (
-                    <li key={post.slug}>
-                      <Link href={`/blog/${post.slug}`} className="font-semibold text-accent hover:underline">{post.title}</Link>
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">{post.description}</p>
+                    <li key={post.slug} className="border-t border-line py-3">
+                      <Link href={`/blog/${post.slug}`} className="font-semibold text-ink hover:underline hover:decoration-signal hover:decoration-2 hover:underline-offset-4">{post.title}</Link>
+                      <p className="mt-1 line-clamp-2 text-sm leading-6 text-muted">{post.description}</p>
                     </li>
                   ))}
                 </ul>
@@ -120,32 +121,31 @@ export default function GuidesPage() {
           })}
         </div>
 
-        <div className="mt-12">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">Start from your job</h2>
-          <p className="mt-2 max-w-3xl text-muted">The fastest route is the one that matches what you do all day. Each path chains guides and tools in the order you will actually need them.</p>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <section aria-labelledby="by-job" className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,2.3fr)] lg:gap-12">
+          <div className="border-t-2 border-ink pt-4">
+            <h2 id="by-job" className="text-[2rem] font-bold leading-none text-ink">Start from your job</h2>
+            <p className="mt-2 text-[15px] leading-6 text-muted">Each path chains guides and tools in the order you will actually need them.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-x-8 gap-y-8 border-t border-line pt-5 md:grid-cols-3">
             {personas.map((persona) => (
-              <section key={persona.title} className="rounded-[1.5rem] border border-line bg-white p-7">
-                <h3 className="text-lg font-bold text-ink">{persona.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{persona.description}</p>
-                <ul className="mt-4 space-y-2">
+              <section key={persona.title} className="min-w-0">
+                <h3 className="text-lg font-semibold text-ink">{persona.title}</h3>
+                <p className="mt-1 text-sm leading-6 text-muted">{persona.description}</p>
+                <ul className="mt-3 space-y-1.5">
                   {persona.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
-                        {link.label}
-                      </Link>
+                      <Link href={link.href} className="text-[15px] font-medium text-accent hover:underline">{link.label}</Link>
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
           </div>
-        </div>
+        </section>
 
-        <div className="mt-12 rounded-[1.75rem] bg-soft p-8">
-          <h2 className="text-2xl font-semibold tracking-[-0.04em] text-ink">Ready to work on a file?</h2>
-          <p className="mt-2 text-lg text-muted">Open a focused tool and process a browser-sized file locally on your device.</p>
-          <Link href="/tools" className="content-button-primary mt-5 inline-flex">Browse all tools</Link>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p className="text-lg text-ink">Ready to work on a file? Every tool runs locally on your device.</p>
+          <Link href="/tools" className="btn-ink">Browse all tools</Link>
         </div>
       </div>
     </main>

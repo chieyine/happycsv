@@ -1,10 +1,29 @@
 import Analytics from "@/components/Analytics";
+import { Wordmark } from "@/components/Logo";
 import Navbar from "@/components/Navbar";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { serializeJsonLd } from "@/lib/json-ld";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Sans, Sofia_Sans_Condensed } from "next/font/google";
 import Link from "next/link";
 import "../styles/globals.css";
+
+// Self-hosted at build time, which the CSP (font-src 'self') requires.
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const display = Sofia_Sans_Condensed({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#120d0b" },
+  ],
+};
+
+const FOOTER_GROUPS: Array<{ title: string; links: Array<[string, string]> }> = [
+  { title: "Tools", links: [["/tools", "All tools"], ["/tool/csv-to-excel", "CSV to Excel"], ["/tool/merge-csv", "Merge CSV files"], ["/tool/remove-duplicates", "Remove duplicates"], ["/tool/csv-to-json", "CSV to JSON"]] },
+  { title: "Learn", links: [["/guides", "Guides"], ["/fix", "Error fixes"], ["/blog", "Journal"], ["/changelog", "Changelog"]] },
+  { title: "HappyCSV", links: [["/about", "About"], ["/architecture", "How it works"], ["/security", "Security"], ["/privacy", "Privacy"], ["/supported-browsers", "Browser support"], ["/authors/chieyine-nelson", "Author"], ["/contact", "Contact"]] },
+];
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://happycsv.com'),
@@ -21,11 +40,11 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'HappyCSV',
     locale: 'en_US',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
+    images: [{ url: '/opengraph-image/', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/opengraph-image'],
+    images: ['/opengraph-image/'],
   },
   verification: {
     google: 'Qro5AiPKLYDZHaI7wxigwGUBuSE31MeZGV9A1Vwf-GY',
@@ -64,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <meta name="color-scheme" content="light" />
         <script
@@ -73,10 +92,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className="font-sans">
+      <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-3 focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:text-paper"
         >
           Skip to main content
         </a>
@@ -88,21 +107,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteSchema) }}
         />
-        <footer className="mt-20 border-t border-line bg-[#10211f] text-slate-300">
-          <div className="mx-auto flex max-w-[1440px] flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-end lg:justify-between lg:px-12">
-            <div><p className="text-lg font-semibold tracking-[-0.04em] text-white">Happy<span className="text-[#b6ed76]">CSV</span></p><p className="mt-2 max-w-xs text-sm leading-6 text-slate-400">A private, browser-first workspace for better data work.</p><p className="mt-6 text-xs text-slate-500">© {new Date().getFullYear()} HappyCSV</p></div>
-            <div className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm">
-              <Link href="/privacy" className="transition hover:text-[#b6ed76]">Privacy</Link>
-              <Link href="/about" className="transition hover:text-[#b6ed76]">About</Link>
-              <Link href="/authors/chieyine-nelson" className="transition hover:text-[#b6ed76]">Author</Link>
-              <Link href="/security" className="transition hover:text-[#b6ed76]">Security</Link>
-              <Link href="/architecture" className="transition hover:text-[#b6ed76]">How it works</Link>
-              <Link href="/supported-browsers" className="transition hover:text-[#b6ed76]">Browser support</Link>
-              <Link href="/contact" className="transition hover:text-[#b6ed76]">Contact</Link>
-              <Link href="/changelog" className="transition hover:text-[#b6ed76]">Changelog</Link>
-              <Link href="/guides" className="transition hover:text-[#b6ed76]">Guides</Link>
-              <Link href="/fix" className="transition hover:text-[#b6ed76]">Error fixes</Link>
-              <Link href="/blog" className="transition hover:text-[#b6ed76]">Journal</Link>
+        <footer className="mt-24 border-t border-white/10 bg-[#141311] text-[#e9e4de]">
+          <div className="wrap grid grid-cols-1 gap-12 py-14 md:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
+            <div>
+              <Link href="/" aria-label="HappyCSV home" className="text-white"><Wordmark /></Link>
+              <p className="mt-4 max-w-xs text-[15px] leading-6 text-[#a8a29a]">Spreadsheet tools that run inside your browser tab. Your files are never uploaded.</p>
+            </div>
+            {FOOTER_GROUPS.map((group) => (
+              <nav key={group.title} aria-label={`${group.title} links`}>
+                <h2 className="font-sans text-sm font-semibold text-white">{group.title}</h2>
+                <ul className="mt-4 space-y-2.5 text-[15px]">
+                  {group.links.map(([href, label]) => (
+                    <li key={href}><Link href={href} className="text-[#a8a29a] transition-colors hover:text-white">{label}</Link></li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+          <div className="border-t border-white/10">
+            <div className="wrap flex flex-wrap items-center justify-between gap-3 py-5 text-sm text-[#8a847c]">
+              <p>© {new Date().getFullYear()} HappyCSV</p>
+              <p>Made for people who live in spreadsheets.</p>
             </div>
           </div>
         </footer>

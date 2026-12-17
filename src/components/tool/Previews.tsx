@@ -19,15 +19,15 @@ export const ContactPreview = ({ file, mapping, version, phoneType }: { file: Fi
   }, [file]);
   const value = (row: Record<string, string>, field: VCardField) => String(mapping[field] ? row[mapping[field]] || '' : '').trim();
   return (
-    <div className="mt-5 rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
+    <div className="mt-5 opt-panel">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div><p className="text-sm font-bold text-indigo-900">Contact preview</p><p className="text-xs text-indigo-700">Showing the first {Math.min(rows.length, 3)} mapped contact(s).</p></div>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-indigo-700">vCard {version} · {phoneType}</span>
+        <div><p className="text-sm font-semibold text-ink">Contact preview</p><p className="text-[13px] text-muted">Showing the first {Math.min(rows.length, 3)} mapped contact(s).</p></div>
+        <span className="font-mono text-[13px] text-muted">vCard {version} · {phoneType}</span>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {rows.map((row, index) => {
           const name = value(row, 'fullName') || `${value(row, 'firstName')} ${value(row, 'lastName')}`.trim() || `Contact ${index + 1}`;
-          return <div key={index} className="rounded-xl border border-indigo-100 bg-white p-3 text-sm text-slate-700"><p className="font-semibold text-slate-900">{name}</p>{value(row, 'organization') && <p className="mt-1 text-xs text-slate-500">{value(row, 'organization')}</p>}{value(row, 'email') && <p className="mt-2 truncate text-xs">{value(row, 'email')}</p>}{value(row, 'phone') && <p className="text-xs">{value(row, 'phone')}</p>}</div>;
+          return <div key={index} className="min-w-0 rounded-md border border-line bg-card p-3 text-sm text-ink"><p className="font-semibold text-ink">{name}</p>{value(row, 'organization') && <p className="mt-0.5 text-[13px] text-muted">{value(row, 'organization')}</p>}{value(row, 'email') && <p className="mt-2 truncate font-mono text-[12px]">{value(row, 'email')}</p>}{value(row, 'phone') && <p className="truncate font-mono text-[12px]">{value(row, 'phone')}</p>}</div>;
         })}
       </div>
     </div>
@@ -41,7 +41,7 @@ export const MappingPreview = ({ file, fields }: { file: File; fields: Array<{ l
     Papa.parse<Record<string, string>>(file, { worker: true, header: true, preview: 2, skipEmptyLines: true, complete: (result) => { if (!cancelled) setRows(result.data); }, error: () => { if (!cancelled) setRows([]); } });
     return () => { cancelled = true; };
   }, [file]);
-  return <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4"><p className="text-sm font-bold text-slate-800">Output preview</p><p className="mt-1 text-xs text-slate-500">Confirm the selected fields before downloading.</p><div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="min-w-full text-left text-xs"><thead className="border-b border-slate-200 bg-slate-50"><tr>{fields.map((field) => <th key={field.label} className="whitespace-nowrap px-3 py-2 font-semibold text-slate-600">{field.label}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index} className="border-b border-slate-100 last:border-0">{fields.map((field) => <td key={field.label} className="max-w-[220px] truncate px-3 py-2 text-slate-700">{field.column ? row[field.column] || '—' : 'Auto-detect'}</td>)}</tr>)}</tbody></table></div></div>;
+  return <div className="mt-5 opt-panel"><p className="text-sm font-semibold text-ink">Output preview</p><p className="mt-0.5 text-[13px] text-muted">Confirm the selected fields before downloading.</p><div className="mt-3 overflow-x-auto rounded-md border border-line bg-card" tabIndex={0} role="region" aria-label="Output preview table"><table className="min-w-full text-left font-mono text-[12px]"><thead className="border-b border-line"><tr>{fields.map((field) => <th key={field.label} className="whitespace-nowrap px-3 py-2 font-sans text-[13px] font-semibold text-ink">{field.label}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={index} className="border-b border-line last:border-0">{fields.map((field) => <td key={field.label} className="max-w-[220px] truncate px-3 py-2 text-ink">{field.column ? row[field.column] || '—' : 'Auto-detect'}</td>)}</tr>)}</tbody></table></div></div>;
 };
 
 export const EncodingPreview = ({ file, encoding }: { file: File; encoding: string }) => {
@@ -67,7 +67,7 @@ export const EncodingPreview = ({ file, encoding }: { file: File; encoding: stri
     return () => { reader.onload = null; reader.abort(); };
   }, [file, encoding]);
 
-  return <pre>{preview}</pre>;
+  return <pre className="whitespace-pre-wrap break-words font-mono">{preview}</pre>;
 };
 
 export const FindReplacePreview = ({ file, findText, replaceText }: { file: File; findText: string; replaceText: string }) => {
@@ -92,6 +92,6 @@ export const FindReplacePreview = ({ file, findText, replaceText }: { file: File
     };
   }, [file, findText, replaceText]);
 
-  return <pre>{preview}</pre>;
+  return <pre className="whitespace-pre-wrap break-words font-mono">{preview}</pre>;
 };
 

@@ -47,19 +47,19 @@ function SortableItem({ id }: { id: string }) {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-lg shadow-sm mb-2 select-none transition-colors",
-        isDragging ? "shadow-lg ring-2 ring-blue-500/20 bg-blue-50/50" : "hover:border-blue-300"
+        "mb-1.5 flex min-h-[44px] select-none items-center gap-2 rounded-md border bg-card px-2 transition-colors",
+        isDragging ? "border-ink shadow-[4px_4px_0_rgb(var(--c-ink)/0.15)]" : "border-line hover:border-ink/40"
       )}
     >
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none rounded active:cursor-grabbing text-slate-500 hover:text-slate-700 p-1"
+        className="cursor-grab touch-none rounded p-1.5 text-muted hover:text-ink active:cursor-grabbing"
         aria-label={`Reorder ${id}`}
       >
         <GripVertical className="w-5 h-5" aria-hidden="true" />
       </div>
-      <span className="font-medium text-slate-700 text-sm truncate flex-1">
+      <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink">
         {id}
       </span>
     </div>
@@ -88,19 +88,19 @@ export default function ColumnReorder({ columns, onReorder, className }: ColumnR
 
   if (items.length === 0) {
     return (
-      <div className="text-center p-6 bg-slate-50 rounded-lg border border-dashed border-slate-200 text-slate-500 text-sm">
+      <div className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-muted">
         No columns found to reorder.
       </div>
     );
   }
 
   return (
-    <div className={cn("bg-slate-50/50 p-4 rounded-xl border border-slate-200/60", className)}>
-      <div className="flex items-center justify-between mb-3 px-1">
-        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          Drag to Reorder Columns
+    <div className={cn("opt-panel", className)}>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h4 className="text-sm font-semibold text-ink">
+          Column order: drag to rearrange
         </h4>
-        <span className="text-xs text-slate-500">
+        <span className="text-[13px] text-muted">
           {items.length} columns
         </span>
       </div>
