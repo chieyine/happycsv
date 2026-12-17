@@ -27,7 +27,7 @@ const FOOTER_GROUPS: Array<{ title: string; links: Array<[string, string]> }> = 
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://happycsv.com'),
-  title: "HappyCSV - Private CSV, Excel & Data Tools",
+  title: "Free CSV, Excel & JSON Tools in Your Browser | HappyCSV",
   description: "View, edit, join, validate, clean, and convert CSV, Excel, JSON, Parquet, contact, calendar, and map files right inside your browser.",
   // Canonical, og:url and og:title are page-specific: Next merges these objects shallowly, so
   // setting them here would leak the home page's values into every page that omits them.

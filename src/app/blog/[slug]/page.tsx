@@ -10,6 +10,7 @@ import { extractMarkdownHeadings, remarkHeadingIds } from '@/lib/headings';
 import { getTool } from '@/lib/registry';
 import { capabilities, PROCESSING_LIMITS } from '@/lib/tools/spec';
 import { Clock } from 'lucide-react';
+import { pageTitle } from '@/lib/seo-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `https://happycsv.com/blog/${slug}/`;
   const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image/`;
 
-  const title = /HappyCSV/i.test(post.title) ? post.title : `${post.title} | HappyCSV`;
+  const title = pageTitle(post.title);
 
   return {
     title,

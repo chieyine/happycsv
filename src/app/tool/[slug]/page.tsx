@@ -6,6 +6,8 @@ import { getProblemPagesForTool } from '@/lib/problem-pages';
 import { getTool, TOOLS } from '@/lib/registry';
 import { getToolSEO } from '@/lib/seo-content';
 import { getToolGuidance } from '@/lib/tool-guidance';
+import { toolPageFaqs } from '@/lib/tool-faqs';
+import { pageTitle } from '@/lib/seo-title';
 import { getNextTools } from '@/lib/related-tools';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -49,8 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       tool = getTool(landingPage.toolSlug);
       seoContent = landingPage.seo;
       if (!tool) return {};
-      const rawTitle = seoContent?.seoTitle || seoContent?.h1Title || tool.seoTitle;
-      const title = /HappyCSV/i.test(rawTitle) ? rawTitle : `${rawTitle} | HappyCSV`;
+      const title = pageTitle(seoContent?.seoTitle || seoContent?.h1Title || tool.seoTitle);
       const description = seoContent?.metaDescription || tool.description;
       const canonicalPath = `/tool/${slug}/`;
       return {
@@ -74,8 +75,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   
   if (!tool) return {};
   
-  const rawTitle = seoContent?.seoTitle || tool.seoTitle;
-  const title = /HappyCSV/i.test(rawTitle) ? rawTitle : `${rawTitle} | HappyCSV`;
+  const title = pageTitle(seoContent?.seoTitle || tool.seoTitle);
   const description = seoContent?.metaDescription || tool.description;
   const canonicalPath = `/tool/${slug}/`;
 
@@ -121,6 +121,8 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
   const canonicalUrl = `https://happycsv.com/tool/${slug}/`;
   const guidance = getToolGuidance(tool.slug, tool.description);
+  const faqs = toolPageFaqs(tool, seoContent?.faqs);
+  const quickSteps = seoContent?.howToSteps?.length ? seoContent.howToSteps : guidance.workflow;
   const problemPages = getProblemPagesForTool(tool.slug);
   const workflowPages = getLandingPagesForTool(tool.slug).filter((page) => page.slug !== slug);
   const breadcrumbSchema = {
@@ -166,6 +168,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         <p className="mt-4 max-w-[46rem] text-lg leading-8 text-muted">
           {seoContent?.metaDescription || tool.description}
         </p>
+        {quickSteps.length > 0 && (
+          <section aria-labelledby="quick-answer" className="mt-6 max-w-[46rem] border-l-2 border-ink pl-4">
+            <h2 id="quick-answer" className="font-sans text-[15px] font-semibold text-ink">Quick answer</h2>
+            <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-[15px] leading-6 text-muted marker:text-ink">
+              {quickSteps.map((step) => <li key={step}>{step}</li>)}
+            </ol>
+          </section>
+        )}
       </header>
 
       <ToolShellLoader tool={tool} nextTools={getNextTools(tool)} />
@@ -254,13 +264,13 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
         )}
 
         {/* FAQ SECTION - Only rendered when tool has specific FAQs */}
-        {seoContent?.faqs && seoContent.faqs.length > 0 && (
+        {faqs.length > 0 && (
           <article className="seo-block">
             <h2 className="seo-heading">
-              Frequently Asked Questions
+              Questions people ask
             </h2>
             <div className="space-y-6">
-              {seoContent.faqs.map((faq, index) => (
+              {faqs.map((faq, index) => (
               <div key={index} className="border-b border-line pb-6 last:border-0 last:pb-0">
                   <h3 className="mb-3 text-lg font-semibold text-ink">
                     {faq.question}
@@ -384,14 +394,14 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
       )}
       
       {/* FAQ Schema only when tool has unique FAQs */}
-      {seoContent?.hasUniqueFaqs && seoContent.faqs.length > 0 && (
+      {faqs.length > 0 && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: serializeJsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
-              "mainEntity": seoContent.faqs.map(faq => ({
+              "mainEntity": faqs.map(faq => ({
                 "@type": "Question",
                 "name": faq.question,
                 "acceptedAnswer": {

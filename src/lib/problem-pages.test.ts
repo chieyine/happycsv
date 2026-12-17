@@ -46,3 +46,13 @@ describe('problem-page catalogue', () => {
     }
   });
 });
+
+import { PROBLEM_PAGE_FAQS } from './problem-page-faqs';
+import { PROBLEM_PAGES as ALL_PROBLEM_PAGES } from './problem-pages';
+
+describe('problem page FAQs', () => {
+  it('only attaches questions to pages that exist', () => {
+    const slugs = new Set(ALL_PROBLEM_PAGES.map((page) => page.slug));
+    expect(Object.keys(PROBLEM_PAGE_FAQS).filter((slug) => !slugs.has(slug))).toEqual([]);
+  });
+});

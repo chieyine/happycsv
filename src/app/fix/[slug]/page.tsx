@@ -2,8 +2,10 @@ import TrackedProblemToolLink from '@/components/TrackedProblemToolLink';
 import { getPostBySlug } from '@/lib/blog';
 import { serializeJsonLd } from '@/lib/json-ld';
 import { getProblemPage, PROBLEM_PAGES } from '@/lib/problem-pages';
+import { PROBLEM_PAGE_FAQS } from '@/lib/problem-page-faqs';
 import { getTool } from '@/lib/registry';
 import { ShieldCheck } from 'lucide-react';
+import { pageTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -16,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const page = getProblemPage((await params).slug);
   if (!page) return {};
   const path = `/fix/${page.slug}/`;
-  const title = /HappyCSV/i.test(page.title) ? page.title : `${page.title} | HappyCSV`;
+  const title = pageTitle(page.title);
   return {
     title,
     description: page.description,
@@ -32,6 +34,8 @@ export default async function ProblemPageView({ params }: { params: Promise<{ sl
   const tool = getTool(page.toolSlug);
   if (!tool) notFound();
   const canonicalUrl = `https://happycsv.com/fix/${page.slug}/`;
+  const faqs = PROBLEM_PAGE_FAQS[page.slug] || [];
+  const faqSchema = faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) } : null;
   const howTo = {
     '@context': 'https://schema.org', '@type': 'HowTo', name: page.title, description: page.description,
     step: page.fixSteps.map((text, index) => ({ '@type': 'HowToStep', position: index + 1, name: `Step ${index + 1}`, text })),
@@ -65,11 +69,13 @@ export default async function ProblemPageView({ params }: { params: Promise<{ sl
           <aside className="border-l-2 border-signal pl-5"><p className="font-semibold text-ink">A mistake to avoid</p><p className="mt-1">{page.caution}</p></aside>
           <section><h2 className="text-[2.1rem] font-bold leading-none text-ink">How to double-check the output</h2><p className="mt-4">A CSV that saves without errors is not automatically ready to import. Check both file shape and real business fields before moving on:</p><ul className="mt-4 space-y-3">{page.verify.map((item) => <li key={item} className="flex gap-3"><ShieldCheck className="mt-1.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" /><span>{item}</span></li>)}</ul></section>
           {page.relatedArticles.some((slug) => getPostBySlug(slug)) && <section className="border-t border-line pt-10"><h2 className="text-[1.8rem] font-bold leading-none text-ink">Read the deeper guides</h2><div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">{page.relatedArticles.map((slug) => { const post = getPostBySlug(slug); return post ? <Link key={slug} href={`/blog/${slug}`} className="group block border-t border-line pt-4"><span className="font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{post.title}</span><span className="mt-2 block text-sm leading-6 text-muted">{post.description}</span></Link> : null; })}</div></section>}
+          {faqs.length > 0 && <section><h2 className="text-[2.1rem] font-bold leading-none text-ink">Questions people ask</h2><div className="mt-5 space-y-6">{faqs.map((faq) => <div key={faq.question} className="border-b border-line pb-6 last:border-0 last:pb-0"><h3 className="text-lg font-semibold text-ink">{faq.question}</h3><p className="mt-2">{faq.answer}</p></div>)}</div></section>}
           {page.sources?.length ? <section className="border-t border-line pt-10"><h2 className="text-[1.8rem] font-bold leading-none text-ink">Official references</h2><p className="mt-3 text-sm leading-6 text-muted">Platform requirements and technical standards can change. These are the primary references used for this page.</p><ul className="mt-4 space-y-2">{page.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer" className="link">{source.title}</a></li>)}</ul></section> : null}
         </div>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(howTo) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbs) }} />
+      {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }} />}
     </main>
   );
 }

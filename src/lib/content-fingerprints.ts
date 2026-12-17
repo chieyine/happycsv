@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { getTool, TOOLS } from './registry';
 import { LANDING_PAGES } from './landing-pages';
+import { PROBLEM_PAGE_FAQS } from './problem-page-faqs';
+import { toolPageFaqs } from './tool-faqs';
 import { PROBLEM_PAGES } from './problem-pages';
-import { TOOLS } from './registry';
 import { getToolSEO } from './seo-content';
 import { getToolGuidance } from './tool-guidance';
 
@@ -40,11 +42,15 @@ function staticPageText(route: string): string {
 export function contentFingerprints(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const tool of TOOLS) {
-    out[`/tool/${tool.slug}`] = hash({ tool, seo: getToolSEO(tool.slug), guidance: getToolGuidance(tool.slug, tool.description) });
+    const seo = getToolSEO(tool.slug);
+    out[`/tool/${tool.slug}`] = hash({ tool, seo, guidance: getToolGuidance(tool.slug, tool.description), faqs: toolPageFaqs(tool, seo?.faqs) });
   }
   // A landing page can share a slug with a tool; the landing page's own content wins.
-  for (const page of LANDING_PAGES) out[`/tool/${page.slug}`] = hash({ page });
-  for (const page of PROBLEM_PAGES) out[`/fix/${page.slug}`] = hash({ page });
+  for (const page of LANDING_PAGES) {
+    const tool = getTool(page.toolSlug);
+    out[`/tool/${page.slug}`] = hash({ page, faqs: tool ? toolPageFaqs(tool, page.seo.faqs) : [] });
+  }
+  for (const page of PROBLEM_PAGES) out[`/fix/${page.slug}`] = hash({ page, faqs: PROBLEM_PAGE_FAQS[page.slug] || [] });
   for (const route of STATIC_PAGES) out[route] = hash(staticPageText(route));
   return out;
 }
