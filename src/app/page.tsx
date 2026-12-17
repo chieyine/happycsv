@@ -7,19 +7,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
+  title: 'Free CSV, Excel & JSON Tools in Your Browser | HappyCSV',
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     url: '/',
     siteName: 'HappyCSV',
-    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    title: 'Free CSV, Excel & JSON Tools in Your Browser | HappyCSV',
     description: 'Clean, convert, join, and inspect CSV, Excel, and JSON files right inside your browser with zero uploads.',
     locale: 'en_US',
     images: [{ url: '/opengraph-image/', width: 1200, height: 630, alt: 'HappyCSV private browser-based data tools' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'HappyCSV - Private CSV, Excel & Data Tools',
+    title: 'Free CSV, Excel & JSON Tools in Your Browser | HappyCSV',
     description: 'View, edit, join, validate, clean, and convert data privately in your browser.',
     images: ['/opengraph-image/'],
   },
