@@ -1,14 +1,14 @@
 // Bump VERSION when caching rules change; old caches are deleted on activate.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const PAGES_CACHE = `happycsv-pages-${VERSION}`;
 const IMMUTABLE_CACHE = `happycsv-immutable-${VERSION}`;
 const ASSETS_CACHE = `happycsv-assets-${VERSION}`;
 const CURRENT_CACHES = [PAGES_CACHE, IMMUTABLE_CACHE, ASSETS_CACHE];
-const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/icon.png'];
+const PRECACHE_URLS = ['/', '/manifest.webmanifest', '/icon.png', '/favicon.svg'];
 const MAX_PAGES = 60;
 const MAX_IMMUTABLE = 300;
 
-const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · HappyCSV</title><style>body{font-family:system-ui,sans-serif;background:#f5f7f4;color:#10211f;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}main{max-width:28rem;text-align:center}a{color:#2f7d57;font-weight:600}</style></head><body><main><h1>You are offline</h1><p>This page has not been saved on this device yet. Tools you have opened before still work offline.</p><p><a href="/">Open the workspace</a></p></main></body></html>`;
+const OFFLINE_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · HappyCSV</title><style>body{font-family:system-ui,sans-serif;background:#ffffff;color:#141311;display:grid;place-items:center;min-height:100vh;margin:0;padding:24px}main{max-width:28rem;text-align:center}a{color:#c2330f;font-weight:600}</style></head><body><main><h1>You are offline</h1><p>This page has not been saved on this device yet. Tools you have opened before still work offline.</p><p><a href="/">Open the workspace</a></p></main></body></html>`;
 
 const trim = async (cacheName, max) => {
   const cache = await caches.open(cacheName);

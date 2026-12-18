@@ -26,7 +26,7 @@ export default function FixIndexPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm text-muted">{page.eyebrow}</span>
                   <span className="mt-1 block font-display text-[1.5rem] font-bold leading-[1.08] text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{page.title}</span>
-                  <span className="mt-2 line-clamp-2 block text-[15px] leading-6 text-muted">{page.description}</span>
+                  <span className="mt-2 line-clamp-2 text-[15px] leading-6 text-muted">{page.description}</span>
                 </span>
                 <ArrowUpRight className="mt-6 h-5 w-5 shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
               </Link>

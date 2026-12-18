@@ -62,7 +62,7 @@ function RelatedArticlesList({ posts }: { posts: BlogPost[] }) {
           <li key={post.slug} className="border-b border-line">
             <Link href={`/blog/${post.slug}`} className="group block py-4">
               <span className="block font-display text-[1.45rem] font-bold leading-[1.1] text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{post.title}</span>
-              <span className="mt-1 line-clamp-2 block text-[15px] leading-6 text-muted">{post.description}</span>
+              <span className="mt-1 line-clamp-2 text-[15px] leading-6 text-muted">{post.description}</span>
             </Link>
           </li>
         ))}

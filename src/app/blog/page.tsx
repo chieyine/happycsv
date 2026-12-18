@@ -34,8 +34,8 @@ export default function BlogIndex() {
         title="Straight answers for messy data."
         lede="Walkthroughs, debugging notes and step-by-step guides for real spreadsheet problems."
       >
-        <nav aria-label="Article topics" className="mt-8 flex flex-wrap gap-2">
-          {Object.entries(topics).map(([key, topic]) => <a key={key} href={`#${key}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-line px-3.5 text-[15px] font-medium text-ink transition-colors hover:border-ink/40">{topic.label}</a>)}
+        <nav aria-label="Article topics" className="chip-row">
+          {Object.entries(topics).map(([key, topic]) => <a key={key} href={`#${key}`} className="chip">{topic.label}</a>)}
         </nav>
       </PageHeader>
 
@@ -55,7 +55,7 @@ export default function BlogIndex() {
                     <Link href={`/blog/${post.slug}`} className="group grid grid-cols-1 gap-1 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8">
                       <span className="min-w-0">
                         <span className="block font-display text-[1.6rem] font-bold leading-[1.05] text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{post.title}</span>
-                        <span className="mt-2 line-clamp-2 block max-w-[46rem] text-[15px] leading-6 text-muted">{post.description}</span>
+                        <span className="mt-2 line-clamp-2 max-w-[46rem] text-[15px] leading-6 text-muted">{post.description}</span>
                       </span>
                       {post.readTime && <span className="text-sm text-muted sm:pt-1.5">{post.readTime} min read</span>}
                     </Link>

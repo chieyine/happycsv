@@ -39,13 +39,10 @@ export default function ToolFinder({ tools }: { tools: FinderTool[] }) {
 
   return (
     <section id="tool-finder" aria-labelledby="tool-finder-title" className="scroll-mt-24">
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:gap-14">
-        <div>
-          <h2 id="tool-finder-title" className="text-[clamp(2.2rem,4.5vw,3.4rem)] font-bold leading-[0.95] text-ink">What do you need to do?</h2>
-          <p className="mt-4 max-w-xs text-[15px] leading-7 text-muted">Search by task, file type or tool name. Every result opens a workspace that runs locally.</p>
-        </div>
+      <div className="mx-auto max-w-3xl">
+        <h2 id="tool-finder-title" className="text-center text-[clamp(1.9rem,3.6vw,2.6rem)] font-bold leading-none text-ink">What do you need to do?</h2>
 
-        <div className="min-w-0">
+        <div className="mt-7 min-w-0">
           <label className="relative block">
             <span className="sr-only">Search HappyCSV tools</span>
             <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-ink" aria-hidden="true" />
@@ -62,7 +59,7 @@ export default function ToolFinder({ tools }: { tools: FinderTool[] }) {
             )}
           </label>
 
-          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by job">
+          <div className="mt-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Filter by job">
             {WORKFLOWS.map((item) => {
               const selected = activeWorkflow === item.label;
               return (
@@ -72,7 +69,7 @@ export default function ToolFinder({ tools }: { tools: FinderTool[] }) {
                   aria-pressed={selected}
                   title={item.description}
                   onClick={() => { setActiveWorkflow(selected ? null : item.label); track('workflow_selected', { workflow: item.label }); }}
-                  className={`min-h-[40px] rounded-lg border px-4 text-[15px] font-medium transition-colors ${selected ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink hover:border-ink/40'}`}
+                  className={`min-h-[40px] rounded-full border px-4 text-[15px] font-medium transition-colors ${selected ? 'border-ink bg-ink text-paper' : 'border-line bg-card text-ink hover:border-ink/40'}`}
                 >
                   {item.label}
                 </button>
@@ -80,7 +77,7 @@ export default function ToolFinder({ tools }: { tools: FinderTool[] }) {
             })}
           </div>
 
-          <div className="mt-8 flex items-baseline justify-between gap-4 border-b-2 border-ink pb-2">
+          <div className="mt-8 flex items-baseline justify-between gap-4 border-b border-line pb-2">
             <p className="text-sm font-semibold text-ink" role="status">
               {isSearching ? `${results.length} ${results.length === 1 ? 'match' : 'matches'}${results.length > 6 ? ', showing 6' : ''}` : 'Most used'}
             </p>
@@ -101,7 +98,7 @@ export default function ToolFinder({ tools }: { tools: FinderTool[] }) {
                     <span className="mt-0.5 text-ink">{tool.icon}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{tool.title}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-sm leading-6 text-muted">{tool.description}</span>
+                      <span className="mt-0.5 block truncate text-sm leading-6 text-muted">{tool.description}</span>
                     </span>
                     <ArrowRight aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>

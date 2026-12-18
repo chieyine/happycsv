@@ -26,26 +26,24 @@ export function TableOfContents({ headings }: { headings: ArticleHeading[] }) {
     );
 
     // Observe all h2 and h3 elements
-    const elements = document.querySelectorAll('h2[id], h3[id]');
+    const elements = document.querySelectorAll('h2[id]');
     elements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, [headings]);
 
-  if (headings.length < 2) return null; // Don't show TOC for short articles
+  const sections = headings.filter((heading) => heading.level === 2);
+  if (sections.length < 2) return null; // Don't show TOC for short articles
 
   return (
     <nav className="sticky top-24 hidden lg:block" aria-label="Table of contents">
-      <div className="border-t-2 border-ink pt-4">
-        <h4 className="mb-3 text-sm font-semibold text-ink">
+      <div>
+        <h4 className="mb-3 text-sm font-semibold text-muted">
           On this page
         </h4>
         <ul className="text-sm">
-          {headings.map((heading) => (
-            <li
-              key={heading.id}
-              style={{ paddingLeft: `${(heading.level - 2) * 12}px` }}
-            >
+          {sections.map((heading) => (
+            <li key={heading.id}>
               <a
                 href={`#${heading.id}`}
                 className={`-ml-px block border-l-2 py-1.5 pl-3 leading-5 transition-colors ${

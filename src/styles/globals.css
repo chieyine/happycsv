@@ -171,11 +171,29 @@
   }
   .workspace-card input[type="range"] { accent-color: rgb(var(--c-accent)); }
 
-  /* Long-form sections under a tool: heading column on the left, content on the right. */
-  .seo-block { @apply grid grid-cols-1 gap-y-5 border-t border-rule pt-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)] lg:gap-x-16; }
-  .seo-block > * { @apply lg:col-start-2; }
-  .seo-block > .seo-heading { @apply lg:col-start-1 lg:row-span-6 lg:row-start-1; }
-  .seo-heading { @apply font-display text-[2rem] font-bold leading-none text-ink md:text-[2.4rem]; }
+  /* Jump links on index pages: one swipeable row on phones, wrapped on wider screens. */
+  .chip-row { @apply -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0; }
+  .chip-row > * { @apply shrink-0; }
+  .chip { @apply inline-flex min-h-[40px] items-center rounded-full border border-line bg-card px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink/40; }
+
+  /* Long-form sections under a tool: one calm reading column. */
+  .read-col { @apply mx-auto max-w-[44rem] text-base leading-7; }
+  .seo-block { @apply space-y-4 border-t border-line pt-8; }
+  .seo-heading { @apply font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-[2rem]; }
+  .step-list { counter-reset: step; @apply space-y-3 text-ink; }
+  .step-list > li { counter-increment: step; @apply relative pl-10; }
+  .step-list > li::before { content: counter(step); @apply absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full bg-sunk font-display text-[15px] font-bold text-ink; }
+  .dot-list { @apply space-y-2.5 text-muted; }
+  .dot-list > li { @apply relative pl-5; }
+  .dot-list > li::before { content: ""; @apply absolute left-0 top-[0.7rem] h-1.5 w-1.5 rounded-full bg-signal; }
+  .faq-list > details { @apply border-b border-line; }
+  .faq-list > details:first-child { @apply border-t; }
+  .faq-list summary { @apply flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink; }
+  .faq-list summary::-webkit-details-marker { display: none; }
+  .faq-list summary::after { content: "+"; @apply shrink-0 font-display text-2xl font-normal leading-none text-muted transition-transform; }
+  .faq-list details[open] > summary::after { transform: rotate(45deg); }
+  .faq-list summary:hover { @apply text-accent; }
+  .faq-list details > p { @apply pb-5 pr-8 text-muted; }
 
   /* Long-form article text. */
   .prose-ledger { --tw-prose-body: rgb(var(--c-ink) / 0.86); --tw-prose-headings: rgb(var(--c-ink)); --tw-prose-bold: rgb(var(--c-ink)); --tw-prose-links: rgb(var(--c-ink)); --tw-prose-bullets: rgb(var(--c-accent)); --tw-prose-counters: rgb(var(--c-muted)); --tw-prose-quote-borders: rgb(var(--c-accent)); --tw-prose-hr: rgb(var(--c-line)); --tw-prose-th-borders: rgb(var(--c-rule)); --tw-prose-td-borders: rgb(var(--c-line)); --tw-prose-code: rgb(var(--c-ink)); }
@@ -191,10 +209,10 @@
   /* ---------- Editorial pages ---------- */
   .content-page { background: transparent; }
   .content-article { @apply pt-4; }
-  .content-article > .content-copy h2, .content-article .prose h2 { @apply mt-12 font-display text-[2rem] font-bold leading-none text-ink; }
+  .content-article .content-copy h2 { @apply !mb-3 !mt-12 font-display text-[1.75rem] font-bold leading-tight text-ink sm:text-[2rem]; }
   .content-kicker { @apply text-sm font-medium text-muted; }
-  .content-title { @apply mt-3 font-display text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[0.98] text-ink; }
-  .content-lede { @apply text-xl leading-8 text-muted; }
+  .content-title { @apply mt-3 font-display text-[clamp(2.2rem,4.6vw,3.6rem)] font-bold leading-[0.98] text-ink; }
+  .content-lede { @apply text-lg leading-8 text-muted; }
   .content-copy { @apply text-[17px] leading-[1.7] text-muted; }
   .content-copy a { @apply font-medium text-ink underline decoration-signal decoration-2 underline-offset-4 hover:text-accent; }
   .content-button-primary { @apply btn-ink; }

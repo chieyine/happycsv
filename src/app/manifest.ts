@@ -9,8 +9,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Private browser-based tools for cleaning, converting, inspecting, and sorting out everyday CSV, Excel, and JSON files.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f8fafc',
-    theme_color: '#2f7d57',
-    icons: [{ src: '/icon.png', sizes: '512x512', type: 'image/png' }],
+    background_color: '#ffffff',
+    theme_color: '#141311',
+    icons: [
+      { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+      { src: '/icon.png', sizes: '512x512', type: 'image/png' },
+      { src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   };
 }

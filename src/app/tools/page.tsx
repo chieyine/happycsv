@@ -61,9 +61,9 @@ export default function ToolsIndexPage() {
         title="Every tool, in one place."
         lede={`All ${TOOLS.length} tools run inside your browser, so your files never leave your computer. Jump to a category or scan the list.`}
       >
-        <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-2">
+        <nav aria-label="Categories" className="chip-row">
           {CATEGORY_ORDER.map((category) => (
-            <a key={category} href={`#category-${category.replace(/[^a-z]/gi, "-")}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-line px-3.5 text-[15px] font-medium text-ink transition-colors hover:border-ink/40">
+            <a key={category} href={`#category-${category.replace(/[^a-z]/gi, "-")}`} className="chip">
               {category}
             </a>
           ))}
@@ -90,7 +90,7 @@ export default function ToolsIndexPage() {
                         {Icon && <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink" strokeWidth={1.75} aria-hidden="true" />}
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{tool.title}</span>
-                          <span className="mt-0.5 line-clamp-2 block text-sm leading-6 text-muted">{tool.description}</span>
+                          <span className="mt-0.5 line-clamp-1 text-sm leading-6 text-muted">{tool.description}</span>
                         </span>
                         <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                       </Link>
@@ -115,7 +115,7 @@ export default function ToolsIndexPage() {
                   <Link href={`/tool/${page.slug}`} className="group flex h-full items-start justify-between gap-3 py-4">
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-ink group-hover:underline group-hover:decoration-signal group-hover:decoration-2 group-hover:underline-offset-4">{page.seo.h1Title}</span>
-                      <span className="mt-0.5 line-clamp-2 block text-sm leading-6 text-muted">{page.seo.metaDescription}</span>
+                      <span className="mt-0.5 line-clamp-2 text-sm leading-6 text-muted">{page.seo.metaDescription}</span>
                     </span>
                     <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true" />
                   </Link>
