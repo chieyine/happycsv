@@ -596,21 +596,23 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
   return (
     <div className="workspace-shell wrap pb-8">
-      <WorkflowStepper currentStep={currentStep} />
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
-        <div className="inline-flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
-          <span><span className="font-semibold text-ink">0 bytes uploaded.</span> Everything runs in this browser tab.</span>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <WorkflowStepper currentStep={currentStep} />
+        <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted sm:w-auto">
+          {isOffline && <span className="font-medium text-ink">Offline mode</span>}
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-ink" aria-hidden="true" />
+            <span><span className="font-semibold text-ink">0 bytes uploaded</span><span className="hidden sm:inline">, runs in this tab</span></span>
+          </span>
+          <details className="open:basis-full sm:relative sm:open:basis-auto">
+            <summary className="inline cursor-pointer list-none font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-signal [&::-webkit-details-marker]:hidden">Limits</summary>
+            <div className="mt-2 rounded-xl sm:absolute sm:right-0 sm:z-20 sm:w-[22rem] border border-line bg-card p-4 text-sm leading-6 text-muted shadow-lg">
+              {capabilities[tool.action] && <p className="mb-2 text-ink">{capabilities[tool.action]!.details}</p>}
+              <p>{PROCESSING_LIMITS}</p>
+              <p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Double-check exports before importing into another system.</p>
+            </div>
+          </details>
         </div>
-        {isOffline && (
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-800">
-            <span>Offline mode active</span>
-          </div>
-        )}
-      </div>
-      <div className="mb-5 text-sm text-muted">
-        {capabilities[tool.action] && <p className="mb-2">{capabilities[tool.action]!.details}</p>}
-        <details><summary className="cursor-pointer font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-signal">File limits and supported output</summary><p className="mt-2">{PROCESSING_LIMITS}</p><p className="mt-2">Spreadsheet exports protect formula-like text with a leading apostrophe. Double-check exports before importing into another system.</p></details>
       </div>
 
       {/* MAIN CARD */}
@@ -710,6 +712,7 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
             </div>
           ) : (
             <div>
+          <input {...getInputProps({ 'aria-label': `Choose files for ${tool.title}` })} />
           <div
             {...getRootProps({
               role: 'button',
@@ -720,7 +723,6 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
               isDragActive && "is-dragging"
             )}
           >
-            <input {...getInputProps()} />
 
             <Upload className={cn("mb-4 h-7 w-7 transition-colors sm:mb-5", isDragActive ? "text-accent" : "text-ink")} aria-hidden="true" />
 

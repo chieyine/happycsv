@@ -8,8 +8,6 @@ import { getArticleTool } from '@/lib/article-config';
 import { getAllPosts, getPostBySlug } from '@/lib/blog';
 import { extractMarkdownHeadings, remarkHeadingIds } from '@/lib/headings';
 import { getTool } from '@/lib/registry';
-import { capabilities, PROCESSING_LIMITS } from '@/lib/tools/spec';
-import { Clock } from 'lucide-react';
 import { pageTitle } from '@/lib/seo-title';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -94,37 +92,26 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
           {/* Main Content */}
           <article className="min-w-0">
             {/* Header */}
-            <header className="mb-12 max-w-[46rem] border-b border-line pb-10">
-              <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-muted">
-
-                {post.readTime && (
-                  <>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4" />
-                      <span>{post.readTime} min read</span>
-                    </div>
-                    <span className="text-slate-400">•</span>
-                  </>
-                )}
-                <span>By <Link href="/authors/chieyine-nelson" className="text-accent hover:underline">{post.author}</Link></span>
-                <span className="text-slate-400">•</span>
-                <span>Published {published}</span>
-                {post.dateModified !== post.datePublished && <><span className="text-slate-400">•</span><span>Reviewed {modified}</span></>}
-              </div>
-              <h1 className="text-[clamp(2.6rem,6vw,4.6rem)] font-bold leading-[0.95] text-ink">
+            <header className="mb-10 max-w-[46rem]">
+              <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                <span>By <Link href="/authors/chieyine-nelson" className="font-medium text-ink hover:underline">{post.author}</Link></span>
+                <span aria-hidden="true">·</span>
+                <span>{post.dateModified !== post.datePublished ? <>Reviewed {modified}</> : <>Published {published}</>}</span>
+                {post.readTime && <><span aria-hidden="true">·</span><span>{post.readTime} min read</span></>}
+              </p>
+              <h1 className="text-[clamp(2.2rem,4.6vw,3.6rem)] font-bold leading-[0.98] text-ink">
                 {post.title}
               </h1>
-              <p className="mt-6 text-xl leading-8 text-muted">
+              <p className="mt-4 text-lg leading-8 text-muted">
                 {post.description}
               </p>
             </header>
 
             {recommendedTool && (
-              <aside className="mb-10 flex max-w-[46rem] flex-col gap-4 border-l-2 border-signal pl-5 text-sm text-muted sm:flex-row sm:items-center sm:justify-between" aria-label="Recommended HappyCSV tool">
+              <aside className="mb-10 flex max-w-[46rem] flex-col gap-4 rounded-xl bg-sunk p-5 text-[15px] text-muted sm:flex-row sm:items-center sm:justify-between" aria-label="Recommended HappyCSV tool">
                 <div className="min-w-0">
-                  <p className="font-semibold text-ink">Try it locally: {recommendedTool.title}</p>
-                  <p className="mt-1">{capabilities[recommendedTool.action]?.details || recommendedTool.description}</p>
-                  <details className="mt-2"><summary className="cursor-pointer font-medium text-ink">Processing limits</summary><p className="mt-1">{PROCESSING_LIMITS}</p></details>
+                  <p className="font-semibold text-ink">Do it in your browser with {recommendedTool.title}</p>
+                  <p className="mt-0.5">{recommendedTool.description}</p>
                 </div>
                 <Link
                   href={`/tool/${recommendedToolSlug}`}
