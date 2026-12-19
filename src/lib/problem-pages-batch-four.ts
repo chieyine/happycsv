@@ -75,6 +75,7 @@ export const BATCH_FOUR_PROBLEM_PAGES: ProblemPage[] = [
   },
   {
     slug: 'geojson-to-csv-nested-properties', title: 'Convert GeoJSON Properties to CSV Without Losing Geometry Context', description: 'Flatten GeoJSON feature properties into CSV while preserving geometry type, coordinates and feature identity.', eyebrow: 'GeoJSON conversion problem', toolSlug: 'geojson-to-csv',
+    seoTitle: 'GeoJSON to CSV Without Losing Geometry Context',
     diagnosis: 'A GeoJSON Feature can contain nested properties and several geometry types. A flat CSV needs a policy for geometry representation, nested fields and features without properties. Points map naturally to longitude and latitude; lines and polygons do not.',
     causes: ['Properties contain nested objects.', 'The collection mixes geometry types.', 'Polygons are forced into point columns.', 'Feature IDs are absent or duplicated.'],
     example: { label: 'Geometry-aware export', bad: 'Put a polygon coordinate array into latitude', good: 'Preserve geometry as JSON/WKT or use an explicit centroid workflow' },

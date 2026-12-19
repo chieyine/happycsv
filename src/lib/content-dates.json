@@ -158,8 +158,8 @@
       "date": "2026-12-17"
     },
     "/fix/geojson-to-csv-nested-properties": {
-      "hash": "f2ce0226ca96c8db",
-      "date": "2026-12-17"
+      "hash": "83a4f15cfbbefc4b",
+      "date": "2026-12-19"
     },
     "/fix/hash-csv-identifiers-for-matching": {
       "hash": "dfaf6197c85f51c2",
@@ -442,8 +442,8 @@
       "date": "2026-12-17"
     },
     "/tool/csv-fix-headers": {
-      "hash": "ee47f5230c2b3a85",
-      "date": "2026-12-17"
+      "hash": "35128d3029ccd393",
+      "date": "2026-12-19"
     },
     "/tool/csv-formula-scanner": {
       "hash": "7ad6f1b81bca7280",
@@ -506,8 +506,8 @@
       "date": "2026-12-17"
     },
     "/tool/csv-to-sql": {
-      "hash": "2e7d8c7a80eee033",
-      "date": "2026-12-17"
+      "hash": "80b72437a48fe0cc",
+      "date": "2026-12-19"
     },
     "/tool/csv-to-sqlite": {
       "hash": "16289d3a8e8e7de2",
@@ -550,8 +550,8 @@
       "date": "2026-12-17"
     },
     "/tool/encrypt-csv": {
-      "hash": "6dc5d16ea81da37d",
-      "date": "2026-12-17"
+      "hash": "7caad9944b5d9c54",
+      "date": "2026-12-19"
     },
     "/tool/excel-to-csv": {
       "hash": "075d8fe7beb9ec2f",
@@ -610,8 +610,8 @@
       "date": "2026-12-17"
     },
     "/tool/gdpr-remove": {
-      "hash": "5708477e0a23bc4b",
-      "date": "2026-12-17"
+      "hash": "829a0b017f02f1c3",
+      "date": "2026-12-19"
     },
     "/tool/geojson-to-csv": {
       "hash": "626b9bd16d5b3426",
@@ -674,12 +674,12 @@
       "date": "2026-12-17"
     },
     "/tool/missing-values": {
-      "hash": "d8a5dfc1f67125b9",
-      "date": "2026-12-17"
+      "hash": "76fb4be5a39be951",
+      "date": "2026-12-19"
     },
     "/tool/mock-data-generator": {
-      "hash": "af485801481e98a1",
-      "date": "2026-12-17"
+      "hash": "1d48a3432534cc8d",
+      "date": "2026-12-19"
     },
     "/tool/ndjson-to-csv": {
       "hash": "cae1b0c7aaa80de6",
@@ -794,8 +794,8 @@
       "date": "2026-12-17"
     },
     "/tool/split-hubspot-export": {
-      "hash": "615b3bcd6dc90dab",
-      "date": "2026-12-17"
+      "hash": "ed42b4b97337b53d",
+      "date": "2026-12-19"
     },
     "/tool/split-large-file": {
       "hash": "f7027a9c7c37f66c",
@@ -810,8 +810,8 @@
       "date": "2026-12-17"
     },
     "/tool/sql-delete": {
-      "hash": "9be7548eb84c0f3e",
-      "date": "2026-12-17"
+      "hash": "e7e721f9b20788e2",
+      "date": "2026-12-19"
     },
     "/tool/sql-to-csv": {
       "hash": "289bd2e8e329f838",
@@ -838,16 +838,16 @@
       "date": "2026-12-17"
     },
     "/tool/type-detector": {
-      "hash": "cc72e325eeb8b6bc",
-      "date": "2026-12-17"
+      "hash": "c5a32aaf4c2d4443",
+      "date": "2026-12-19"
     },
     "/tool/unit-converter": {
       "hash": "cdc5af6281688ba4",
       "date": "2026-12-17"
     },
     "/tool/unix-timestamp": {
-      "hash": "1b5e177f53cd8c13",
-      "date": "2026-12-17"
+      "hash": "223c0fd38a33a6c6",
+      "date": "2026-12-19"
     },
     "/tool/unpivot": {
       "hash": "dbfe005cbb5423ed",
@@ -866,8 +866,8 @@
       "date": "2026-12-17"
     },
     "/tool/xml-to-csv": {
-      "hash": "ee24105622eaff0b",
-      "date": "2026-12-17"
+      "hash": "2d5eef36a3c43ae1",
+      "date": "2026-12-19"
     },
     "/tool/yaml-to-csv": {
       "hash": "4832f8e3b0cc71ad",

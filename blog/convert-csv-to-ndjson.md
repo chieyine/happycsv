@@ -1,5 +1,6 @@
 ---
 title: "Convert CSV to NDJSON (JSON Lines) Without Losing Record Boundaries"
+seoTitle: "Convert CSV to NDJSON (JSON Lines) Safely"
 description: "Turn CSV rows into newline-delimited JSON, understand type and null handling, and validate the result before using it in an API or data pipeline."
 datePublished: 2026-08-15
 dateModified: 2026-08-15

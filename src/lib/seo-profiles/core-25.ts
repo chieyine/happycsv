@@ -278,7 +278,7 @@ export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'xml-to-csv': {
-    seoTitle: 'XML to CSV Converter Online - Keep Attributes & Nested Fields | HappyCSV',
+    seoTitle: 'XML to CSV Converter - Keep Attributes & Nested Fields | HappyCSV',
     h1Title: 'XML to CSV Converter',
     metaDescription:
       'Parse structured XML records into clean CSV spreadsheets inside your browser. Preserves attributes as @ columns while blocking unsafe DTD entities.',
@@ -371,7 +371,7 @@ export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'csv-to-sql': {
-    seoTitle: 'CSV to SQL Converter Online - Generate INSERT Statements Free | HappyCSV',
+    seoTitle: 'CSV to SQL Converter - Generate INSERT Statements Free | HappyCSV',
     h1Title: 'CSV to SQL Converter',
     metaDescription:
       'Turn any CSV spreadsheet into properly escaped SQL INSERT statements inside your browser. Choose ANSI SQL, PostgreSQL, MySQL, SQLite, or SQL Server.',

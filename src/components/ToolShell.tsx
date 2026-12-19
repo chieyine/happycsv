@@ -1,6 +1,7 @@
 
 "use client";
 
+import dynamic from "next/dynamic";
 import { MAX_BATCH_FILES, MAX_BATCH_TOTAL_SIZE, MAX_FILE_SIZE, WARN_FILE_SIZE } from "@/lib/constants";
 import { detectContactMapping, findHeaderByAliases, VCARD_FIELDS, type VCardMapping } from "@/lib/contact-mapping";
 import { assertActionInput, getActionMaxFileSize } from '@/lib/processing/limits';
@@ -20,7 +21,6 @@ import { useDropzone } from "react-dropzone";
 import DataSummary from "./DataSummary";
 import EditablePreview from "./EditablePreview";
 import FilePreview from "./FilePreview";
-import FileQueue from "./FileQueue";
 import { saveToHistory } from "./ProcessingHistory";
 import ResultPreview from "./ResultPreview";
 import TemplateManager from "./TemplateManager";
@@ -30,6 +30,13 @@ import TableOptions from './tool/TableOptions';
 import TransformOptions from './tool/TransformOptions';
 import ValidationReport from "./ValidationReport";
 import WorkflowStepper from "./WorkflowStepper";
+
+// The drag-and-drop file list only appears once a file is chosen, so its
+// library loads on demand (and is warmed up when the page goes idle).
+const loadFileQueue = () => import("./FileQueue");
+const FileQueue = dynamic(loadFileQueue, {
+  loading: () => <div className="mx-3 mt-4 h-24 animate-pulse rounded-lg bg-sunk sm:mx-4" aria-hidden="true" />,
+});
 
 type ToolState = "IDLE" | "CONFIGURE" | "PROCESSING" | "SUCCESS" | "ERROR";
 type AnalysisTab = 'preview' | 'edit' | 'summary' | 'validation';
@@ -73,6 +80,15 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
   const [hasPendingEdits, setHasPendingEdits] = useState(false);
   const hasPendingEditsRef = useRef(false);
   useEffect(() => { hasPendingEditsRef.current = hasPendingEdits; }, [hasPendingEdits]);
+  useEffect(() => {
+    const warm = () => { void loadFileQueue(); };
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(warm, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(warm, 2000);
+    return () => clearTimeout(timer);
+  }, []);
   const errorRef = useRef<HTMLDivElement>(null);
   const [visitedTabs, setVisitedTabs] = useState<Set<AnalysisTab>>(() => new Set());
   // A different file invalidates cached inspection panels.

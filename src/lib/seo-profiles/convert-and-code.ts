@@ -467,7 +467,7 @@ export const CONVERT_AND_CODE_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'sql-delete': {
-    seoTitle: 'CSV to SQL DELETE Statement Generator - Export DELETE Queries | HappyCSV',
+    seoTitle: 'CSV to SQL DELETE Statement Generator Online | HappyCSV',
     h1Title: 'SQL DELETE Generator',
     metaDescription:
       'Turn a CSV list of IDs or keys into reviewed SQL DELETE statements inside your browser. Choose your table name, key column, and SQL dialect.',

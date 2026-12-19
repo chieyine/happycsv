@@ -1,5 +1,6 @@
 ---
 title: "Convert CSV to Parquet and Check the Schema Before You Trust It"
+seoTitle: "Convert CSV to Parquet and Check the Schema"
 description: "A practical guide to converting CSV data to Parquet, preserving identifiers, reviewing inferred types, and validating the result in DuckDB or Python."
 datePublished: 2026-08-15
 dateModified: 2026-08-15

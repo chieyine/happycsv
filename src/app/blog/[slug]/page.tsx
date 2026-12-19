@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const url = `https://happycsv.com/blog/${slug}/`;
   const imageUrl = `https://happycsv.com/blog/${slug}/opengraph-image/`;
 
-  const title = pageTitle(post.title);
+  const title = pageTitle(post.seoTitle ?? post.title);
 
   return {
     title,

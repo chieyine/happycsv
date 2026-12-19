@@ -1,5 +1,6 @@
 ---
 title: "Convert CSV Coordinates to GeoJSON Without Swapping Latitude and Longitude"
+seoTitle: "CSV to GeoJSON Without Swapping Latitude and Longitude"
 description: "A practical CSV-to-GeoJSON workflow with coordinate checks, a worked example, and fixes for the mistakes that put points in the wrong place."
 datePublished: 2026-08-15
 dateModified: 2026-08-15

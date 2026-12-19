@@ -188,7 +188,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'type-detector': {
-    seoTitle: 'CSV Column Type Detector Online - Infer Strings, Dates & Numbers | HappyCSV',
+    seoTitle: 'CSV Column Type Detector - Infer Dates, Numbers & Text | HappyCSV',
     h1Title: 'CSV Column Type Detector',
     metaDescription:
       'Inspect every column in a CSV to detect integers, decimals, booleans, dates, emails, and mixed types right inside your browser.',
@@ -219,7 +219,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'missing-values': {
-    seoTitle: 'CSV Missing Value Report Online - Find Blank Cells per Column | HappyCSV',
+    seoTitle: 'CSV Missing Value Report - Find Blank Cells per Column | HappyCSV',
     h1Title: 'CSV Missing Value Report',
     metaDescription:
       'Count blank cells and calculate missingness percentages for every column in your CSV right inside your browser with zero uploads.',
@@ -312,7 +312,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'mock-data-generator': {
-    seoTitle: 'Mock CSV Data Generator Online - Generate Realistic Sample CSV | HappyCSV',
+    seoTitle: 'Mock CSV Data Generator - Realistic Sample Data Online | HappyCSV',
     h1Title: 'Mock CSV Data Generator',
     metaDescription:
       'Generate realistic synthetic CSV test datasets (names, emails, IDs, dates) right inside your browser with configurable row count and zero uploads.',
@@ -653,7 +653,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'encrypt-csv': {
-    seoTitle: 'Encrypt CSV with Password Online - AES-256 Browser Encryption | HappyCSV',
+    seoTitle: 'Encrypt CSV with a Password - AES-256 in Your Browser | HappyCSV',
     h1Title: 'Encrypt CSV (AES-256)',
     metaDescription:
       'Lock any CSV file with an AES-256 password locally via WebCrypto before emailing or archiving—zero keys or files leave your machine.',
@@ -746,7 +746,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'gdpr-remove': {
-    seoTitle: 'GDPR PII Column Remover for CSV Online - Strip Personal Fields | HappyCSV',
+    seoTitle: 'GDPR PII Remover for CSV - Strip Personal Fields | HappyCSV',
     h1Title: 'GDPR PII Column Removal',
     metaDescription:
       'Strip common personally identifiable columns (names, emails, phones, addresses) from CSV exports right inside your browser before analytics reuse.',
@@ -808,7 +808,7 @@ export const ANALYSIS_SECURITY_DEV_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'unix-timestamp': {
-    seoTitle: 'CSV Unix Timestamp Converter Online - Epoch to ISO Dates Free | HappyCSV',
+    seoTitle: 'Unix Timestamp Converter for CSV - Epoch to ISO Dates | HappyCSV',
     h1Title: 'Unix Timestamp Converter (CSV)',
     metaDescription:
       'Convert CSV columns between Unix epoch timestamps (seconds or milliseconds) and readable ISO dates right inside your browser.',

@@ -591,7 +591,7 @@ export const CLEAN_AND_TRANSFORM_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'csv-fix-headers': {
-    seoTitle: 'Fix CSV Headers Online - Normalise & Deduplicate Column Names | HappyCSV',
+    seoTitle: 'Fix CSV Headers - Normalise & Deduplicate Column Names | HappyCSV',
     h1Title: 'Fix CSV Headers',
     metaDescription:
       'Trim whitespace, replace blank column headers, and deduplicate repeated CSV header names safely inside your browser before database or BI imports.',
