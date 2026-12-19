@@ -1,5 +1,6 @@
 ---
 title: "Convert a Contact CSV to VCF Without Mangling Names or Phone Numbers"
+seoTitle: "Convert Contact CSV to VCF Without Mangling Names"
 description: "Map spreadsheet contacts to vCard fields, preserve international phone numbers, test the VCF, and import it safely into iPhone, iCloud, Google Contacts, or Outlook."
 datePublished: 2026-08-15
 dateModified: 2026-08-15

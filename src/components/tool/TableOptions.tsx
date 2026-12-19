@@ -1,7 +1,13 @@
 'use client';
-import ColumnReorder from '../ColumnReorder';
+import dynamic from 'next/dynamic';
 import Field from './Field';
 import type { OptionsProps } from './types';
+
+// Drag-and-drop column ordering is only needed for a few tools, so it loads on demand.
+const ColumnReorder = dynamic(() => import('../ColumnReorder'), {
+  loading: () => <div className="h-32 animate-pulse rounded-lg bg-sunk" aria-hidden="true" />,
+});
+
 export default function TableOptions({ tool, options, setOptions, headers, secondaryHeaders, files, batchMode, setError }: OptionsProps) {
  return <>{tool.action === 'MERGE' && (
                 <label className="opt-check">

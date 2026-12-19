@@ -7,6 +7,8 @@ const BLOG_DIR = path.join(process.cwd(), 'blog');
 export interface BlogPost {
   slug: string;
   title: string;
+  /** Shorter title for search results when the headline is too long to show in full. */
+  seoTitle?: string;
   description: string;
   datePublished: string;
   dateModified: string;
@@ -47,6 +49,7 @@ function parsePost(slug: string, fileContents: string): BlogPost {
   return {
     slug,
     title,
+    seoTitle: typeof data.seoTitle === 'string' && data.seoTitle.trim() ? data.seoTitle.trim() : undefined,
     description: requiredFrontmatter(data.description, 'description', slug),
     datePublished: normalizeDate(data.datePublished ?? data.date),
     dateModified: normalizeDate(data.dateModified ?? data.datePublished ?? data.date),

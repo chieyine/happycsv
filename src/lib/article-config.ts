@@ -2,7 +2,7 @@ export const ARTICLE_TOPICS = {
   repair: { label: 'Fix CSV errors', slugs: ['diagnose-csv-file-errors','csv-wont-open-excel','fix-csv-encoding-issues','fix-csv-parsing-errors','repair-broken-csv-files','csv-delimiters-explained'] },
   clean: { label: 'Clean and validate', slugs: ['how-to-clean-csv-data','remove-duplicates-csv','find-fuzzy-duplicates','compare-two-csv-files','find-and-replace-in-csv','anonymize-csv-data'] },
   reshape: { label: 'Merge, split, and reshape', slugs: ['merge-multiple-csv-files','merge-csv-different-headers','merge-csv-order-by-date','merge-mailchimp-exports','how-to-join-csv-files-by-column','split-large-csv-files','transpose-csv-data','facebook-lead-reports'] },
-  spreadsheets: { label: 'Excel and spreadsheets', slugs: ['excel-changes-numbers','convert-excel-to-csv','excel-vs-csv','csv-vs-xlsx-vs-txt','csv-file-size-limits','how-to-open-csv-files','how-to-create-csv-file','what-is-csv-file'] },
+  spreadsheets: { label: 'Excel and spreadsheets', slugs: ['excel-changes-numbers','convert-excel-to-csv','excel-vs-csv','csv-vs-xlsx-vs-txt','csv-file-size-limits','how-to-open-csv-files','how-to-create-csv-file','what-is-csv-file','online-vs-desktop-vs-browser-csv-tools','do-online-csv-tools-upload-your-file'] },
   developer: { label: 'Conversions and development', slugs: ['convert-json-to-csv','csv-to-json','convert-csv-to-ndjson','convert-csv-to-parquet','convert-csv-to-sqlite','convert-csv-to-geojson','convert-csv-to-ics-calendar','convert-csv-to-vcf','generate-sql-insert-from-csv','import-csv-database','prepare-csv-for-pandas'] },
   business: { label: 'Business imports', slugs: ['shopify-product-csv','import-products-woocommerce','import-transactions-quickbooks','import-csv-to-hubspot','import-csv-to-salesforce','clean-email-lists'] },
 } as const;
@@ -16,6 +16,7 @@ const TOOL_BY_SLUG: Record<string, string> = {
   'excel-changes-numbers': 'csv-to-excel', 'convert-excel-to-csv': 'excel-to-csv', 'excel-vs-csv': 'csv-to-excel', 'csv-vs-xlsx-vs-txt': 'csv-to-excel', 'csv-file-size-limits': 'split-large-file', 'how-to-open-csv-files': 'csv-viewer', 'how-to-create-csv-file': 'csv-editor', 'what-is-csv-file': 'csv-viewer',
   'convert-json-to-csv': 'json-to-csv', 'csv-to-json': 'csv-to-json', 'convert-csv-to-ndjson': 'csv-to-ndjson', 'convert-csv-to-parquet': 'csv-to-parquet', 'convert-csv-to-sqlite': 'csv-to-sqlite', 'convert-csv-to-geojson': 'csv-to-geojson', 'convert-csv-to-ics-calendar': 'csv-to-ics', 'convert-csv-to-vcf': 'csv-to-vcf', 'generate-sql-insert-from-csv': 'csv-to-sql', 'import-csv-database': 'csv-to-sql', 'prepare-csv-for-pandas': 'csv-fix-headers',
   'shopify-product-csv': 'csv-editor', 'import-products-woocommerce': 'csv-editor', 'import-transactions-quickbooks': 'standardize-dates', 'import-csv-to-hubspot': 'csv-fix-headers', 'import-csv-to-salesforce': 'csv-fix-headers', 'clean-email-lists': 'remove-duplicates',
+  'do-online-csv-tools-upload-your-file': 'csv-viewer', 'online-vs-desktop-vs-browser-csv-tools': 'csv-viewer',
 };
 
 export function getArticleTopic(slug: string): TopicKey | null {

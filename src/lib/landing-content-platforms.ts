@@ -500,7 +500,7 @@ export const LANDING_CONTENT_PLATFORMS: Record<string, ToolSeoProfile> = {
     ],
   },
   'split-hubspot-export': {
-    seoTitle: 'Split Large HubSpot Export CSV Online - Smaller Import Chunks | HappyCSV',
+    seoTitle: 'Split Large HubSpot CSV Exports into Import Chunks | HappyCSV',
     h1Title: 'Split Large HubSpot Export CSV',
     metaDescription:
       'Divide oversized HubSpot contact, company, or deal CSV exports into smaller row chunks right inside your browser—keeps column headers on every part.',

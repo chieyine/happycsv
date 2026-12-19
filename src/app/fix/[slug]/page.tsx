@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const page = getProblemPage((await params).slug);
   if (!page) return {};
   const path = `/fix/${page.slug}/`;
-  const title = pageTitle(page.title);
+  const title = pageTitle(page.seoTitle ?? page.title);
   return {
     title,
     description: page.description,

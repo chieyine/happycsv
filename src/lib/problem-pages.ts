@@ -8,6 +8,8 @@ import { capabilities } from './tools/spec';
 export interface ProblemPage {
   slug: string;
   title: string;
+  /** Shorter title for search results when the headline is too long to show in full. */
+  seoTitle?: string;
   description: string;
   eyebrow: string;
   toolSlug: string;

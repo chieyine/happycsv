@@ -1,5 +1,6 @@
 ---
 title: "Fixed-Width vs CSV: What Fixed-Column Files Are and How to Convert"
+seoTitle: "Fixed-Width vs CSV: What They Are and How to Convert"
 description: "Fixed-width files explained simply: columns set by character positions instead of commas, where they still show up, and how to convert them to CSV safely."
 datePublished: 2026-08-22
 dateModified: 2026-11-29
