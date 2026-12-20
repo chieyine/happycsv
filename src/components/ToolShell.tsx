@@ -1013,7 +1013,10 @@ export default function ToolShell({ tool, nextTools = [] }: { tool: ToolConfig; 
 
             {nextTools.length ? (
               <div className="mt-10 border-t border-line pt-6">
-                <h4 className="text-sm font-semibold text-ink">Keep going with this file</h4>
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-ink">Next step: keep going with this file</h4>
+                  <p className="text-xs text-muted">1-click handoff in your browser, no re-upload needed</p>
+                </div>
                 <ul className="mt-3 grid grid-cols-1 gap-x-8 sm:grid-cols-3">
                   {nextTools.map((relatedTool) => {
                     const slug = relatedTool.slug;

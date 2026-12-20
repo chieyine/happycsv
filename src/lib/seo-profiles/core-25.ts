@@ -2,10 +2,10 @@ import type { ToolSeoProfile } from './types';
 
 export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
   'csv-to-excel': {
-    seoTitle: 'CSV to Excel Converter - Free Online .xlsx (No Upload) | HappyCSV',
+    seoTitle: 'Convert CSV to Excel (.xlsx) - Keep Leading Zeros | HappyCSV',
     h1Title: 'CSV to Excel Converter',
     metaDescription:
-      'Convert CSV to Excel (.xlsx) right inside your browser with zero uploads. Supports UTF-8, GB18030, and Windows-1252 encoding, custom sheet names, auto-fit columns, and intact leading zeros.',
+      'Convert CSV to Excel (.xlsx) in seconds with no upload and no server. Preserves leading zeros, fixes UTF-8/GB18030 encoding, and auto-fits columns up to 100 MB.',
     bestFor:
       'Turning raw CSV exports into proper .xlsx workbooks without letting Excel strip leading zeros from phone numbers, ZIP codes, or stock SKUs.',
     howToHeading: 'How to convert CSV to Excel (.xlsx)',
@@ -44,10 +44,10 @@ export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'excel-to-csv': {
-    seoTitle: 'Convert Excel to CSV (.xlsx & .xls) Online Free | HappyCSV',
+    seoTitle: 'Excel to CSV Converter (.xlsx & .xls) - Free, No Upload | HappyCSV',
     h1Title: 'Excel to CSV Converter (.xlsx & .xls)',
     metaDescription:
-      'Convert .xlsx and legacy .xls Excel files to clean CSV inside your browser. Pick one sheet, split all tabs to a ZIP, or merge sheets with an optional UTF-8 BOM.',
+      'Convert .xlsx and .xls Excel files to clean UTF-8 CSV in your browser. Export one sheet, split all tabs to a ZIP, or merge sheets with zero uploads.',
     bestFor:
       'Pulling clean, import-ready CSV data out of modern .xlsx or older .xls Excel workbooks without needing Microsoft Office installed.',
     howToHeading: 'How to convert Excel (.xlsx or .xls) to CSV',

@@ -458,8 +458,8 @@
       "date": "2026-12-17"
     },
     "/tool/csv-to-excel": {
-      "hash": "60feac2539e8ab4a",
-      "date": "2026-12-17"
+      "hash": "5fe91f80a9774e22",
+      "date": "2026-12-20"
     },
     "/tool/csv-to-geojson": {
       "hash": "5f5f619fbf42e4c6",
@@ -554,7 +554,7 @@
       "date": "2026-12-19"
     },
     "/tool/excel-to-csv": {
-      "hash": "708f4db4911f09dd",
+      "hash": "e13055426f4247c4",
       "date": "2026-12-20"
     },
     "/tool/extract-emails": {

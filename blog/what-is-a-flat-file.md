@@ -1,13 +1,15 @@
 ---
 title: "What Is a Flat File? CSV, TSV, and Delimited Data Explained"
-description: "Flat files explained in plain language: rows and columns in plain text, how they differ from Excel and SQL databases, and when to use CSV, TSV, or fixed-width."
+description: "A flat file stores data as plain-text rows and columns with no formulas or linked tables. Learn how CSV, TSV, and fixed-width files differ from Excel and SQL."
 datePublished: 2026-08-22
-dateModified: 2026-11-29
+dateModified: 2026-12-20
 author: Chieyine Nelson
 keywords: what is a flat file, flat file database, csv tsv difference, delimited text file
 ---
 
 # What Is a Flat File? CSV, TSV, and Delimited Data Explained
+
+> **Quick Answer (What is a flat file?):** A flat file is a plain-text data file (such as a CSV or TSV) that stores records in a single table of rows and columns with no formulas, formatting, or relational links to other tables.
 
 A **flat file** stores tabular records as plain text with no hierarchy beyond simple rows and columns: no formulas, no stored data types, and no relational joins between separate tables. CSV is the flat file most people deal with every day, alongside TSV (tab-separated), pipe-delimited files, and older fixed-width bank extracts.
 

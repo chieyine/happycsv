@@ -5,8 +5,8 @@ import { getToolSEO } from '@/lib/seo-content';
 export type NextTool = Pick<ToolConfig, 'slug' | 'title' | 'accepts'>;
 
 const RELATED_TOOL_SLUGS: Partial<Record<ToolConfig['action'], string[]>> = {
-  MERGE: ['excel-to-csv', 'split-large-file', 'remove-duplicates'],
-  EXCEL_TO_CSV: ['merge-csv', 'csv-to-json', 'split-large-file'],
+  MERGE: ['remove-duplicates', 'csv-viewer', 'csv-to-excel'],
+  EXCEL_TO_CSV: ['csv-viewer', 'remove-duplicates', 'merge-csv'],
   CSV_TO_EXCEL: ['merge-csv', 'excel-to-csv', 'csv-to-json'],
   CSV_TO_JSON: ['json-to-csv', 'csv-to-excel', 'csv-to-sql'],
   CSV_TO_SQL: ['sql-create-table', 'sql-update', 'sql-delete'],

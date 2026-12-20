@@ -1,8 +1,8 @@
 ---
-title: "How to Create a CSV File (Free Online Builder + Excel Guide)"
-description: "Create a CSV file online in seconds with our browser-based table builder, or learn how to make a CSV in Excel, Google Sheets, and a plain text editor."
+title: "How to Create a CSV File (Excel, Sheets & Free Builder)"
+description: "Make a CSV file in 30 seconds: use our free online CSV builder (no sign-up), or follow quick steps for Excel, Google Sheets, and Notepad with UTF-8."
 datePublished: 2025-12-05
-dateModified: 2026-11-29
+dateModified: 2026-12-20
 author: Chieyine Nelson
 keywords: create csv file, make csv file, how to make a csv, create csv from excel
 ---
