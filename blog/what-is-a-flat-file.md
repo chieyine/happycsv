@@ -64,3 +64,11 @@ You can switch formats without leaving your browser:
 ## Summary
 
 Flat files give up strict typing and multi-table constraints in exchange for unmatched portability. Treat CSV as the reliable envelope for moving data between systems, never as your production database, and validate structure and headers every time a file crosses between apps.
+
+## Frequently asked questions
+
+**What is an example of a flat file?**
+A `.csv` customer export, `.tsv` tab-delimited log, or fixed-width payroll `.txt` file are all flat files because all records live inside one plain-text two-dimensional grid without relational links or formulas.
+
+**What is the difference between a flat file and a relational database?**
+A flat file repeats shared details on every row in one text table, whereas a relational database (like PostgreSQL or SQLite) splits entities into separate linked tables with enforced column types, indexes, and multi-user locking.

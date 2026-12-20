@@ -9,6 +9,8 @@ keywords: csv file size limit, max csv rows, excel row limit, google sheets limi
 
 # CSV File Size Limits (Excel, Sheets, Databases)
 
+> **Quick Answer (What is the maximum row limit for a CSV file?):** The CSV file format itself has **no row or size limit**. The limit comes from the app opening it: **Microsoft Excel** stops at **1,048,576 rows and 16,384 columns**, **Google Sheets** caps at **10,000,000 cells**, **Apple Numbers** handles **1,000,000 rows**, while SQL databases (Postgres, MySQL, SQLite) have no practical row cap.
+
 "File too large." "Not all data loaded." "Application not responding."
 
 A CSV has no built-in row limit. The practical limit comes from the application, available memory, and what you need to do with the file.
@@ -96,6 +98,14 @@ File size alone is a poor predictor of memory use. A narrow 500 MB file of simpl
 Start by recording the byte size, approximate record count, column count and longest fields. Decide whether you need every column and row. Filtering at the source is usually faster than downloading everything and discarding most of it later.
 
 For a repeatable pipeline, process in chunks and write each result incrementally. Avoid accumulating every chunk in one list, which defeats the purpose of chunking. Reconcile the processed record count against the source and log rejected records separately. If the work needs joins, repeated queries or concurrent access, load the data into a database or a columnar format instead of repeatedly scanning CSV.
+
+## Frequently asked questions
+
+**What is the maximum number of rows in a CSV file?**
+A plain CSV file has no built-in row limit. Software limits apply when opening it: Excel caps worksheets at 1,048,576 rows, and Google Sheets caps workbooks at 10 million total cells.
+
+**What happens if I open a 2-million-row CSV in Excel?**
+Excel loads the first 1,048,576 rows and drops everything after line 1,048,576. Always split oversized files first with [Split Large File](/tool/split-large-file/) before opening or saving in Excel.
 
 ---
 

@@ -9,6 +9,8 @@ keywords: excel to csv, convert excel to csv, xlsx to csv, save excel as csv
 
 # Convert Excel to CSV (Without Losing Data)
 
+> **Quick Answer (How to convert `.xlsx` or `.xls` to CSV):** Open your workbook in Excel and click **File > Save As > CSV UTF-8 (*.csv)** for the active tab, or drop any `.xlsx` / `.xls` file into HappyCSV's [Excel to CSV converter](/tool/excel-to-csv/) to export one tab, split all tabs to a ZIP, or merge every tab locally in your browser.
+
 Need to convert an Excel file to CSV? It's simple - just "Save As" and choose CSV, right?
 
 That route works for a simple worksheet, but CSV cannot carry most workbook features. Decide which sheet and values belong in the export before saving it.
@@ -281,6 +283,14 @@ But watch out for:
 - Multiple sheets (only active sheet saves)
 
 **Pro tip:** Keep your original Excel file. Save the CSV as a copy with a different name. That way you can always go back to the Excel version if you need to edit formulas or add new sheets later.
+
+## Frequently asked questions
+
+**Can I convert an older .xls workbook to CSV without Excel installed?**
+Yes. HappyCSV's [Excel to CSV converter](/tool/excel-to-csv/) accepts both legacy `.xls` and modern `.xlsx` files up to 20 MB per workbook right inside your browser.
+
+**How do I convert all sheets in an Excel file to CSV at once?**
+Excel's Save As only exports the active tab. Drop your workbook into [Excel to CSV](/tool/excel-to-csv/) and pick **All Sheets (ZIP)** for one CSV per tab, or **Merge All Sheets** to stack every tab with a `_SHEET` source column.
 
 ---
 

@@ -1,6 +1,29 @@
 import { BlogPost } from '@/lib/blog';
 import { serializeJsonLd } from '@/lib/json-ld';
 
+function extractBlogFaqs(content: string): Array<{ question: string; answer: string }> {
+  const faqSectionMatch = content.match(/##\s*(?:FAQ|Frequently asked questions)\b[\s\S]*$/i);
+  if (!faqSectionMatch) return [];
+
+  const section = faqSectionMatch[0];
+  const faqs: Array<{ question: string; answer: string }> = [];
+  const qaPattern = /\*\*([^*\n]+\?)\*\*\s*\n+([\s\S]*?)(?=\n+\*\*[^*\n]+\?\*\*|\n+##\s|$)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = qaPattern.exec(section)) !== null) {
+    const question = match[1].trim();
+    const answer = match[2]
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (question && answer) {
+      faqs.push({ question, answer });
+    }
+  }
+  return faqs;
+}
+
 export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) {
   const schema = {
     "@context": "https://schema.org",
@@ -34,10 +57,34 @@ export function ArticleSchema({ post, slug }: { post: BlogPost; slug: string }) 
     "inLanguage": "en-US"
   };
 
+  const faqs = extractBlogFaqs(post.content);
+  const faqSchema = faqs.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": faqs.map((faq) => ({
+          "@type": "Question",
+          "name": faq.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": faq.answer,
+          },
+        })),
+      }
+    : null;
+
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
+      />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+        />
+      )}
+    </>
   );
 }

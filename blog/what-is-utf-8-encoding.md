@@ -52,3 +52,11 @@ Windows-1252 and ISO-8859-1 overlap closely except for a small band containing s
 ## When re-exporting is the only option
 
 Once an intermediate tool opens a broken CSV, prints `` or `?` across accented letters, and saves over the original file, those lost Unicode bytes are gone permanently. No tool can reconstruct forgotten characters from a plain `?`. That is why checking encoding first in our [CSV error diagnostic guide](/blog/diagnose-csv-file-errors/) saves hours compared with emailing a client asking for a fresh export three days later.
+
+## Frequently asked questions
+
+**How do I convert a Windows-1252 CSV to UTF-8 without Excel?**
+Drop the file into HappyCSV's [Fix Encoding](/tool/fix-encoding/) tool, select `Windows-1252` as the source encoding, confirm accents look clean in Preview, and download your UTF-8 copy locally.
+
+**Why does UTF-8 break in Windows Excel even when the file is already UTF-8?**
+Windows Excel requires a 3-byte UTF-8 Byte Order Mark (BOM) when you double-click a `.csv` directly, or you can convert the CSV to `.xlsx` via [CSV to Excel](/tool/csv-to-excel/) instead.

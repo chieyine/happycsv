@@ -9,6 +9,8 @@ keywords: create csv file, make csv file, how to make a csv, create csv from exc
 
 # How to Create a CSV File (Free Online Builder + Excel Guide)
 
+> **Quick Answer (How to create a CSV file in Excel or online):** In Microsoft Excel, click **File > Save As**, pick **CSV UTF-8 (Comma delimited) (*.csv)** from the file type dropdown, and click **Save**. If you do not have Excel open, build your table directly in the browser tool below and download `my-data.csv` straight away.
+
 So you need a CSV file. Maybe a system requires it for import, or you need to share data in a universal format.
 
 Creating a CSV ([Comma Separated Values](/blog/csv-delimiters-explained/)) file is incredibly simple. You don't need fancy software. In fact, you can make one with the basic text editor already on your computer.
@@ -157,6 +159,17 @@ Creating a CSV is a fundamental skill for data work.
 - Use **Excel** for manual entry and comfort.
 - Use a **Text Editor** for speed and raw control.
 - Use **Code** for automation.
+
+## Frequently asked questions
+
+**How do I save a file as CSV in Excel without scrambling accents?**
+Choose **CSV UTF-8 (Comma delimited) (*.csv)** under File > Save As in modern Excel instead of the legacy "CSV (Comma delimited)" ANSI option, or export with HappyCSV's UTF-8 BOM option enabled.
+
+**How do I create a CSV file without Excel installed?**
+Use the interactive CSV builder right at the top of this guide, Google Sheets (File > Download > Comma Separated Values `.csv`), or any plain text editor saved with a `.csv` extension.
+
+**What should go on row one of a new CSV file?**
+Always place unique, descriptive column headers (such as `name,email,city`) on row one, with data records starting on row two.
 
 ---
 

@@ -44,25 +44,30 @@ export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
     ],
   },
   'excel-to-csv': {
-    seoTitle: 'Excel to CSV Converter - Free Online .xlsx/.xls to CSV | HappyCSV',
-    h1Title: 'Excel to CSV Converter',
+    seoTitle: 'Convert Excel to CSV (.xlsx & .xls) Online Free | HappyCSV',
+    h1Title: 'Excel to CSV Converter (.xlsx & .xls)',
     metaDescription:
-      'Convert Excel (.xlsx or .xls) files to clean CSV inside your browser. Pick one worksheet, split all sheets to a ZIP, or merge every tab with an optional Windows Excel UTF-8 BOM.',
+      'Convert .xlsx and legacy .xls Excel files to clean CSV inside your browser. Pick one sheet, split all tabs to a ZIP, or merge sheets with an optional UTF-8 BOM.',
     bestFor:
-      'Pulling clean, import-ready CSV data out of single-sheet or multi-sheet Excel workbooks without needing Microsoft Office installed.',
-    howToHeading: 'How to convert Excel (.xlsx / .xls) to CSV',
+      'Pulling clean, import-ready CSV data out of modern .xlsx or older .xls Excel workbooks without needing Microsoft Office installed.',
+    howToHeading: 'How to convert Excel (.xlsx or .xls) to CSV',
     howToSteps: [
-      'Upload an .xlsx or .xls workbook (or up to 50 workbooks in batch mode using the selected or first sheet).',
+      'Upload an .xlsx or legacy .xls workbook (or up to 50 workbooks in batch mode using the selected or first sheet).',
       'Choose whether to export the selected sheet only, save every sheet into a ZIP, or merge all sheets with a _SHEET column.',
       'Tick the UTF-8 BOM option if anyone will double-click the CSV in Windows Excel, then download the result.',
     ],
     whyPoints: [
-      'Works with both modern .xlsx and older .xls workbooks up to 20 MB per file.',
+      'Works with both modern .xlsx and older .xls (Excel 97-2003) workbooks up to 20 MB per file.',
       'Gives you three clean modes: Selected Sheet Only, All Sheets (ZIP), or Merge All Sheets with a _SHEET source column.',
       'Optional UTF-8 Byte Order Mark keeps accented letters, currency signs, and CJK text readable in Windows Excel.',
       'Checks ZIP structure limits before reading anything and completes everything locally on your device.',
     ],
     faqs: [
+      {
+        question: 'How do I convert an older .xls Excel file to CSV?',
+        answer:
+          'Drop your legacy .xls file directly into the converter above. HappyCSV reads both .xls (Excel 97-2003) and modern .xlsx files locally in your browser and exports clean standard CSV.',
+      },
       {
         question: 'How do I convert an Excel file that has multiple sheets?',
         answer:
@@ -72,11 +77,6 @@ export const CORE_25_PROFILES: Record<string, ToolSeoProfile> = {
         question: 'Why does Windows Excel scatter weird symbols when I open a CSV?',
         answer:
           'Windows Excel assumes legacy ANSI encoding when a CSV has no UTF-8 BOM. Tick "Add UTF-8 BOM for Windows Excel" before converting so accents and special characters display properly.',
-      },
-      {
-        question: 'Can I convert old .xls workbooks as well as .xlsx?',
-        answer:
-          'Yes. Both .xlsx and legacy .xls files up to 20 MB per workbook are supported right inside your browser.',
       },
     ],
   },

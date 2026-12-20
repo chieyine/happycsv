@@ -199,7 +199,7 @@ const definitions: ToolConfig[] = [
   {
     slug: "excel-to-csv",
     title: "Excel to CSV",
-    seoTitle: "Excel to CSV Converter — Free Online .xlsx/.xls to CSV | HappyCSV",
+    seoTitle: "Convert Excel to CSV (.xlsx & .xls) Online Free | HappyCSV",
     description: "Convert Excel (.xlsx or .xls) files into clean CSVs with sheet selection, merge mode, and optional Windows UTF-8 BOM.",
     icon: 'FileSpreadsheet',
     accepts: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] },

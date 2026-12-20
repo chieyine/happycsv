@@ -1,0 +1,39 @@
+# HappyCSV
+
+> HappyCSV (https://happycsv.com/) is a privacy-first suite of 101 browser-based data tools and 42 platform workflow guides for working with CSV, Excel (.xlsx/.xls), JSON, NDJSON, SQL, Apache Parquet, XML, YAML, vCard (.vcf), iCalendar (.ics), and GeoJSON files. Every tool runs locally inside browser Web Workers and WebAssembly with zero file uploads to any server.
+
+## Core Architecture & Privacy Facts
+
+- **Execution model**: 100% client-side in JavaScript Web Workers and WebAssembly (SheetJS, PapaParse, Apache Arrow + parquet-wasm, PDF.js, Tesseract.js).
+- **Zero-upload guarantee**: Files, headers, passwords, and cell contents never leave the user's device.
+- **Explicit processing limits**: Up to 100 MB per CSV file, 20 MB per complex document (`.xlsx`, `.xls`, `.pdf`, `.json`, `.parquet`, `.xml`, `.yaml`, `.sql`, `.ics`, `.vcf`), 250,000 rows, 1,000 columns, 2,000,000 cells, 128 MB output, 2-minute execution cap, and up to 50 files (500 MB combined) in batch ZIP mode.
+- **Safety defaults**: Spreadsheet exports escape formula-like values (`=`, `+`, `-`, `@`) with a leading apostrophe to prevent Excel formula injection.
+- **Offline support**: Installable PWA with static route caching (`/sw.js`).
+- **Author**: Chieyine Nelson, physician, full-stack software engineer, and AI/ML practitioner (https://happycsv.com/authors/chieyine-nelson/).
+
+## Top Tools
+
+- [CSV to Excel Converter](https://happycsv.com/tool/csv-to-excel/): Convert CSV to `.xlsx` locally with UTF-8, GB18030, and Windows-1252 encoding, custom sheet names, auto-fitted columns, and preserved leading zeros.
+- [Excel to CSV Converter](https://happycsv.com/tool/excel-to-csv/): Convert `.xlsx` and legacy `.xls` workbooks to CSV (single sheet, all sheets as ZIP, or merged with `_SHEET`), with optional UTF-8 BOM for Windows Excel.
+- [Merge CSV Files](https://happycsv.com/tool/merge-csv/): Combine up to 50 CSV or Excel files into one CSV while aligning mismatched column headers by name.
+- [Compare Two CSV Files](https://happycsv.com/tool/compare-files/): Diff two CSV or Excel files by header name and export a `_DIFF` report.
+- [Fix CSV Encoding](https://happycsv.com/tool/fix-encoding/): Repair garbled accents (`Ã©` -> `é`) from Windows-1252, ISO-8859-1, GB18030, or Shift-JIS into clean UTF-8.
+- [CSV Diagnostic](https://happycsv.com/tool/csv-diagnostic/): Inspect delimiter, encoding/BOM, duplicate headers, and ragged rows read-only before import.
+- [Split Large CSV](https://happycsv.com/tool/split-large-file/): Divide large CSVs (up to 100 MB) into fixed-row chunks with headers repeated on every part.
+- [Remove Duplicates](https://happycsv.com/tool/remove-duplicates/): Deduplicate rows across whole rows or by a specific key column (e.g. Email or SKU).
+- [CSV to JSON](https://happycsv.com/tool/csv-to-json/) & [JSON to CSV](https://happycsv.com/tool/json-to-csv/): Convert tabular CSV and nested JSON (with optional array explosion).
+- [CSV to SQL](https://happycsv.com/tool/csv-to-sql/): Generate SQL `INSERT` scripts for ANSI SQL, PostgreSQL, MySQL, SQLite, and SQL Server.
+- [CSV to Parquet](https://happycsv.com/tool/csv-to-parquet/) & [Parquet to CSV](https://happycsv.com/tool/parquet-to-csv/): Convert between CSV and Apache Parquet via local WebAssembly.
+- [All 101 Tools & 42 Platform Workflows](https://happycsv.com/tools/)
+
+## Key Guides & Reference Hubs
+
+- [How to Create a CSV File (Online Builder + Excel Guide)](https://happycsv.com/blog/how-to-create-csv-file/)
+- [CSV File Size Limits (Excel, Google Sheets, Databases)](https://happycsv.com/blog/csv-file-size-limits/)
+- [Convert Excel (.xlsx & .xls) to CSV](https://happycsv.com/blog/convert-excel-to-csv/)
+- [Why Won't My CSV Open in Excel?](https://happycsv.com/blog/csv-wont-open-excel/)
+- [What Is a Flat File?](https://happycsv.com/blog/what-is-a-flat-file/)
+- [Troubleshooting Library (/fix/)](https://happycsv.com/fix/)
+- [Data Knowledge Base (/guides/)](https://happycsv.com/guides/)
+- [RSS Feed](https://happycsv.com/rss.xml)
+- [Sitemap](https://happycsv.com/sitemap.xml)

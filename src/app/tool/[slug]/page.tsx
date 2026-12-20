@@ -249,12 +249,17 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           __html: serializeJsonLd({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": tool.title,
+            "name": seoContent?.h1Title || tool.title,
             "url": canonicalUrl,
             "description": seoContent?.metaDescription || tool.description,
             "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": tool.category,
             "operatingSystem": "Web Browser",
+            "browserRequirements": "Requires JavaScript and Web Workers in a modern browser.",
+            "softwareVersion": "2.0",
             "isAccessibleForFree": true,
+            "author": { "@id": "https://happycsv.com/authors/chieyine-nelson/#person" },
+            "publisher": { "@id": "https://happycsv.com/#organization" },
             "featureList": seoContent?.whyPoints || [],
             "offers": {
               "@type": "Offer",
